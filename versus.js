@@ -10,11 +10,11 @@
  *   이번 주     월요일 0시 이전 기록만으로 다시 계산한 점수와의 차이
  */
 
-import { el } from './dom.js?v=20261205-1637';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261205-1637';
-import { listLearners, filterRecordsByLearner } from './grade.mjs?v=20261205-1637';
-import { computeProgress } from './dashboard.js?v=20261205-1637';
-import { avatar, characterOf } from './characters.js?v=20261205-1637';
+import { el } from './dom.js?v=20261205-1645';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261205-1645';
+import { listLearners, filterRecordsByLearner } from './grade.mjs?v=20261205-1645';
+import { computeProgress } from './dashboard.js?v=20261205-1645';
+import { avatar, characterOf } from './characters.js?v=20261205-1645';
 
 const MARGIN = 3;
 const OPP_KEY = 'examprep.versus.opp';

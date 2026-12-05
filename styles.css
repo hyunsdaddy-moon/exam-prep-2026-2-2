@@ -2508,3 +2508,26 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 @media (prefers-reduced-motion: reduce) {
   .hd-gauge-fill, .hd-bar > i, .hd-qstat, .hd-qnav-item { transition: none; }
 }
+
+/* ── 과목별 문제집 · 정답 및 해설 PDF 내려받기 카드 ── */
+.bk-wb-card { margin-bottom: 18px; }
+.bk-wb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.bk-wb-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e4e8f0;
+}
+.bk-wb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bk-wb-head b { font-size: 15.5px; font-weight: 700; color: #111827; }
+.bk-wb-head small { font-size: 12px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bk-wb-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+.bk-wb-btns .pill.small { flex: 1; text-align: center; padding: 7px 10px; font-size: 13px; white-space: nowrap; }

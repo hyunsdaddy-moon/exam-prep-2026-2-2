@@ -11,11 +11,11 @@
  * 헤드리스 크롬으로 PDF 를 뽑을 때는 html[data-print-ready="1"] 이 붙은 뒤를 쓴다 (tools/make-books.sh).
  */
 
-import { el, CIRCLED, versioned } from './dom.js?v=20261205-1637';
-import { renderMarkdown } from './markdown.js?v=20261205-1637';
-import { loadPaper } from './study.js?v=20261205-1637';
-import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261205-1637';
-import { passageBlock } from './solve.js?v=20261205-1637';
+import { el, CIRCLED, versioned } from './dom.js?v=20261205-1645';
+import { renderMarkdown } from './markdown.js?v=20261205-1645';
+import { loadPaper } from './study.js?v=20261205-1645';
+import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261205-1645';
+import { passageBlock } from './solve.js?v=20261205-1645';
 
 const PAST_COUNT = 2;
 const encPath = (p) => p.normalize('NFC').split('/').map(encodeURIComponent).join('/');
@@ -300,12 +300,34 @@ export async function renderBook(ctx, exam, subject, which) {
   ctx.onLeave(() => delete document.documentElement.dataset.printReady);
 }
 
-/* ── 첫 화면: 종이 공부책 내려받기 ─────────────────────────── */
-/** PDF 는 GitHub Release books-v1 (tools/make-books.mjs → tools/upload-books.sh) */
+/* ── 첫 화면 · #/books: 종이 공부책 & 과목별 문제집 내려받기 ─────────────────────────── */
+/** PDF 는 GitHub Release books-v1 · workbooks-v1 */
 const BOOK_URL = (code) => `https://github.com/hyunsdaddy-moon/exam-prep-2026-2-2/releases/download/books-v1/book-${code}.pdf`;
+const WORKBOOK_URL = (code) => `https://github.com/hyunsdaddy-moon/exam-prep-2026-2-2/releases/download/workbooks-v1/workbook-${code}.pdf`;
+const ANSWERS_URL = (code) => `https://github.com/hyunsdaddy-moon/exam-prep-2026-2-2/releases/download/workbooks-v1/answers-${code}.pdf`;
+const WORKBOOK_COUNT = { kor: 495, mat: 368, sci: 429, soc: 561, mor: 338, eng: 432, vie: 462 };
+
 export function bookDownloads(exam) {
   return el('section.bk-dl', {},
     el('div.wrap', {},
+      el('div.bk-dl-card.bk-wb-card', {},
+        el('div.bk-dl-head', {},
+          el('h2', { text: '📝 과목별 문제집 · 정답 및 해설 PDF 내려받기' }),
+          el('p', { text: '확인문제·마무리평가·단원평가·보충·수준평가·예상문제(총 3,085문항)를 순수 문제집과 1:1 대응 정답·해설집 A4 PDF로 묶었습니다.' })
+        ),
+        el('div.bk-wb-grid', {}, exam.subjects.map((s) =>
+          el('div.bk-wb-item', {},
+            el('div.bk-wb-head', {},
+              el('b', { text: s.subject }),
+              WORKBOOK_COUNT[s.code] ? el('small', { text: `${WORKBOOK_COUNT[s.code]}문항` }) : null
+            ),
+            el('div.bk-wb-btns', {},
+              el('a.pill.small', { href: WORKBOOK_URL(s.code), download: `${s.subject}_문제집.pdf`, target: '_blank', rel: 'noopener', text: '문제집 ⬇' }),
+              el('a.pill.small.ghost', { href: ANSWERS_URL(s.code), download: `${s.subject}_정답및해설.pdf`, target: '_blank', rel: 'noopener', text: '정답·해설 ⬇' })
+            )
+          )
+        ))
+      ),
       el('div.bk-dl-card', {},
         el('div.bk-dl-head', {},
           el('h2', { text: '📄 종이 공부책 내려받기' }),
