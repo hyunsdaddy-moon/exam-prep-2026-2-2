@@ -1116,6 +1116,246 @@
             "end": 259.87,
             "poster": "exam/%EC%88%98%ED%95%99_%EC%8B%9C%ED%97%98%EA%B3%B5%EB%B6%80/videos/mat_q1_hard_poster.jpg"
           }
+        },
+        {
+          "id": "mat-q1-a01",
+          "type": "choice",
+          "section": "기출 응용 · 삼각형의 내각과 외각",
+          "level": "어려움",
+          "stem": "$\\triangle\\mathrm{ABC}$에서 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{BC}}=\\overline{\\mathrm{CD}}$가 되도록 변 $\\mathrm{AC}$의 연장선 위에 점 $\\mathrm{D}$를 잡았다. $\\angle\\mathrm{A}=25^\\circ$일 때, 외각 $\\angle\\mathrm{DCE}$(단, 점 $\\mathrm{E}$는 변 $\\mathrm{BC}$의 연장선 위의 점)의 크기는?",
+          "choices": [
+            "$50^\\circ$",
+            "$65^\\circ$",
+            "$75^\\circ$",
+            "$80^\\circ$",
+            "$100^\\circ$"
+          ],
+          "answer": 3,
+          "explanation": "$\\overline{\\mathrm{AB}}=\\overline{\\mathrm{BC}}$이므로 $\\angle\\mathrm{ACB}=25^\\circ$이고, 외각의 성질로 $\\angle\\mathrm{CBD}=25^\\circ+25^\\circ=50^\\circ$이다. 다시 $\\overline{\\mathrm{BC}}=\\overline{\\mathrm{CD}}$이므로 $\\angle\\mathrm{CDB}=50^\\circ$이다. 따라서 $\\triangle\\mathrm{ACD}$에서 외각 $\\angle\\mathrm{DCE}=\\angle\\mathrm{A}+\\angle\\mathrm{CDA}=25^\\circ+50^\\circ=75^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a02",
+          "type": "choice",
+          "section": "기출 응용 · 삼각형의 내각과 외각",
+          "level": "어려움",
+          "stem": "$\\triangle\\mathrm{ABC}$에서 $\\angle\\mathrm{B}$의 이등분선과 $\\angle\\mathrm{C}$의 외각의 이등분선의 교점을 $\\mathrm{P}$라 하자. $\\angle\\mathrm{A}=68^\\circ$일 때, $\\angle\\mathrm{BPC}$의 크기는?",
+          "choices": [
+            "$24^\\circ$",
+            "$32^\\circ$",
+            "$34^\\circ$",
+            "$44^\\circ$",
+            "$68^\\circ$"
+          ],
+          "answer": 3,
+          "explanation": "$\\angle\\mathrm{B}=2x$, $\\angle\\mathrm{C}$의 외각을 $2y$라 하면 $\\triangle\\mathrm{ABC}$에서 $2y=68^\\circ+2x$이므로 $y-x=34^\\circ$이다. 또 $\\triangle\\mathrm{PBC}$에서 외각 $y=\\angle\\mathrm{P}+x$이므로 $\\angle\\mathrm{BPC}=y-x=34^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a03",
+          "type": "choice",
+          "section": "기출 응용 · 삼각형의 내각과 외각",
+          "level": "보통",
+          "stem": "오각별(별 모양 도형)의 다섯 꼭짓점에 표시된 각 $\\angle a, \\angle b, \\angle c, \\angle d, \\angle e$의 크기의 합은?",
+          "choices": [
+            "$180^\\circ$",
+            "$270^\\circ$",
+            "$360^\\circ$",
+            "$450^\\circ$",
+            "$540^\\circ$"
+          ],
+          "answer": 1,
+          "explanation": "삼각형의 한 외각은 이웃하지 않는 두 내각의 합과 같다는 성질을 두 번 적용하면 다섯 각이 모두 가운데 하나의 삼각형의 세 내각으로 모이므로 합은 $180^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a04",
+          "type": "choice",
+          "section": "기출 응용 · 다각형의 내각과 외각의 합",
+          "level": "보통",
+          "stem": "한 꼭짓점에서 그을 수 있는 대각선의 개수가 $9$개인 정다각형의 한 외각의 크기는?",
+          "choices": [
+            "$24^\\circ$",
+            "$30^\\circ$",
+            "$36^\\circ$",
+            "$40^\\circ$",
+            "$45^\\circ$"
+          ],
+          "answer": 2,
+          "explanation": "$n-3=9$이므로 $n=12$(정십이각형)이다. 정십이각형의 한 외각의 크기는 $\\dfrac{360^\\circ}{12}=30^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a05",
+          "type": "choice",
+          "section": "기출 응용 · 다각형의 내각과 외각의 합",
+          "level": "어려움",
+          "stem": "어떤 정다각형에서 한 내각의 크기와 한 외각의 크기의 비가 $5:1$이다. 이 정다각형의 대각선의 총 개수는?",
+          "choices": [
+            "$27$개",
+            "$35$개",
+            "$44$개",
+            "$54$개",
+            "$65$개"
+          ],
+          "answer": 4,
+          "explanation": "한 내각과 한 외각의 합은 $180^\\circ$이므로 한 외각은 $180^\\circ \\times \\dfrac{1}{6}=30^\\circ$이다. 따라서 $n=\\dfrac{360}{30}=12$이고, 대각선의 총 개수는 $\\dfrac{12\\times 9}{2}=54$개이다."
+        },
+        {
+          "id": "mat-q1-a06",
+          "type": "choice",
+          "section": "기출 응용 · 다각형의 내각과 외각의 합",
+          "level": "어려움",
+          "stem": "정$n$각형의 한 내각의 크기가 정육각형의 한 내각의 크기보다 $24^\\circ$만큼 더 클 때, $n$의 값은?",
+          "choices": [
+            "$8$",
+            "$9$",
+            "$10$",
+            "$12$",
+            "$15$"
+          ],
+          "answer": 3,
+          "explanation": "정육각형의 한 내각은 $120^\\circ$이므로 정$n$각형의 한 내각은 $120^\\circ+24^\\circ=144^\\circ$이다. 따라서 한 외각은 $180^\\circ-144^\\circ=36^\\circ$이고 $n=\\dfrac{360}{36}=10$이다."
+        },
+        {
+          "id": "mat-q1-a07",
+          "type": "choice",
+          "section": "기출 응용 · 다각형의 내각과 외각의 합",
+          "level": "보통",
+          "stem": "내각의 크기의 합이 $1260^\\circ$인 다각형에서 한 꼭짓점에서 대각선을 모두 그었을 때 나누어지는 삼각형의 개수와 이 다각형의 외각의 크기의 합을 차례대로 구한 것은?",
+          "choices": [
+            "$6$개, $360^\\circ$",
+            "$7$개, $360^\\circ$",
+            "$7$개, $540^\\circ$",
+            "$8$개, $360^\\circ$",
+            "$9$개, $360^\\circ$"
+          ],
+          "answer": 2,
+          "explanation": "$180^\\circ\\times(n-2)=1260^\\circ$에서 $n-2=7$이므로 나누어지는 삼각형은 $7$개이다. 모든 볼록다각형의 외각의 크기의 합은 항상 $360^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a08",
+          "type": "choice",
+          "section": "기출 응용 · 원과 부채꼴의 성질",
+          "level": "어려움",
+          "stem": "지름이 $\\overline{\\mathrm{AB}}$인 반원 $\\mathrm{O}$ 위에 두 점 $\\mathrm{C}, \\mathrm{D}$가 있고 $\\overline{\\mathrm{AD}} \\parallel \\overline{\\mathrm{OC}}$이다. $\\angle\\mathrm{DAB}=40^\\circ$이고 호 $\\mathrm{BC}$의 길이가 $6\\text{ cm}$일 때, 호 $\\mathrm{AD}$의 길이는?",
+          "choices": [
+            "$10\\text{ cm}$",
+            "$12\\text{ cm}$",
+            "$15\\text{ cm}$",
+            "$18\\text{ cm}$",
+            "$20\\text{ cm}$"
+          ],
+          "answer": 3,
+          "explanation": "$\\overline{\\mathrm{AD}} \\parallel \\overline{\\mathrm{OC}}$이므로 동위각으로 $\\angle\\mathrm{BOC}=40^\\circ$이다. 또 $\\overline{\\mathrm{OA}}=\\overline{\\mathrm{OD}}$이므로 $\\triangle\\mathrm{OAD}$는 이등변삼각형이어서 $\\angle\\mathrm{AOD}=180^\\circ-40^\\circ\\times 2=100^\\circ$이다. 호의 길이는 중심각에 정비례하므로 $\\overparen{\\mathrm{AD}}=6\\times\\dfrac{100}{40}=15\\text{ cm}$이다."
+        },
+        {
+          "id": "mat-q1-a09",
+          "type": "choice",
+          "section": "기출 응용 · 원과 부채꼴의 성질",
+          "level": "보통",
+          "stem": "한 원에서 중심각의 크기가 $2$배가 될 때 함께 $2$배가 되는 것만을 [보기]에서 모두 고른 것은?\n\n> [보기]\n> ㄱ. 호의 길이   ㄴ. 현의 길이   ㄷ. 부채꼴의 넓이   ㄹ. 삼각형(두 반지름과 현)의 넓이",
+          "choices": [
+            "ㄱ",
+            "ㄱ, ㄴ",
+            "ㄱ, ㄷ",
+            "ㄱ, ㄷ, ㄹ",
+            "ㄴ, ㄷ, ㄹ"
+          ],
+          "answer": 3,
+          "explanation": "한 원에서 호의 길이와 부채꼴의 넓이는 중심각의 크기에 정비례하지만, 현의 길이와 삼각형의 넓이는 중심각에 정비례하지 않는다."
+        },
+        {
+          "id": "mat-q1-a10",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "보통",
+          "stem": "반지름의 길이가 $8\\text{ cm}$이고 호의 길이가 $6\\pi\\text{ cm}$인 부채꼴의 넓이와 중심각의 크기를 차례대로 구한 것은?",
+          "choices": [
+            "$24\\pi\\text{ cm}^2$, $120^\\circ$",
+            "$24\\pi\\text{ cm}^2$, $135^\\circ$",
+            "$48\\pi\\text{ cm}^2$, $135^\\circ$",
+            "$24\\pi\\text{ cm}^2$, $150^\\circ$",
+            "$32\\pi\\text{ cm}^2$, $135^\\circ$"
+          ],
+          "answer": 2,
+          "explanation": "넓이 $S=\\dfrac{1}{2}rl=\\dfrac{1}{2}\\times 8\\times 6\\pi=24\\pi\\text{ cm}^2$이다. 원의 둘레는 $16\\pi\\text{ cm}$이므로 중심각은 $360^\\circ\\times\\dfrac{6\\pi}{16\\pi}=135^\\circ$이다."
+        },
+        {
+          "id": "mat-q1-a11",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "어려움",
+          "stem": "가로 $6\\text{ m}$, 세로 $4\\text{ m}$인 직사각형 모양의 창고 바깥쪽 한 모퉁이에 길이가 $5\\text{ m}$인 끈으로 강아지가 묶여 있다. 강아지가 창고 밖에서 움직일 수 있는 영역의 최대 넓이는? (단, 끈은 창고 벽을 통과할 수 없다.)",
+          "choices": [
+            "$18\\pi\\text{ m}^2$",
+            "$19\\pi\\text{ m}^2$",
+            "$20\\pi\\text{ m}^2$",
+            "$\\dfrac{75}{4}\\pi\\text{ m}^2$",
+            "$25\\pi\\text{ m}^2$"
+          ],
+          "answer": 2,
+          "explanation": "반지름이 $5\\text{ m}$이고 중심각이 $270^\\circ$인 부채꼴의 넓이 $\\dfrac{3}{4}\\times 25\\pi=\\dfrac{75}{4}\\pi$에, 세로 $4\\text{ m}$ 벽을 돌아 남은 끈 $1\\text{ m}$로 그리는 $90^\\circ$ 부채꼴의 넓이 $\\dfrac{1}{4}\\times 1\\pi=\\dfrac{1}{4}\\pi$를 더하면 $\\dfrac{76}{4}\\pi=19\\pi\\text{ m}^2$이다."
+        },
+        {
+          "id": "mat-q1-a12",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "어려움",
+          "stem": "중심이 같고 반지름의 길이가 각각 $9\\text{ cm}$, $6\\text{ cm}$이며 중심각의 크기가 $120^\\circ$인 두 부채꼴 사이의 색칠한 부분(부채꼴 고리)의 둘레의 길이와 넓이를 차례대로 구한 것은?",
+          "choices": [
+            "$(6+10\\pi)\\text{ cm}$, $15\\pi\\text{ cm}^2$",
+            "$(3+10\\pi)\\text{ cm}$, $15\\pi\\text{ cm}^2$",
+            "$(6+10\\pi)\\text{ cm}$, $30\\pi\\text{ cm}^2$",
+            "$(6+5\\pi)\\text{ cm}$, $15\\pi\\text{ cm}^2$",
+            "$(6+12\\pi)\\text{ cm}$, $18\\pi\\text{ cm}^2$"
+          ],
+          "answer": 1,
+          "explanation": "둘레는 두 직선 부분 $2\\times(9-6)=6$과 두 호의 길이 $(18\\pi+12\\pi)\\times\\dfrac{120}{360}=10\\pi$의 합인 $(6+10\\pi)\\text{ cm}$이다. 넓이는 $(9^2-6^2)\\pi\\times\\dfrac{1}{3}=15\\pi\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q1-a13",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "어려움",
+          "stem": "지름의 길이가 $12\\text{ cm}$인 큰 반원의 지름 위에 지름이 각각 $8\\text{ cm}$, $4\\text{ cm}$인 두 작은 반원을 서로 외접하게 그려 색칠한 도형을 만들었다. 이 도형의 전체 둘레의 길이는?",
+          "choices": [
+            "$8\\pi\\text{ cm}$",
+            "$10\\pi\\text{ cm}$",
+            "$12\\pi\\text{ cm}$",
+            "$16\\pi\\text{ cm}$",
+            "$24\\pi\\text{ cm}$"
+          ],
+          "answer": 3,
+          "explanation": "세 반원의 호의 길이를 모두 더하면 $\\dfrac{12\\pi}{2}+\\dfrac{8\\pi}{2}+\\dfrac{4\\pi}{2}=6\\pi+4\\pi+2\\pi=12\\pi\\text{ cm}$이다."
+        },
+        {
+          "id": "mat-q1-a14",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "어려움",
+          "stem": "한 변의 길이가 $6\\text{ cm}$인 정사각형 안에 마주 보는 두 꼭짓점을 중심으로 하고 반지름이 $6\\text{ cm}$인 사분원 $2$개를 그렸을 때, 두 사분원이 겹치는 나뭇잎 모양 부분의 넓이는?",
+          "choices": [
+            "$(9\\pi-18)\\text{ cm}^2$",
+            "$(18\\pi-18)\\text{ cm}^2$",
+            "$(18\\pi-36)\\text{ cm}^2$",
+            "$(36-9\\pi)\\text{ cm}^2$",
+            "$(36\\pi-36)\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "대각선으로 나눈 반쪽 넓이는 (사분원 넓이)-(직각이등변삼각형 넓이) $=9\\pi-18$이다. 전체 나뭇잎 넓이는 이를 $2$배한 $(18\\pi-36)\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q1-a15",
+          "type": "choice",
+          "section": "기출 응용 · 부채꼴의 호의 길이와 넓이",
+          "level": "어려움",
+          "stem": "어떤 부채꼴의 반지름의 길이를 $20\\%$ 늘리고, 중심각의 크기를 $25\\%$ 줄였을 때, 새 부채꼴의 넓이는 처음 부채꼴의 넓이에 비해 어떻게 변하는가?",
+          "choices": [
+            "$5\\%$ 감소한다",
+            "$8\\%$ 감소한다",
+            "변함이 없다",
+            "$8\\%$ 증가한다",
+            "$10\\%$ 증가한다"
+          ],
+          "answer": 4,
+          "explanation": "반지름이 $1.2$배, 중심각이 $0.75$배가 되므로 넓이는 $1.2^2\\times 0.75=1.44\\times 0.75=1.08$배가 된다. 따라서 처음보다 $8\\%$ 증가한다."
         }
       ]
     },
@@ -2191,6 +2431,246 @@
             "start": 1222.3,
             "end": 1252.1
           }
+        },
+        {
+          "id": "mat-q2-a01",
+          "type": "choice",
+          "section": "기출 응용 · 다면체와 정다면체",
+          "level": "보통",
+          "stem": "어떤 각기둥의 면의 개수, 모서리의 개수, 꼭짓점의 개수의 합이 $44$일 때, 이 각기둥과 밑면의 모양이 같은 각뿔의 모서리의 개수는?",
+          "choices": [
+            "$10$개",
+            "$12$개",
+            "$14$개",
+            "$16$개",
+            "$18$개"
+          ],
+          "answer": 3,
+          "explanation": "$n$각기둥에서 $(n+2)+3n+2n=6n+2=44$이므로 $n=7$(칠각기둥)이다. 칠각뿔의 모서리의 개수는 $2\\times 7=14$개이다."
+        },
+        {
+          "id": "mat-q2-a02",
+          "type": "choice",
+          "section": "기출 응용 · 다면체와 정다면체",
+          "level": "보통",
+          "stem": "어떤 각뿔대에서 꼭짓점의 개수가 면의 개수보다 $4$개 더 많을 때, 이 각뿔대의 모서리의 개수는?",
+          "choices": [
+            "$12$개",
+            "$15$개",
+            "$18$개",
+            "$21$개",
+            "$24$개"
+          ],
+          "answer": 3,
+          "explanation": "$n$각뿔대의 꼭짓점은 $2n$개, 면은 $n+2$개이므로 $2n-(n+2)=n-2=4$에서 $n=6$(육각뿔대)이다. 모서리의 개수는 $3\\times 6=18$개이다."
+        },
+        {
+          "id": "mat-q2-a03",
+          "type": "choice",
+          "section": "기출 응용 · 다면체와 정다면체",
+          "level": "어려움",
+          "stem": "정다면체에 대한 설명으로 옳은 것만을 [보기]에서 모두 고른 것은?\n\n> [보기]\n> ㄱ. 면의 모양이 정삼각형인 정다면체는 $3$가지이다.\n> ㄴ. 정팔면체와 정육면체는 모서리의 개수가 같다.\n> ㄷ. 한 꼭짓점에 모이는 면의 개수가 가장 많은 정다면체는 정십이면체이다.",
+          "choices": [
+            "ㄱ",
+            "ㄱ, ㄴ",
+            "ㄱ, ㄷ",
+            "ㄴ, ㄷ",
+            "ㄱ, ㄴ, ㄷ"
+          ],
+          "answer": 2,
+          "explanation": "ㄱ. 정사면체·정팔면체·정이십면체 3가지(참). ㄴ. 정팔면체와 정육면체 모두 모서리가 $12$개(참). ㄷ. 한 꼭짓점에 모이는 면이 가장 많은 것은 정이십면체($5$개)이다(거짓)."
+        },
+        {
+          "id": "mat-q2-a04",
+          "type": "choice",
+          "section": "기출 응용 · 다면체와 정다면체",
+          "level": "어려움",
+          "stem": "한 꼭짓점에 모이는 면의 개수가 $4$개이고, 모든 면이 합동인 정삼각형으로 이루어진 정다면체의 꼭짓점의 개수와 모서리의 개수의 합은?",
+          "choices": [
+            "$10$",
+            "$14$",
+            "$18$",
+            "$20$",
+            "$24$"
+          ],
+          "answer": 3,
+          "explanation": "조건을 만족하는 입체도형은 정팔면체이다. 정팔면체는 꼭짓점 $6$개, 모서리 $12$개이므로 합은 $6+12=18$이다."
+        },
+        {
+          "id": "mat-q2-a05",
+          "type": "choice",
+          "section": "기출 응용 · 회전체와 단면",
+          "level": "어려움",
+          "stem": "직각을 낀 두 변의 길이가 각각 $3\\text{ cm}$, $4\\text{ cm}$인 직각삼각형을 $4\\text{ cm}$인 변을 축으로 $1$회전시켜 만든 원뿔 A와, $3\\text{ cm}$인 변을 축으로 $1$회전시켜 만든 원뿔 B가 있다. 두 원뿔을 각각 회전축을 포함하는 평면으로 잘랐을 때 생기는 단면의 넓이의 비 (A : B)는?",
+          "choices": [
+            "$1:1$",
+            "$3:4$",
+            "$4:3$",
+            "$9:16$",
+            "$16:9$"
+          ],
+          "answer": 1,
+          "explanation": "A의 단면은 밑변 $6\\text{ cm}$, 높이 $4\\text{ cm}$인 삼각형이므로 넓이가 $12\\text{ cm}^2$이고, B의 단면은 밑변 $8\\text{ cm}$, 높이 $3\\text{ cm}$인 삼각형이므로 넓이가 역시 $12\\text{ cm}^2$이다. 따라서 넓이의 비는 $1:1$이다."
+        },
+        {
+          "id": "mat-q2-a06",
+          "type": "choice",
+          "section": "기출 응용 · 회전체와 단면",
+          "level": "보통",
+          "stem": "높이가 $6\\text{ cm}$인 원기둥을 회전축을 포함하는 평면으로 잘랐더니 단면의 넓이가 $48\\text{ cm}^2$이었다. 이 원기둥의 한 밑면의 넓이는?",
+          "choices": [
+            "$8\\pi\\text{ cm}^2$",
+            "$12\\pi\\text{ cm}^2$",
+            "$16\\pi\\text{ cm}^2$",
+            "$24\\pi\\text{ cm}^2$",
+            "$64\\pi\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "단면 직사각형의 넓이가 $(\\text{지름})\\times 6=48$이므로 지름은 $8\\text{ cm}$, 반지름은 $4\\text{ cm}$이다. 따라서 한 밑면의 넓이는 $4^2\\pi=16\\pi\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a07",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "밑면의 바깥쪽 반지름이 $5\\text{ cm}$, 안쪽 구멍의 반지름이 $3\\text{ cm}$이고 높이가 $10\\text{ cm}$인 두루마리 휴지 모양(속이 빈 원기둥)의 겉넓이는?",
+          "choices": [
+            "$132\\pi\\text{ cm}^2$",
+            "$160\\pi\\text{ cm}^2$",
+            "$176\\pi\\text{ cm}^2$",
+            "$192\\pi\\text{ cm}^2$",
+            "$210\\pi\\text{ cm}^2$"
+          ],
+          "answer": 4,
+          "explanation": "두 밑면(도넛 모양)의 넓이 합은 $2\\times(25\\pi-9\\pi)=32\\pi$, 바깥쪽 옆넓이는 $10\\pi\\times 10=100\\pi$, 안쪽 옆넓이는 $6\\pi\\times 10=60\\pi$이므로 전체 겉넓이는 $32\\pi+100\\pi+60\\pi=192\\pi\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a08",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "원뿔의 전개도에서 옆면인 부채꼴의 반지름(모선)이 $12\\text{ cm}$이고 중심각의 크기가 $120^\\circ$일 때, 이 원뿔의 겉넓이는?",
+          "choices": [
+            "$48\\pi\\text{ cm}^2$",
+            "$56\\pi\\text{ cm}^2$",
+            "$64\\pi\\text{ cm}^2$",
+            "$72\\pi\\text{ cm}^2$",
+            "$80\\pi\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "밑면의 둘레와 부채꼴의 호의 길이가 같으므로 $2\\pi r=24\\pi\\times\\dfrac{120}{360}=8\\pi$에서 $r=4\\text{ cm}$이다. 따라서 겉넓이는 $\\pi\\times 4^2+\\pi\\times 4\\times 12=16\\pi+48\\pi=64\\pi\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a09",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "보통",
+          "stem": "밑면의 반지름이 $5\\text{ cm}$, 모선의 길이가 $15\\text{ cm}$인 원뿔을 펼쳤을 때, 옆면인 부채꼴의 중심각의 크기는?",
+          "choices": [
+            "$90^\\circ$",
+            "$108^\\circ$",
+            "$120^\\circ$",
+            "$135^\\circ$",
+            "$150^\\circ$"
+          ],
+          "answer": 3,
+          "explanation": "중심각 $x=360^\\circ\\times\\dfrac{r}{l}=360^\\circ\\times\\dfrac{5}{15}=120^\\circ$이다."
+        },
+        {
+          "id": "mat-q2-a10",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "윗면의 반지름이 $3\\text{ cm}$, 아랫면의 반지름이 $6\\text{ cm}$인 원뿔대가 있다. 이 원뿔대를 원래의 큰 원뿔로 복원했을 때 큰 원뿔의 모선이 $10\\text{ cm}$, 잘려 나간 작은 원뿔의 모선이 $5\\text{ cm}$라면, 이 원뿔대의 겉넓이는?",
+          "choices": [
+            "$75\\pi\\text{ cm}^2$",
+            "$81\\pi\\text{ cm}^2$",
+            "$90\\pi\\text{ cm}^2$",
+            "$99\\pi\\text{ cm}^2$",
+            "$105\\pi\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "두 밑넓이의 합은 $9\\pi+36\\pi=45\\pi$이고, 옆넓이는 (큰 원뿔 옆넓이)-(작은 원뿔 옆넓이) $=6\\times 10\\pi-3\\times 5\\pi=45\\pi$이므로 겉넓이는 $90\\pi\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a11",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "밑면의 반지름이 $4\\text{ cm}$, 높이가 $10\\text{ cm}$인 원기둥을 회전축을 포함하는 평면으로 정확히 반으로 잘라 만든 반원기둥의 겉넓이는?",
+          "choices": [
+            "$56\\pi\\text{ cm}^2$",
+            "$(40\\pi+80)\\text{ cm}^2$",
+            "$(48\\pi+80)\\text{ cm}^2$",
+            "$(56\\pi+40)\\text{ cm}^2$",
+            "$(56\\pi+80)\\text{ cm}^2$"
+          ],
+          "answer": 5,
+          "explanation": "두 반원 밑넓이 합 $=16\\pi$, 둥근 옆넓이 $=\\dfrac{1}{2}\\times 8\\pi\\times 10=40\\pi$, 잘린 직사각형 단면 넓이 $=8\\times 10=80$이므로 겉넓이는 $(56\\pi+80)\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a12",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "한 모서리의 길이가 $6\\text{ cm}$인 정육면체의 한 꼭짓점 부분에서 한 모서리가 $2\\text{ cm}$인 작은 정육면체를 잘라내어 만든 입체도형의 겉넓이는?",
+          "choices": [
+            "$192\\text{ cm}^2$",
+            "$204\\text{ cm}^2$",
+            "$216\\text{ cm}^2$",
+            "$228\\text{ cm}^2$",
+            "$240\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "모퉁이를 잘라내면 안쪽에 새로 생기는 세 면의 넓이가 잘려 나간 세 면의 넓이와 정확히 같으므로 겉넓이는 변하지 않는다. 따라서 $6\\times 6\\times 6=216\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a13",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "밑면이 반지름 $6\\text{ cm}$, 중심각 $90^\\circ$인 부채꼴 모양이고 높이가 $10\\text{ cm}$인 케이크 조각(부채꼴 기둥)의 겉넓이는?",
+          "choices": [
+            "$(39\\pi+120)\\text{ cm}^2$",
+            "$(48\\pi+60)\\text{ cm}^2$",
+            "$(48\\pi+120)\\text{ cm}^2$",
+            "$(54\\pi+120)\\text{ cm}^2$",
+            "$(60\\pi+120)\\text{ cm}^2$"
+          ],
+          "answer": 3,
+          "explanation": "두 밑넓이 합 $=2\\times(36\\pi\\times\\dfrac{1}{4})=18\\pi$, 밑면의 둘레는 $6+6+3\\pi=12+3\\pi$이므로 옆넓이는 $(12+3\\pi)\\times 10=120+30\\pi$이다. 전체 겉넓이는 $(48\\pi+120)\\text{ cm}^2$이다."
+        },
+        {
+          "id": "mat-q2-a14",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "보통",
+          "stem": "어떤 원기둥의 밑면의 반지름을 $2$배로 늘리고 높이를 $\\dfrac{1}{2}$배로 줄였을 때, 새 원기둥의 밑넓이와 옆넓이는 처음 원기둥의 각각 몇 배가 되는가?",
+          "choices": [
+            "밑넓이 $2$배, 옆넓이 $1$배",
+            "밑넓이 $4$배, 옆넓이 $1$배",
+            "밑넓이 $4$배, 옆넓이 $2$배",
+            "밑넓이 $2$배, 옆넓이 $2$배",
+            "밑넓이 $4$배, 옆넓이 $\\dfrac{1}{2}$배"
+          ],
+          "answer": 2,
+          "explanation": "밑넓이는 $\\pi(2r)^2=4\\pi r^2$으로 $4$배가 되고, 옆넓이는 $2\\pi(2r)\\cdot\\dfrac{h}{2}=2\\pi rh$로 처음과 같다($1$배)."
+        },
+        {
+          "id": "mat-q2-a15",
+          "type": "choice",
+          "section": "기출 응용 · 기둥과 뿔의 겉넓이",
+          "level": "어려움",
+          "stem": "밑면이 한 변의 길이가 $6\\text{ cm}$인 정사각형이고, 겉넓이가 $96\\text{ cm}^2$인 정사각뿔에서 옆면인 이등변삼각형의 높이는?",
+          "choices": [
+            "$4\\text{ cm}$",
+            "$5\\text{ cm}$",
+            "$6\\text{ cm}$",
+            "$7\\text{ cm}$",
+            "$8\\text{ cm}$"
+          ],
+          "answer": 2,
+          "explanation": "밑넓이는 $6\\times 6=36\\text{ cm}^2$이므로 네 옆면의 넓이 합은 $96-36=60\\text{ cm}^2$, 삼각형 한 개의 넓이는 $15\\text{ cm}^2$이다. $\\dfrac{1}{2}\\times 6\\times h=15$에서 $h=5\\text{ cm}$이다."
         }
       ]
     }
