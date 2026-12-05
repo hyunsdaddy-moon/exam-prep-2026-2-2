@@ -6,12 +6,12 @@
  * 목록 화면에서 체크를 해제하면 즉시 목록에서 제거되고, 0개가 되면 빈 상태 안내를 띄운다.
  */
 
-import { el, CIRCLED } from './dom.js?v=20261205-1548';
-import { getCurrentLearner, subscribeCloud } from './store.js?v=20261205-1548';
-import { loadPaper } from './study.js?v=20261205-1548';
-import { md, contextBlock, passageBlock, answerText } from './solve.js?v=20261205-1548';
-import { choiceNotes } from './docquiz.js?v=20261205-1548';
-import { syncImportant, importantCheckbox } from './important.js?v=20261205-1548';
+import { el, CIRCLED } from './dom.js?v=20261205-1556';
+import { getCurrentLearner, subscribeCloud } from './store.js?v=20261205-1556';
+import { loadPaper } from './study.js?v=20261205-1556';
+import { md, contextBlock, passageBlock, answerText } from './solve.js?v=20261205-1556';
+import { choiceNotes } from './docquiz.js?v=20261205-1556';
+import { syncImportant, importantCheckbox } from './important.js?v=20261205-1556';
 
 const nfc = (s) => String(s || '').normalize('NFC');
 

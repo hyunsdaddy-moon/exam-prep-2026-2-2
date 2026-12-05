@@ -7,34 +7,34 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1548';
-import { el, versioned } from './dom.js?v=20261205-1548';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1548';
-import { renderUnitsRoute } from './units.js?v=20261205-1548';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1548';
-import { attachDrills } from './drill.js?v=20261205-1548';
-import { attachWatchBoxes } from './watch.js?v=20261205-1548';
-import { renderDashboard } from './dashboard.js?v=20261205-1548';
-import { renderGrades } from './grades.js?v=20261205-1548';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1548';
-import { renderAssessRoute } from './assess.js?v=20261205-1548';
-import { renderPastRoute } from './past.js?v=20261205-1548';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1548';
-import { renderBoard } from './board.js?v=20261205-1548';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1548';
-import { loadStudy } from './study.js?v=20261205-1548';
-import { renderPrint, printLinks } from './print.js?v=20261205-1548';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1548';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1548';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1548';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1548';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1548';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1548';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1548';
-import { renderBank } from './bank.js?v=20261205-1548';
-import { syncImportantFromRecords, importantCount } from './important.js?v=20261205-1548';
-import { renderImportant } from './important-page.js?v=20261205-1548';
-import { initVoiceAsk } from './voice.js?v=20261205-1548';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1556';
+import { el, versioned } from './dom.js?v=20261205-1556';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1556';
+import { renderUnitsRoute } from './units.js?v=20261205-1556';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1556';
+import { attachDrills } from './drill.js?v=20261205-1556';
+import { attachWatchBoxes } from './watch.js?v=20261205-1556';
+import { renderDashboard } from './dashboard.js?v=20261205-1556';
+import { renderGrades } from './grades.js?v=20261205-1556';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1556';
+import { renderAssessRoute } from './assess.js?v=20261205-1556';
+import { renderPastRoute } from './past.js?v=20261205-1556';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1556';
+import { renderBoard } from './board.js?v=20261205-1556';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1556';
+import { loadStudy } from './study.js?v=20261205-1556';
+import { renderPrint, printLinks } from './print.js?v=20261205-1556';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1556';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1556';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1556';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1556';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1556';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1556';
+import { renderMine, homeDashboard } from './mine.js?v=20261205-1556';
+import { renderBank } from './bank.js?v=20261205-1556';
+import { syncImportantFromRecords, importantCount } from './important.js?v=20261205-1556';
+import { renderImportant } from './important-page.js?v=20261205-1556';
+import { initVoiceAsk } from './voice.js?v=20261205-1556';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -422,24 +422,44 @@ async function renderHome() {
   const infos = subjects.map((s) => study.bySubject.get(s.code));
   const total = subjects.reduce((a, s) => a + questionCount(s), 0);
   const left = dday(study.examDate, study.today);
-  const overall = study.overall;
+  const hd = homeDashboard(ctx, data.exam, data, study, { docsOf, readingDocs, conceptsOf, loadStudy, subjectIcon });
+
+  const quickNav = el('section.hd-nav-band', {},
+    el('div.wrap', {},
+      el('nav.hd-quick-nav', { 'aria-label': '빠른 이동' },
+        el('a.hd-qnav-item.primary', { href: '#/bank', text: '문제은행' }),
+        ...MENU.map(([href, text], i) => el(`a.hd-qnav-item${i === 0 ? '.accent' : ''}`, { href, text }))
+      )
+    )
+  );
 
   show(
-    el('section.hero', {},
-      el('p.eyebrow.dday', { text: left ? `시험까지 ${left.label}` : '시험 준비' }),
-      el('h1', { text: title }),
-      el('p.sub', { text: `${study.learner} · 전체 진도율 ${overall}% · ${subjects.length}과목 · 문서 ${countDocs(subjects)}개 · 문제 ${total}개` }),
-      examDatePicker(study),
-      el('div.hero-actions', {},
-        ...MENU.map(([href, text], i) => el(i === 0 ? 'a.pill' : 'a.pill.ghost', { href, text }))
-      ),
-      !study.ok ? el('p.save-warn', { text: '풀이 기록을 읽지 못해 진도율이 비어 보일 수 있습니다.' }) : null
+    el('section.hd-hero', {},
+      el('div.wrap', {},
+        el('div.hd-hero-bar', {},
+          el('div.hd-hero-title', {},
+            el('div.hd-hero-kicker', {},
+              left ? el('span.hd-dday-pill', { text: `시험까지 ${left.label}` }) : el('span.hd-dday-pill.unset', { text: '시험 준비' }),
+              el('span.hd-hero-meta', { text: `${subjects.length}과목 · 문서 ${countDocs(subjects)}개 · 예상 ${total}문항` })
+            ),
+            el('h1', { text: title })
+          ),
+          el('div.hd-hero-date', {}, examDatePicker(study))
+        ),
+        !study.ok ? el('p.save-warn', { text: '풀이 기록을 읽지 못해 진도율이 비어 보일 수 있습니다.' }) : null
+      )
     ),
-    homeProgress(ctx, data.exam, data, { docsOf, readingDocs, conceptsOf, loadStudy, subjectIcon }),
+    hd.dashboard,
+    quickNav,
+    hd.compare,
     bookDownloads(data.exam),
     learnersSection(study),
-    el('section.band', {},
+    el('section.band.hd-subjects-band', {},
       el('div.wrap', {},
+        el('div.section-head', {},
+          el('h2', { text: '과목별 학습 현황' }),
+          el('p', { text: '과목을 선택하면 핵심 요약 · 확인문제 · 마무리 평가 · 실전 연습으로 바로 이어집니다.' })
+        ),
         el('div.grid', {},
           infos.map((info) => {
             const s = info.subject;

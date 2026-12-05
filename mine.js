@@ -8,13 +8,14 @@
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1548';
-import { dday } from './progress.mjs?v=20261205-1548';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1548';
-import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1548';
-import { getCurrentLearner, loadRecords } from './store.js?v=20261205-1548';
-import { avatar } from './characters.js?v=20261205-1548';
-import { buildItemHistories, computeSubjectMetrics, computeOverallMetrics, normQ } from './scoring.mjs?v=20261205-1548';
+import { el } from './dom.js?v=20261205-1556';
+import { dday } from './progress.mjs?v=20261205-1556';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1556';
+import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1556';
+import { getCurrentLearner, loadRecords } from './store.js?v=20261205-1556';
+import { avatar } from './characters.js?v=20261205-1556';
+import { importantCount } from './important.js?v=20261205-1556';
+import { buildItemHistories, computeSubjectMetrics, computeOverallMetrics, normQ } from './scoring.mjs?v=20261205-1556';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];
@@ -128,6 +129,7 @@ async function subjectRow(ctx, h, study, s, marks, historyMaps, opts = {}) {
 
   return {
     s, total, score, weak, due, metrics,
+    counts: { drill: d1, units: u1, docquiz: q1, solved: solvedTotal, total: allTotal },
     next: pickNextStep(s.code, docRows, steps, due),
     cells: [
       { value: ratio(d1.done, d1.total), href: `#/bank/${s.code}?type=drill`, detail: d1.total ? `${d1.done}/${d1.total}문제` : '없음' },
@@ -323,27 +325,309 @@ export async function renderMine(ctx, exam, data, h) {
   );
 }
 
-/* ── 첫 화면 진도 상자 ─────────────────────────── */
-/** 자리부터 놓고, 계산이 끝나면 채운다 (첫 화면이 늦게 뜨지 않게) */
-export function homeProgress(ctx, exam, data, h) {
+/* ── 첫 화면 학습 대시보드 + 진도 비교 ─────────────────────────── */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs = {}, ...children) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, String(v));
+  for (const c of children.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+/** 직관적인 원형 진도율 게이지 (SVG 도넛 링) */
+function circularGauge(percent, { size = 128, stroke = 11, label = '전체 진도' } = {}) {
+  const p = Math.max(0, Math.min(100, Math.round(percent || 0)));
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - p / 100);
+  const gradId = `hd-gauge-${Math.random().toString(36).slice(2, 7)}`;
+  const svg = svgEl('svg', { viewBox: `0 0 ${size} ${size}`, width: size, height: size, class: 'hd-gauge-svg', 'aria-hidden': 'true' },
+    svgEl('defs', {},
+      svgEl('linearGradient', { id: gradId, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+        svgEl('stop', { offset: '0%', 'stop-color': '#2563eb' }),
+        svgEl('stop', { offset: '100%', 'stop-color': '#06b6d4' })
+      )
+    ),
+    svgEl('circle', { class: 'hd-gauge-track', cx: size / 2, cy: size / 2, r, 'stroke-width': stroke, fill: 'none' }),
+    svgEl('circle', {
+      class: 'hd-gauge-fill',
+      cx: size / 2,
+      cy: size / 2,
+      r,
+      'stroke-width': stroke,
+      fill: 'none',
+      stroke: `url(#${gradId})`,
+      'stroke-dasharray': c.toFixed(2),
+      'stroke-dashoffset': offset.toFixed(2),
+      transform: `rotate(-90 ${size / 2} ${size / 2})`,
+    })
+  );
+  return el('div.hd-gauge', { role: 'progressbar', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(p) },
+    svg,
+    el('div.hd-gauge-center', {},
+      el('b.hd-gauge-val', {}, String(p), el('span', { text: '%' })),
+      el('small', { text: label })
+    )
+  );
+}
+
+/** 세련된 가로 프로그레스 바 */
+function dashBar(percent, tone = 'blue') {
+  const p = Math.max(0, Math.min(100, Math.round(percent || 0)));
+  return el(`div.hd-bar.${tone}`, { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(p) },
+    el('i', { style: `width:${p}%` })
+  );
+}
+
+function nextGradeHint(score) {
+  const s = Math.round(score || 0);
+  if (s <= 0) return '문제를 풀기 시작하면 종합점수와 등급이 바로 올라가요.';
+  if (s >= 90) return '최고 등급 S를 달성했어요! 지금 페이스를 유지해 보세요.';
+  if (s >= 80) return `최고 등급 S까지 ${90 - s}점 남았어요.`;
+  if (s >= 70) return `A등급까지 ${80 - s}점 남았어요.`;
+  if (s >= 60) return `B등급까지 ${70 - s}점 남았어요.`;
+  return `C등급까지 ${60 - s}점 남았어요.`;
+}
+
+/**
+ * 첫 화면 핵심 대시보드(종합점수 중심 벤토 카드 + 가족 진도 비교)를 생성한다.
+ * 자리부터 즉시 그려 레이아웃 흔들림을 막고, 계산 완료 시 데이터를 채운다.
+ */
+export function homeDashboard(ctx, exam, data, study, h) {
   const me = getCurrentLearner();
-  const body = el('div.my-home-body', {}, el('p.db-muted', { text: '진도를 세는 중…' }));
-  const box = el('section.my-home', {},
+
+  // 핵심 대시보드 4개 카드 슬롯
+  const scoreCard = el('article.hd-card.hd-score-card', { 'aria-label': '종합점수' },
+    el('div.hd-score-top', {},
+      el('span.hd-score-kicker', { text: `${me} · 종합 학습 점수` }),
+      el('span.hd-grade-chip.g-d', { text: '계산 중' })
+    ),
+    el('div.hd-score-main', {},
+      el('strong.hd-score-num', { text: '—' }),
+      el('span.hd-score-unit', { text: '/ 100점' })
+    ),
+    el('p.hd-score-hint', { text: '학습 기록을 불러와 종합점수를 계산하고 있습니다…' })
+  );
+
+  const progressCard = el('article.hd-card.hd-progress-card', { 'aria-label': '학습 진도율' },
+    el('div.hd-card-head', {},
+      el('h2', { text: '학습 진도율' }),
+      el('a.hd-card-link', { href: '#/mine', text: '상세 보기' })
+    ),
+    el('div.hd-progress-body', {},
+      circularGauge(study?.overall || 0),
+      el('div.hd-progress-bars', {}, el('p.db-muted', { text: '영역별 진도 계산 중…' }))
+    )
+  );
+
+  const accuracyCard = el('article.hd-card.hd-metric-card', { 'aria-label': '정답률과 오답 극복' },
+    el('div.hd-card-head', {},
+      el('h2', { text: '정확도 · 오답 극복' }),
+      el('span.hd-chip-subtle', { text: '누적 분석' })
+    ),
+    el('div.hd-metric-body', {}, el('p.db-muted', { text: '지표 계산 중…' }))
+  );
+
+  const focusCard = el('article.hd-card.hd-focus-card', { 'aria-label': '오늘 집중할 학습' },
+    el('div.hd-card-head', {},
+      el('h2', { text: '집중 복습 · 다음 할 일' }),
+      el('a.hd-card-link', { href: '#/important', text: '중요 문제' })
+    ),
+    el('div.hd-focus-body', {}, el('p.db-muted', { text: '추천 학습 찾는 중…' }))
+  );
+
+  const compareBody = el('div.my-home-body', {}, el('p.db-muted', { text: '함께 공부하는 참여자 진도를 불러오는 중…' }));
+  const compareSection = el('section.my-home', {},
     el('div.wrap', {},
       el('a.my-home-card', { href: '#/mine' },
-        el('div.my-home-head', {}, el('h2', { text: '나의 진도' }), el('span.more', { text: '자세히 보기 →' })),
-        body
+        el('div.my-home-head', {}, el('h2', { text: '함께 보는 과목별 진도' }), el('span.more', { text: '나의 진도 자세히 보기' })),
+        compareBody
       )
     )
   );
+
+  const grid = el('section.hd-section', {},
+    el('div.wrap', {},
+      el('div.hd-bento', {},
+        scoreCard,
+        el('div.hd-right', {},
+          progressCard,
+          el('div.hd-subgrid', {}, accuracyCard, focusCard)
+        )
+      )
+    )
+  );
+
+  const root = el('div.hd-root', {}, grid);
+
   Promise.all(peopleToShow().map((n) => computeLearner(ctx, exam, data, h, n, { fast: true }))).then((people) => {
-    body.replaceChildren(
+    if (!root.isConnected) return;
+    const mine = people.find((p) => p.learner === me) || people[0];
+    const sm = mine.summary;
+    const compScore = Math.round(sm.compositeScore);
+    const progPct = Math.round(sm.progress);
+    const accVal = sm.accuracy != null ? Math.round(sm.accuracy) : null;
+    const recVal = sm.recoveryRate != null ? Math.round(sm.recoveryRate) : null;
+
+    // 전 과목 영역별 합산
+    const agg = { drillDone: 0, drillTotal: 0, unitDone: 0, unitTotal: 0, dqDone: 0, dqTotal: 0, solved: 0, total: 0, pendingWrong: 0 };
+    for (const r of mine.rows) {
+      if (r.counts) {
+        agg.drillDone += r.counts.drill.done;
+        agg.drillTotal += r.counts.drill.total;
+        agg.unitDone += r.counts.units.done;
+        agg.unitTotal += r.counts.units.total;
+        agg.dqDone += r.counts.docquiz.done;
+        agg.dqTotal += r.counts.docquiz.total;
+        agg.solved += r.counts.solved;
+        agg.total += r.counts.total;
+      }
+      agg.pendingWrong += r.metrics?.pendingWrongCount || 0;
+    }
+
+    // 1) 핵심 종합점수 카드
+    scoreCard.replaceChildren(
+      el('div.hd-score-top', {},
+        el('div.hd-score-who', {},
+          avatar(mine.learner, 'xs'),
+          el('span.hd-score-kicker', { text: `${mine.learner} · 종합 학습 점수` })
+        ),
+        el(`span.hd-grade-chip.${sm.grade.cls}`, { text: `${sm.grade.grade}등급 · ${sm.grade.label}` })
+      ),
+      el('div.hd-score-main', {},
+        el('strong.hd-score-num', { text: String(compScore) }),
+        el('div.hd-score-side', {},
+          el('span.hd-score-unit', { text: '/ 100점' }),
+          el('span.hd-score-xp', { text: `누적 ${sm.xp.toLocaleString()}pt` })
+        )
+      ),
+      el('p.hd-score-hint', { text: nextGradeHint(sm.compositeScore) }),
+      el('div.hd-score-breakdown', {},
+        el('div.hd-bd-item', {},
+          el('div.hd-bd-head', {}, el('span', { text: '진도율 (50%)' }), el('b', { text: `${progPct}%` })),
+          dashBar(progPct, 'sky')
+        ),
+        el('div.hd-bd-item', {},
+          el('div.hd-bd-head', {}, el('span', { text: '정답률 (30%)' }), el('b', { text: accVal != null ? `${accVal}%` : '—' })),
+          dashBar(accVal || 0, 'emerald')
+        ),
+        el('div.hd-bd-item', {},
+          el('div.hd-bd-head', {}, el('span', { text: '오답극복 (20%)' }), el('b', { text: recVal != null ? `${recVal}%` : '—' })),
+          dashBar(recVal || 0, 'amber')
+        )
+      ),
+      el('div.hd-score-foot', {},
+        el('a.hd-score-cta', { href: '#/mine', text: '상세 성적·진도 분석' }),
+        sm.bonusXp > 0
+          ? el('span.hd-bonus-tag', { text: `오답 극복 보너스 +${sm.bonusXp.toLocaleString()}pt` })
+          : el('span.hd-score-rule', { text: '진도 50 · 정답 30 · 극복 20' })
+      )
+    );
+
+    // 2) 학습 진도율 카드 (원형 게이지 + 3개 영역 프로그레스 바)
+    const drillPct = agg.drillTotal ? Math.round((agg.drillDone / agg.drillTotal) * 100) : 0;
+    const unitPct = agg.unitTotal ? Math.round((agg.unitDone / agg.unitTotal) * 100) : 0;
+    const dqPct = agg.dqTotal ? Math.round((agg.dqDone / agg.dqTotal) * 100) : 0;
+
+    progressCard.replaceChildren(
+      el('div.hd-card-head', {},
+        el('div', {},
+          el('h2', { text: '학습 진도율' }),
+          el('p.hd-card-sub', { text: `전체 ${agg.total.toLocaleString()}문제 중 ${agg.solved.toLocaleString()}문제 맞힘` })
+        ),
+        el('a.hd-card-link', { href: '#/bank', text: '문제은행' })
+      ),
+      el('div.hd-progress-body', {},
+        circularGauge(mine.overall, { size: 132, stroke: 12, label: '전체 진도' }),
+        el('div.hd-progress-bars', {},
+          el('div.hd-pb-row', {},
+            el('div.hd-pb-meta', {}, el('span', { text: '확인문제' }), el('b', { text: `${drillPct}%` }), el('small', { text: `${agg.drillDone}/${agg.drillTotal}` })),
+            dashBar(drillPct, 'teal')
+          ),
+          el('div.hd-pb-row', {},
+            el('div.hd-pb-meta', {}, el('span', { text: '실전 연습' }), el('b', { text: `${unitPct}%` }), el('small', { text: `${agg.unitDone}/${agg.unitTotal}` })),
+            dashBar(unitPct, 'blue')
+          ),
+          el('div.hd-pb-row', {},
+            el('div.hd-pb-meta', {}, el('span', { text: '마무리 평가' }), el('b', { text: `${dqPct}%` }), el('small', { text: `${agg.dqDone}/${agg.dqTotal}` })),
+            dashBar(dqPct, 'indigo')
+          )
+        )
+      )
+    );
+
+    // 3) 정확도 · 오답 극복 카드
+    const wrongSubj = [...mine.rows].sort((a, b) => (b.metrics?.pendingWrongCount || 0) - (a.metrics?.pendingWrongCount || 0))[0];
+    const wrongHref = wrongSubj && (wrongSubj.metrics?.pendingWrongCount || 0) > 0
+      ? `#/bank/${wrongSubj.s.code}?type=wrong`
+      : '#/notes';
+
+    accuracyCard.replaceChildren(
+      el('div.hd-card-head', {},
+        el('h2', { text: '정확도 · 오답 극복' }),
+        el('span.hd-xp-badge', { text: `${sm.xp.toLocaleString()}pt` })
+      ),
+      el('div.hd-kpi-pair', {},
+        el('div.hd-kpi', {},
+          el('span.hd-kpi-label', { text: '정답률' }),
+          el('strong.hd-kpi-val', { text: accVal != null ? `${accVal}%` : '—' }),
+          dashBar(accVal || 0, 'emerald')
+        ),
+        el('div.hd-kpi', {},
+          el('span.hd-kpi-label', { text: '오답극복률' }),
+          el('strong.hd-kpi-val', { text: recVal != null ? `${recVal}%` : '—' }),
+          dashBar(recVal || 0, 'amber')
+        )
+      ),
+      el('p.hd-card-foot', {},
+        sm.wrongTotal > 0
+          ? `틀린 ${sm.wrongTotal}문제 중 ${sm.recoveredCount}문제 극복`
+          : '틀린 문제를 다시 맞히면 극복 보너스(+3pt)가 쌓여요.'
+      )
+    );
+
+    // 4) 집중 복습 · 다음 할 일 카드
+    const impCnt = importantCount(mine.learner);
+    const slowest = [...mine.rows].sort((a, b) => a.total - b.total).find((r) => r.next);
+    const dueTotal = mine.study?.dueTotal || 0;
+    const totalWrongToSolve = agg.pendingWrong || dueTotal;
+
+    focusCard.replaceChildren(
+      el('div.hd-card-head', {},
+        el('h2', { text: '집중 복습 · 추천 학습' }),
+        el('a.hd-card-link', { href: '#/notes', text: '오답 노트' })
+      ),
+      el('div.hd-quick-stats', {},
+        el('a.hd-qstat.warn', { href: wrongHref },
+          el('span.hd-qstat-label', { text: '다시 풀 오답' }),
+          el('strong', { text: `${totalWrongToSolve}문제` })
+        ),
+        el('a.hd-qstat.star', { href: '#/important' },
+          el('span.hd-qstat-label', { text: '중요 표시' }),
+          el('strong', { text: `${impCnt}문제` })
+        )
+      ),
+      slowest
+        ? el('a.hd-next-cta', { href: slowest.next.href },
+            el('div', {},
+              el('small', { text: '지금 추천 학습' }),
+              el('b', { text: `${slowest.s.subject} · ${slowest.next.text}` })
+            ),
+            el('span.hd-next-arrow', { 'aria-hidden': 'true', text: '›' })
+          )
+        : el('p.hd-card-foot', { text: '모든 과목의 기본 단계를 고르게 진행하고 있어요!' })
+    );
+
+    // 5) 하단 함께 보는 과목별 진도 비교 카드
+    compareBody.replaceChildren(
       el('div.my-home-people', {}, people.map((p, i) =>
         el(`div.my-home-person.${sideOf(i)}${p.learner === me ? '.me' : ''}`, {},
           el('div.my-home-top', {},
             avatar(p.learner, 'sm'),
             el('span.my-person-name', { text: p.learner === me ? `${p.learner}(나)` : p.learner }),
             el(`span.my-grade.sm.${p.summary.grade.cls}`, { text: p.summary.grade.grade, title: `종합 ${p.summary.compositeScore}점` }),
+            el('span.my-home-comp', { text: `${Math.round(p.summary.compositeScore)}점` }),
             el('b.my-home-num', { text: `${p.overall}%` })
           ),
           meter(p.overall / 100, sideOf(i)),
@@ -357,6 +641,14 @@ export function homeProgress(ctx, exam, data, h) {
       )),
       el('p.my-home-note', { text: '종합 등급 = 진도율 50% + 정답률 30% + 오답극복률 20% · 오답 극복 시 보너스 포인트(+3pt~+8pt)' })
     );
-  }).catch(() => body.replaceChildren(el('p.db-muted', { text: '진도를 세지 못했습니다. 새로 고쳐 주세요.' })));
-  return box;
+  }).catch(() => {
+    compareBody.replaceChildren(el('p.db-muted', { text: '진도를 세지 못했습니다. 새로 고쳐 주세요.' }));
+  });
+
+  return { dashboard: root, compare: compareSection };
+}
+
+/** 하위 호환용 래퍼 */
+export function homeProgress(ctx, exam, data, h) {
+  return homeDashboard(ctx, exam, data, null, h).compare;
 }

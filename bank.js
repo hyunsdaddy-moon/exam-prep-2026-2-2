@@ -6,18 +6,18 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1548';
-import { renderMarkdown } from './markdown.js?v=20261205-1548';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1548';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1556';
+import { renderMarkdown } from './markdown.js?v=20261205-1556';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1556';
 import {
   buildItemHistories, evaluateItem, computeSubjectMetrics,
   normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
-} from './scoring.mjs?v=20261205-1548';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1548';
-import { passageBlock } from './solve.js?v=20261205-1548';
-import { inkTools } from './ink.js?v=20261205-1548';
-import { createCheer } from './cheer.js?v=20261205-1548';
-import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261205-1548';
+} from './scoring.mjs?v=20261205-1556';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1556';
+import { passageBlock } from './solve.js?v=20261205-1556';
+import { inkTools } from './ink.js?v=20261205-1556';
+import { createCheer } from './cheer.js?v=20261205-1556';
+import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261205-1556';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
