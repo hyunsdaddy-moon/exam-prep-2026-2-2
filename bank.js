@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1307';
-import { renderMarkdown } from './markdown.js?v=20261205-1307';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1307';
-import { choiceNotes } from './docquiz.js?v=20261205-1307';
-import { passageBlock } from './solve.js?v=20261205-1307';
-import { inkTools } from './ink.js?v=20261205-1307';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1311';
+import { renderMarkdown } from './markdown.js?v=20261205-1311';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1311';
+import { choiceNotes } from './docquiz.js?v=20261205-1311';
+import { passageBlock } from './solve.js?v=20261205-1311';
+import { inkTools } from './ink.js?v=20261205-1311';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -247,8 +247,14 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
           'aria-label': `${n}번 고르기`,
           onclick: () => {
             if (graded) return;
-            state.picks.set(entry.uid, picked === n ? null : n);
-            onRedraw();
+            const nextPick = state.picks.get(entry.uid) === n ? null : n;
+            state.picks.set(entry.uid, nextPick);
+            items.forEach((li, idx) => {
+              const num = idx + 1;
+              li.classList.toggle('on', num === nextPick);
+              li.querySelector('.p-mark').textContent = num === nextPick ? String(num) : CIRCLED[idx];
+            });
+            onRedraw({ pickOnly: true });
           },
         }, el('span.p-mark', { text: n === picked ? String(n) : CIRCLED[i] }), md(c))
       );
@@ -499,15 +505,25 @@ export async function renderBank(ctx, exam, rest, query) {
       makeTools()
     );
 
+    const prevScrollY = window.scrollY;
     const blocks = [];
     const inkList = [];
     let lastGroup = null;
+    const onRedraw = (opts) => {
+      if (opts?.pickOnly) {
+        const nowPicked = slice.filter((e) => state.picks.get(e.uid) != null).length;
+        const msg = `${page + 1}부 · ${autoCount ? `${nowPicked} / ${autoCount}문제 고름` : `${slice.length}문제`} · 다 푼 뒤 「제출하기」를 누르세요`;
+        for (const p of paperHost.querySelectorAll('.dq-progress')) p.textContent = msg;
+        return;
+      }
+      paint(false);
+    };
     slice.forEach((entry, idx) => {
       if (entry.groupTitle && entry.groupTitle !== lastGroup) {
         lastGroup = entry.groupTitle;
         blocks.push(el('h3.p-group', { text: entry.groupTitle }));
       }
-      const b = buildQuestionBlock(entry, start + idx + 1, state, graded, () => paint(false));
+      const b = buildQuestionBlock(entry, start + idx + 1, state, graded, onRedraw);
       blocks.push(b);
       inkList.push([b, entry.uid]);
     });
@@ -518,6 +534,7 @@ export async function renderBank(ctx, exam, rest, query) {
     for (const [b, id] of inkList) pen.add(b, id);
 
     if (scrollTop) paperHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (prevScrollY > 0) window.scrollTo(0, prevScrollY);
   };
 
   const subjectTabs = el('nav.bk-subjects', { 'aria-label': '과목 선택' },

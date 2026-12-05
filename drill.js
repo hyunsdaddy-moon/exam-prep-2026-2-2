@@ -13,9 +13,9 @@
  *       (Firestore 규칙을 바꾸지 않으려고 영상 시청 'v:' 과 같은 방식으로 끼워 넣었다.)
  */
 
-import { el } from './dom.js?v=20261205-1307';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1307';
-import { recordLearner } from './grade.mjs?v=20261205-1307';
+import { el } from './dom.js?v=20261205-1311';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1311';
+import { recordLearner } from './grade.mjs?v=20261205-1311';
 
 const KEY = 'examprep.2026-2-2.drill';
 const files = new Map();

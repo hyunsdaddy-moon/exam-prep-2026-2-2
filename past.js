@@ -10,9 +10,9 @@
  * 「다 봤어요」 표시는 이 기기에만 참여자별로 남긴다.
  */
 
-import { el } from './dom.js?v=20261205-1307';
-import { getCurrentLearner } from './store.js?v=20261205-1307';
-import { inkTools } from './ink.js?v=20261205-1307';
+import { el } from './dom.js?v=20261205-1311';
+import { getCurrentLearner } from './store.js?v=20261205-1311';
+import { inkTools } from './ink.js?v=20261205-1311';
 
 let cache = null;
 function loadPast(ctx) {
