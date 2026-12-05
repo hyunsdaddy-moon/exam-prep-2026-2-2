@@ -5,12 +5,12 @@
  * 과목별로 한데 모아 마무리 평가와 같은 A4 2단 시험지 양식으로 보고 바로 풀어 보는 화면.
  */
 
-import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1240';
-import { renderMarkdown } from './markdown.js?v=20261205-1240';
-import { getCurrentLearner } from './store.js?v=20261205-1240';
-import { choiceNotes } from './docquiz.js?v=20261205-1240';
-import { passageBlock } from './solve.js?v=20261205-1240';
-import { inkTools } from './ink.js?v=20261205-1240';
+import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1250';
+import { renderMarkdown } from './markdown.js?v=20261205-1250';
+import { getCurrentLearner } from './store.js?v=20261205-1250';
+import { choiceNotes } from './docquiz.js?v=20261205-1250';
+import { passageBlock } from './solve.js?v=20261205-1250';
+import { inkTools } from './ink.js?v=20261205-1250';
 
 const PAGE_SIZE = 15;
 const SOURCE_META = {
