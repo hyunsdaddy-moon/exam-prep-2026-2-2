@@ -1825,3 +1825,6 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .bk-exp.ok { border-left-color: #1a8f3c; background: #f2faf4; }
 .bk-exp.ng { border-left-color: #d70015; background: #fef3f4; }
 .bk-exp > b { display: block; margin-bottom: 4px; }
+.nav-links:empty { display: none; }
+.nav-menu-group { padding: 4px 10px 2px; font-size: 11px; font-weight: 700; color: var(--text-2); }
+.nav-menu-sep { border: 0; border-top: 1px solid var(--line-soft, #e5e7eb); margin: 4px 6px; }

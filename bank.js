@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1352';
-import { renderMarkdown } from './markdown.js?v=20261205-1352';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1352';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1352';
-import { passageBlock } from './solve.js?v=20261205-1352';
-import { inkTools } from './ink.js?v=20261205-1352';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1359';
+import { renderMarkdown } from './markdown.js?v=20261205-1359';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1359';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1359';
+import { passageBlock } from './solve.js?v=20261205-1359';
+import { inkTools } from './ink.js?v=20261205-1359';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호

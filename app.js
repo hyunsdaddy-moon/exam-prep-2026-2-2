@@ -7,32 +7,32 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1352';
-import { el, versioned } from './dom.js?v=20261205-1352';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1352';
-import { renderUnitsRoute } from './units.js?v=20261205-1352';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1352';
-import { attachDrills } from './drill.js?v=20261205-1352';
-import { attachWatchBoxes } from './watch.js?v=20261205-1352';
-import { renderDashboard } from './dashboard.js?v=20261205-1352';
-import { renderGrades } from './grades.js?v=20261205-1352';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1352';
-import { renderAssessRoute } from './assess.js?v=20261205-1352';
-import { renderPastRoute } from './past.js?v=20261205-1352';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1352';
-import { renderBoard } from './board.js?v=20261205-1352';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1352';
-import { loadStudy } from './study.js?v=20261205-1352';
-import { renderPrint, printLinks } from './print.js?v=20261205-1352';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1352';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1352';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1352';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1352';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1352';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1352';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1352';
-import { renderBank } from './bank.js?v=20261205-1352';
-import { initVoiceAsk } from './voice.js?v=20261205-1352';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1359';
+import { el, versioned } from './dom.js?v=20261205-1359';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1359';
+import { renderUnitsRoute } from './units.js?v=20261205-1359';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1359';
+import { attachDrills } from './drill.js?v=20261205-1359';
+import { attachWatchBoxes } from './watch.js?v=20261205-1359';
+import { renderDashboard } from './dashboard.js?v=20261205-1359';
+import { renderGrades } from './grades.js?v=20261205-1359';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1359';
+import { renderAssessRoute } from './assess.js?v=20261205-1359';
+import { renderPastRoute } from './past.js?v=20261205-1359';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1359';
+import { renderBoard } from './board.js?v=20261205-1359';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1359';
+import { loadStudy } from './study.js?v=20261205-1359';
+import { renderPrint, printLinks } from './print.js?v=20261205-1359';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1359';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1359';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1359';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1359';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1359';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1359';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1359';
+import { renderBank } from './bank.js?v=20261205-1359';
+import { initVoiceAsk } from './voice.js?v=20261205-1359';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -151,12 +151,27 @@ function markNavMenu() {
   }
 }
 
-function initNavMenu() {
+function renderNavMenu(subjects = []) {
   if (!navMenu) return;
+  const list = el('div.nav-menu-list');
+  if (subjects.length) {
+    list.append(
+      el('div.nav-menu-group', { text: '과목' }),
+      ...subjects.map((s) => el('a', { href: `#/s/${s.code}`, text: s.subject })),
+      el('hr.nav-menu-sep')
+    );
+  }
+  list.append(...MENU.map(([href, text]) => el('a', { href, text })));
   navMenu.replaceChildren(
     el('summary', { text: '메뉴', 'aria-label': '메뉴 열기' }),
-    el('div.nav-menu-list', {}, MENU.map(([href, text]) => el('a', { href, text })))
+    list
   );
+  markNavMenu();
+}
+
+function initNavMenu() {
+  if (!navMenu) return;
+  renderNavMenu();
   const close = () => navMenu.removeAttribute('open');
   navMenu.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
   document.addEventListener('click', (e) => { if (!navMenu.contains(e.target)) close(); });
@@ -167,9 +182,8 @@ function initNavMenu() {
 initNavMenu();
 
 function setNav(code) {
-  navLinks.replaceChildren(
-    ...data.exam.subjects.map((s) => el('a', { href: `#/s/${s.code}`, text: s.subject, 'aria-current': s.code === code ? 'page' : null }))
-  );
+  if (navLinks) navLinks.replaceChildren();
+  renderNavMenu(data.exam?.subjects || []);
   renderNavLearner();
 }
 
