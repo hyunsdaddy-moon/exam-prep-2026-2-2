@@ -7,32 +7,32 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1500';
-import { el, versioned } from './dom.js?v=20261205-1500';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1500';
-import { renderUnitsRoute } from './units.js?v=20261205-1500';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1500';
-import { attachDrills } from './drill.js?v=20261205-1500';
-import { attachWatchBoxes } from './watch.js?v=20261205-1500';
-import { renderDashboard } from './dashboard.js?v=20261205-1500';
-import { renderGrades } from './grades.js?v=20261205-1500';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1500';
-import { renderAssessRoute } from './assess.js?v=20261205-1500';
-import { renderPastRoute } from './past.js?v=20261205-1500';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1500';
-import { renderBoard } from './board.js?v=20261205-1500';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1500';
-import { loadStudy } from './study.js?v=20261205-1500';
-import { renderPrint, printLinks } from './print.js?v=20261205-1500';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1500';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1500';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1500';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1500';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1500';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1500';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1500';
-import { renderBank } from './bank.js?v=20261205-1500';
-import { initVoiceAsk } from './voice.js?v=20261205-1500';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1504';
+import { el, versioned } from './dom.js?v=20261205-1504';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1504';
+import { renderUnitsRoute } from './units.js?v=20261205-1504';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1504';
+import { attachDrills } from './drill.js?v=20261205-1504';
+import { attachWatchBoxes } from './watch.js?v=20261205-1504';
+import { renderDashboard } from './dashboard.js?v=20261205-1504';
+import { renderGrades } from './grades.js?v=20261205-1504';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1504';
+import { renderAssessRoute } from './assess.js?v=20261205-1504';
+import { renderPastRoute } from './past.js?v=20261205-1504';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1504';
+import { renderBoard } from './board.js?v=20261205-1504';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1504';
+import { loadStudy } from './study.js?v=20261205-1504';
+import { renderPrint, printLinks } from './print.js?v=20261205-1504';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1504';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1504';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1504';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1504';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1504';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1504';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1504';
+import { renderBank } from './bank.js?v=20261205-1504';
+import { initVoiceAsk } from './voice.js?v=20261205-1504';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -1015,8 +1015,8 @@ async function route() {
   const [pathPart, queryPart] = location.hash.replace(/^#\/?/, '').split('?');
   const parts = pathPart.split('/').filter(Boolean);
   const query = new URLSearchParams(queryPart || '');
-  // 홈은 클라우드 연결을 기다리지 않고 이 브라우저의 기록으로 먼저 그린다
-  await (parts.length ? refreshProfiles() : loadRecords({ fast: true }).then((r) => refreshProfiles(r.records))).catch(() => null);
+  // 모든 화면은 클라우드 연결을 기다리지 않고 이 브라우저의 기록으로 먼저 그린다 (연결되면 subscribeCloud가 갱신)
+  await loadRecords({ fast: true }).then((r) => refreshProfiles(r.records)).catch(() => null);
   renderNavLearner();
   // 꼬리말의 성적 링크는 가족 참여자로 들어와 있을 때만 보인다
   if (footLinks) footLinks.hidden = !isProtected(getCurrentLearner()) || needsUnlock();
@@ -1079,7 +1079,7 @@ async function start() {
   window.addEventListener('versus-opp', () => refreshVersusBar(0));
   let refreshTimer = null;
   subscribeCloud((ev) => {
-    renderNavLearner();
+    void loadRecords({ fast: true }).then((r) => refreshProfiles(r.records)).then(() => renderNavLearner()).catch(() => renderNavLearner());
     if (ev?.source === 'ready' && ev.changed === false) return; // 먼저 그린 화면과 클라우드 기록이 같다
     refreshVersusBar(800);
     const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);

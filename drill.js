@@ -13,9 +13,9 @@
  *       (Firestore 규칙을 바꾸지 않으려고 영상 시청 'v:' 과 같은 방식으로 끼워 넣었다.)
  */
 
-import { el } from './dom.js?v=20261205-1500';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1500';
-import { recordLearner } from './grade.mjs?v=20261205-1500';
+import { el } from './dom.js?v=20261205-1504';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1504';
+import { recordLearner } from './grade.mjs?v=20261205-1504';
 
 const KEY = 'examprep.2026-2-2.drill';
 const files = new Map();
@@ -95,8 +95,8 @@ export function syncDrillMarks() {
 }
 
 /** 아무 참여자의 확인 문제 표시(o·x)를 기록에서 읽기만 한다 — 나의 진도에서 두 사람을 함께 셀 때 */
-export async function drillMarksFor(learner) {
-  const loaded = await loadRecords();
+export async function drillMarksFor(learner, opts = {}) {
+  const loaded = await loadRecords(opts);
   const latest = new Map();
   const recs = (loaded.records || [])
     .filter((r) => r && r.type === 'read' && typeof r.concept === 'string' && r.concept.startsWith(PREFIX) && recordLearner(r) === learner)

@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1500';
-import { renderMarkdown } from './markdown.js?v=20261205-1500';
-import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1500';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1500';
-import { passageBlock } from './solve.js?v=20261205-1500';
-import { inkTools } from './ink.js?v=20261205-1500';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1504';
+import { renderMarkdown } from './markdown.js?v=20261205-1504';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1504';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1504';
+import { passageBlock } from './solve.js?v=20261205-1504';
+import { inkTools } from './ink.js?v=20261205-1504';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -697,13 +697,24 @@ export async function renderBank(ctx, exam, rest, query) {
       pagerBot
     )
   );
+  const syncHistory = () => {
+    loadRecords({ fast: true }).then((recData) => {
+      if (!paperHost.isConnected) return;
+      if (recData?.records?.length) {
+        rightQIds.clear();
+        qHistory.clear();
+        rightDrillIds.clear();
+        drillHistory.clear();
+        applyRecords(recData.records);
+        paint(false);
+      }
+    }).catch(() => {});
+  };
   paint();
-  // 풀이 이력은 화면을 막지 않고 백그라운드에서 불러와 배지·아이콘만 갱신
-  loadRecords({ fast: true }).then((recData) => {
-    if (!paperHost.isConnected) return;
-    if (recData?.records?.length) {
-      applyRecords(recData.records);
-      paint(false);
-    }
-  }).catch(() => {});
+  syncHistory();
+  const unsub = subscribeCloud((ev) => {
+    if (!paperHost.isConnected) { unsub(); return; }
+    if (ev?.source === 'ready' || ev?.source === 'records') syncHistory();
+  });
+  ctx.onLeave?.(() => unsub());
 }

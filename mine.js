@@ -8,12 +8,12 @@
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1500';
-import { dday } from './progress.mjs?v=20261205-1500';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1500';
-import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1500';
-import { getCurrentLearner } from './store.js?v=20261205-1500';
-import { avatar } from './characters.js?v=20261205-1500';
+import { el } from './dom.js?v=20261205-1504';
+import { dday } from './progress.mjs?v=20261205-1504';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1504';
+import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1504';
+import { getCurrentLearner } from './store.js?v=20261205-1504';
+import { avatar } from './characters.js?v=20261205-1504';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];
@@ -36,16 +36,16 @@ export function peopleToShow() {
 const normQ = (q) => String(q || '').replace(/^([a-z]+)-d(\d+)-(\d+)$/, '$1-q$2-$3');
 
 /** 과목 하나의 문제 풀이 진도 (공부하기 제외: 확인문제 + 실전 연습 + 마무리 평가) */
-async function subjectRow(ctx, h, study, s, marks) {
+async function subjectRow(ctx, h, study, s, marks, opts = {}) {
   const info = study.bySubject.get(s.code);
   const docs = h.docsOf(s);
+  const usedMarks = marks || (opts.fast ? drillMarks() : await syncDrillMarks().catch(() => drillMarks()));
   const [steps, drillData, unitsData, docquizData] = await Promise.all([
-    loadSubjectSteps(ctx, s, docs, study.merged, info, { marks }),
+    loadSubjectSteps(ctx, s, docs, study.merged, info, { marks: usedMarks }),
     ctx.getJson(`data/drill/${s.code}.json`).catch(() => ({ docs: {} })),
     ctx.getJson(`data/units/${s.code}.json`).catch(() => ({ units: [] })),
     ctx.getJson(`data/docquiz/${s.code}.json`).catch(() => ({ docs: {} })),
   ]);
-  const usedMarks = marks || await syncDrillMarks().catch(() => drillMarks());
   const stateOf = new Map(info.states.map((st) => [st.id, st]));
   const concepts = h.conceptsOf(s);
   const isRead = (c) => (stateOf.get(c.id)?.state || 'unseen') !== 'unseen';
@@ -128,9 +128,9 @@ export async function computeLearner(ctx, exam, data, h, learner, opts = {}) {
   const me = getCurrentLearner();
   const [study, marks] = await Promise.all([
     h.loadStudy(ctx, exam.subjects, data.concepts, learner, opts),
-    learner === me ? Promise.resolve(null) : drillMarksFor(learner).catch(() => ({})),
+    learner === me ? Promise.resolve(null) : drillMarksFor(learner, opts).catch(() => ({})),
   ]);
-  const rows = await Promise.all(exam.subjects.map((s) => subjectRow(ctx, h, study, s, marks)));
+  const rows = await Promise.all(exam.subjects.map((s) => subjectRow(ctx, h, study, s, marks, opts)));
   return { learner, study, rows, byCode: new Map(rows.map((r) => [r.s.code, r])), overall: pct(mean(rows.map((r) => r.total))) };
 }
 
@@ -173,7 +173,7 @@ export async function renderMine(ctx, exam, data, h) {
   document.title = `나의 진도 — ${exam.title}`;
   const me = getCurrentLearner();
   const names = peopleToShow();
-  const people = await Promise.all(names.map((n) => computeLearner(ctx, exam, data, h, n)));
+  const people = await Promise.all(names.map((n) => computeLearner(ctx, exam, data, h, n, { fast: true })));
   const mine = people.find((p) => p.learner === me) || people[0];
   h.renderNavLearner(mine.study.learners.map((l) => l.name));
   h.setNav(null);
