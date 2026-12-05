@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1452';
-import { renderMarkdown } from './markdown.js?v=20261205-1452';
-import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1452';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1452';
-import { passageBlock } from './solve.js?v=20261205-1452';
-import { inkTools } from './ink.js?v=20261205-1452';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1500';
+import { renderMarkdown } from './markdown.js?v=20261205-1500';
+import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1500';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1500';
+import { passageBlock } from './solve.js?v=20261205-1500';
+import { inkTools } from './ink.js?v=20261205-1500';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -673,6 +673,7 @@ export async function renderBank(ctx, exam, rest, query) {
 
     const pages = a4Pages(head, blocks, 'sheet.exam-paper.dq-paper');
     paperHost.replaceChildren(pages.node, makeTools('.dq-foot-tools'));
+    pages.layout();
     const pen = inkTools(paperHost, `bank.${subject.code}.${activeType}.${page}`);
     for (const [b, id] of inkList) pen.add(b, id);
 
