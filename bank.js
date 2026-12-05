@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1445';
-import { renderMarkdown } from './markdown.js?v=20261205-1445';
-import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1445';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1445';
-import { passageBlock } from './solve.js?v=20261205-1445';
-import { inkTools } from './ink.js?v=20261205-1445';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1452';
+import { renderMarkdown } from './markdown.js?v=20261205-1452';
+import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1452';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1452';
+import { passageBlock } from './solve.js?v=20261205-1452';
+import { inkTools } from './ink.js?v=20261205-1452';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -371,10 +371,7 @@ export async function renderBank(ctx, exam, rest, query) {
   document.title = `문제은행 · ${subject.subject} — ${exam.title}`;
   ctx.setNav(null);
 
-  const [allItems, recData] = await Promise.all([
-    loadSubjectBank(ctx, subject),
-    loadRecords({ fast: true }).catch(() => ({ attempts: [], reads: [] })),
-  ]);
+  const allItems = await loadSubjectBank(ctx, subject);
   const rightQIds = new Set();
   const qHistory = new Map(); // normQ(id) -> Array<'o'|'x'>
   const pushHist = (map, key, val) => {
@@ -382,26 +379,28 @@ export async function renderBank(ctx, exam, rest, query) {
     if (!arr) { arr = []; map.set(key, arr); }
     arr.push(val);
   };
-  for (const a of recData?.attempts || []) {
-    if (a.subject && a.subject !== code) continue;
-    const id = normQ(a.q);
-    if (a.correct === true) {
-      rightQIds.add(id);
-      pushHist(qHistory, id, 'o');
-    } else if (a.correct === false) {
-      pushHist(qHistory, id, 'x');
-    }
-  }
   const rightDrillIds = new Set();
   const drillHistory = new Map(); // item.id -> Array<'o'|'x'>
-  for (const r of recData?.reads || []) {
-    if (r.subject && r.subject !== code) continue;
-    const m = /^d:(.+):([ox])$/.exec(String(r.concept || ''));
-    if (m) {
-      if (m[2] === 'o') rightDrillIds.add(m[1]);
-      pushHist(drillHistory, m[1], m[2]);
+  const applyRecords = (recs) => {
+    for (const r of recs || []) {
+      if (r.subject && r.subject !== code) continue;
+      if (r.type === 'attempt') {
+        const id = normQ(r.q);
+        if (r.correct === true) {
+          rightQIds.add(id);
+          pushHist(qHistory, id, 'o');
+        } else if (r.correct === false) {
+          pushHist(qHistory, id, 'x');
+        }
+      } else if (r.type === 'read') {
+        const m = /^d:(.+):([ox])$/.exec(String(r.concept || ''));
+        if (m) {
+          if (m[2] === 'o') rightDrillIds.add(m[1]);
+          pushHist(drillHistory, m[1], m[2]);
+        }
+      }
     }
-  }
+  };
   const isAlreadyRight = (entry) =>
     entry.source === 'drill' ? rightDrillIds.has(entry.item.id) : rightQIds.has(normQ(entry.item.id));
   const getHistory = (entry) =>
@@ -698,4 +697,12 @@ export async function renderBank(ctx, exam, rest, query) {
     )
   );
   paint();
+  // 풀이 이력은 화면을 막지 않고 백그라운드에서 불러와 배지·아이콘만 갱신
+  loadRecords({ fast: true }).then((recData) => {
+    if (!paperHost.isConnected) return;
+    if (recData?.records?.length) {
+      applyRecords(recData.records);
+      paint(false);
+    }
+  }).catch(() => {});
 }
