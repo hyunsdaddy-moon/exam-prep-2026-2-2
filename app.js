@@ -7,32 +7,32 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1250';
-import { el, versioned } from './dom.js?v=20261205-1250';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1250';
-import { renderUnitsRoute } from './units.js?v=20261205-1250';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1250';
-import { attachDrills } from './drill.js?v=20261205-1250';
-import { attachWatchBoxes } from './watch.js?v=20261205-1250';
-import { renderDashboard } from './dashboard.js?v=20261205-1250';
-import { renderGrades } from './grades.js?v=20261205-1250';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1250';
-import { renderAssessRoute } from './assess.js?v=20261205-1250';
-import { renderPastRoute } from './past.js?v=20261205-1250';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1250';
-import { renderBoard } from './board.js?v=20261205-1250';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1250';
-import { loadStudy } from './study.js?v=20261205-1250';
-import { renderPrint, printLinks } from './print.js?v=20261205-1250';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1250';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1250';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1250';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1250';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1250';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1250';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1250';
-import { renderBank } from './bank.js?v=20261205-1250';
-import { initVoiceAsk } from './voice.js?v=20261205-1250';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1254';
+import { el, versioned } from './dom.js?v=20261205-1254';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1254';
+import { renderUnitsRoute } from './units.js?v=20261205-1254';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1254';
+import { attachDrills } from './drill.js?v=20261205-1254';
+import { attachWatchBoxes } from './watch.js?v=20261205-1254';
+import { renderDashboard } from './dashboard.js?v=20261205-1254';
+import { renderGrades } from './grades.js?v=20261205-1254';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1254';
+import { renderAssessRoute } from './assess.js?v=20261205-1254';
+import { renderPastRoute } from './past.js?v=20261205-1254';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1254';
+import { renderBoard } from './board.js?v=20261205-1254';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1254';
+import { loadStudy } from './study.js?v=20261205-1254';
+import { renderPrint, printLinks } from './print.js?v=20261205-1254';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1254';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1254';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1254';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1254';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1254';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1254';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1254';
+import { renderBank } from './bank.js?v=20261205-1254';
+import { initVoiceAsk } from './voice.js?v=20261205-1254';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -126,7 +126,6 @@ function renderNavLearner(names) {
 
 /** 홈의 큰 버튼들 — 상단 「메뉴」에서도 같은 목록을 고른다 */
 const MENU = [
-  ['#/bank', '문제은행'],
   ['#/units', '실전 연습'],
   ['#/assess', '수준 평가'],
   ['#/past', '기출문제'],
@@ -140,10 +139,12 @@ const MENU = [
 ];
 
 const navMenu = document.getElementById('nav-menu');
+const navBank = document.getElementById('nav-bank');
 
 function markNavMenu() {
-  if (!navMenu) return;
   const hash = location.hash || '#/';
+  if (navBank) navBank.toggleAttribute('aria-current', hash === '#/bank' || hash.startsWith('#/bank/'));
+  if (!navMenu) return;
   for (const a of navMenu.querySelectorAll('a')) {
     const href = a.getAttribute('href');
     a.toggleAttribute('aria-current', hash === href || hash.startsWith(href + '/'));

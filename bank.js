@@ -5,12 +5,12 @@
  * 과목별로 한데 모아 마무리 평가와 같은 A4 2단 시험지 양식으로 보고 바로 풀어 보는 화면.
  */
 
-import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1250';
-import { renderMarkdown } from './markdown.js?v=20261205-1250';
-import { getCurrentLearner } from './store.js?v=20261205-1250';
-import { choiceNotes } from './docquiz.js?v=20261205-1250';
-import { passageBlock } from './solve.js?v=20261205-1250';
-import { inkTools } from './ink.js?v=20261205-1250';
+import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1254';
+import { renderMarkdown } from './markdown.js?v=20261205-1254';
+import { getCurrentLearner } from './store.js?v=20261205-1254';
+import { choiceNotes } from './docquiz.js?v=20261205-1254';
+import { passageBlock } from './solve.js?v=20261205-1254';
+import { inkTools } from './ink.js?v=20261205-1254';
 
 const PAGE_SIZE = 15;
 const SOURCE_META = {
@@ -275,25 +275,28 @@ export async function renderBank(ctx, exam, rest, query) {
 
   const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
 
-  const buildPager = (host, total, totalPages) => {
+  const buildPager = (host, items, totalPages) => {
     host.replaceChildren();
     if (totalPages <= 1) { host.hidden = true; return; }
     host.hidden = false;
-    host.append(
-      el('button.bk-pg-btn', {
-        type: 'button',
-        text: '← 이전 15문제',
-        disabled: page <= 0,
-        onclick: () => { page -= 1; paint(true); },
-      }),
-      el('span.bk-pg-info', { text: `${page + 1} / ${totalPages}부 (총 ${total}문항 · ${PAGE_SIZE}문제씩)` }),
-      el('button.bk-pg-btn', {
-        type: 'button',
-        text: '다음 15문제 →',
-        disabled: page + 1 >= totalPages,
-        onclick: () => { page += 1; paint(true); },
-      })
+    const legend = el('div.bk-pg-legend', {},
+      el('span.bk-leg.green', { text: '● OX·빈칸(확인문제)' }),
+      el('span.bk-leg.blue', { text: '● 객관식 문제' })
     );
+    const btns = [];
+    for (let i = 0; i < totalPages; i++) {
+      const s = i * PAGE_SIZE;
+      const chunk = items.slice(s, s + PAGE_SIZE);
+      const drillCnt = chunk.filter((x) => x.source === 'drill').length;
+      const tone = drillCnt >= chunk.length / 2 ? 'green' : 'blue';
+      btns.push(el(`button.bk-pg-btn.${tone}${i === page ? '.on' : ''}`, {
+        type: 'button',
+        text: `${i + 1}부`,
+        title: `${i + 1}부 (${s + 1}~${s + chunk.length}번)`,
+        onclick: () => { page = i; paint(true); },
+      }));
+    }
+    host.append(legend, el('div.bk-pg-grid', {}, btns));
   };
 
   const field = (label, value) => el('div', {}, el('span', { text: label }), el('i', { text: value }));
@@ -326,8 +329,8 @@ export async function renderBank(ctx, exam, rest, query) {
       })
     );
 
-    buildPager(pagerTop, items.length, totalPages);
-    buildPager(pagerBot, items.length, totalPages);
+    buildPager(pagerTop, items, totalPages);
+    buildPager(pagerBot, items, totalPages);
 
     if (!slice.length) {
       paperHost.replaceChildren(el('p.db-muted', { text: '이 유형의 문제가 없습니다.' }));
