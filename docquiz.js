@@ -13,14 +13,15 @@
  *   고르는 중인 답(아직 제출 전)은 이 브라우저에만 둔다.
  */
 
-import { el, CIRCLED, newId, showBlankAlert, a4Pages } from './dom.js?v=20261205-1541';
-import { renderMarkdown } from './markdown.js?v=20261205-1541';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1541';
-import { mergeRecordsForLearner } from './grade.mjs?v=20261205-1541';
-import { explainButton } from './explain.js?v=20261205-1541';
-import { inkTools } from './ink.js?v=20261205-1541';
-import { passageBlock } from './solve.js?v=20261205-1541';
-import { createCheer } from './cheer.js?v=20261205-1541';
+import { el, CIRCLED, newId, showBlankAlert, a4Pages } from './dom.js?v=20261205-1548';
+import { renderMarkdown } from './markdown.js?v=20261205-1548';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1548';
+import { mergeRecordsForLearner } from './grade.mjs?v=20261205-1548';
+import { explainButton } from './explain.js?v=20261205-1548';
+import { inkTools } from './ink.js?v=20261205-1548';
+import { passageBlock } from './solve.js?v=20261205-1548';
+import { createCheer } from './cheer.js?v=20261205-1548';
+import { importantCheckbox } from './important.js?v=20261205-1548';
 
 /* 채점 표시 — 선생님이 빨간 색연필로 그은 것처럼: 손으로 그린 동그라미(맞음)·빗금(틀림)에
  * 연필 결(알갱이)과 살짝 떨리는 선을 SVG 필터로 입힌다. 필터는 문서에 한 번만 넣는다. */
@@ -420,7 +421,7 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
       const grade = el('span.dq-grade', { 'aria-live': 'polite' });
       const hist = el('div.dq-hist-row');
       const block = el(`article.p-q${q.type === 'essay' ? '.essay' : ''}`, {},
-        el('div.p-stem', {}, el('b.p-no', {}, grade, meta.stemLabel), md(q.stem), q.level && q.level !== '서술형' ? el('span.p-points', { text: `[${q.level}]` }) : null),
+        el('div.p-stem', {}, el('b.p-no', {}, grade, meta.stemLabel), md(q.stem), q.level && q.level !== '서술형' ? el('span.p-points', { text: `[${q.level}]` }) : null, importantCheckbox(q.id, { subject: code, compact: true })),
         hist,
         inRun.has(q.id) ? '' : (passageBlock(q, true) || '')
       );

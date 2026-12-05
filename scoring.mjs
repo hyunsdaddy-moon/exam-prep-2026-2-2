@@ -11,7 +11,7 @@
  *      - 오답 이력 없음: 0.625*P + 0.375*A (가중치 자동 재정규화)
  */
 
-import { recordLearner } from './grade.mjs?v=20261205-1541';
+import { recordLearner } from './grade.mjs?v=20261205-1548';
 
 export const XP_BASE = 10;      // 최초(원샷) 정답 기본 점수
 export const XP_RECOVERY = 3;   // 오답 극복 보너스 (총 13pt)

@@ -7,32 +7,34 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1541';
-import { el, versioned } from './dom.js?v=20261205-1541';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1541';
-import { renderUnitsRoute } from './units.js?v=20261205-1541';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1541';
-import { attachDrills } from './drill.js?v=20261205-1541';
-import { attachWatchBoxes } from './watch.js?v=20261205-1541';
-import { renderDashboard } from './dashboard.js?v=20261205-1541';
-import { renderGrades } from './grades.js?v=20261205-1541';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1541';
-import { renderAssessRoute } from './assess.js?v=20261205-1541';
-import { renderPastRoute } from './past.js?v=20261205-1541';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1541';
-import { renderBoard } from './board.js?v=20261205-1541';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1541';
-import { loadStudy } from './study.js?v=20261205-1541';
-import { renderPrint, printLinks } from './print.js?v=20261205-1541';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1541';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1541';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1541';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1541';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1541';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1541';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1541';
-import { renderBank } from './bank.js?v=20261205-1541';
-import { initVoiceAsk } from './voice.js?v=20261205-1541';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1548';
+import { el, versioned } from './dom.js?v=20261205-1548';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1548';
+import { renderUnitsRoute } from './units.js?v=20261205-1548';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1548';
+import { attachDrills } from './drill.js?v=20261205-1548';
+import { attachWatchBoxes } from './watch.js?v=20261205-1548';
+import { renderDashboard } from './dashboard.js?v=20261205-1548';
+import { renderGrades } from './grades.js?v=20261205-1548';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1548';
+import { renderAssessRoute } from './assess.js?v=20261205-1548';
+import { renderPastRoute } from './past.js?v=20261205-1548';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1548';
+import { renderBoard } from './board.js?v=20261205-1548';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1548';
+import { loadStudy } from './study.js?v=20261205-1548';
+import { renderPrint, printLinks } from './print.js?v=20261205-1548';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1548';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1548';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1548';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1548';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1548';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1548';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1548';
+import { renderBank } from './bank.js?v=20261205-1548';
+import { syncImportantFromRecords, importantCount } from './important.js?v=20261205-1548';
+import { renderImportant } from './important-page.js?v=20261205-1548';
+import { initVoiceAsk } from './voice.js?v=20261205-1548';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -130,6 +132,7 @@ const MENU = [
   ['#/assess', '수준 평가'],
   ['#/past', '기출문제'],
   ['#/notes', '오답 노트'],
+  ['#/important', '★ 중요 문제'],
   ['#/mine', '나의 진도'],
   ['#/dashboard', '함께 비교'],
   ['#/versus', '대결'],
@@ -163,7 +166,12 @@ function renderNavMenu(subjects = []) {
       el('hr.nav-menu-sep')
     );
   }
-  list.append(...MENU.map(([href, text]) => el('a', { href, text })));
+  const impCnt = importantCount();
+  list.append(...MENU.map(([href, text]) => (
+    href === '#/important' && impCnt > 0
+      ? el('a', { href }, text, ' ', el('small.nav-imp-cnt', { text: String(impCnt) }))
+      : el('a', { href, text })
+  )));
   navMenu.replaceChildren(
     el('summary', { text: '메뉴', 'aria-label': '메뉴 열기' }),
     list
@@ -179,6 +187,7 @@ function initNavMenu() {
   document.addEventListener('click', (e) => { if (!navMenu.contains(e.target)) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('hashchange', () => { close(); markNavMenu(); });
+  window.addEventListener('important-change', () => renderNavMenu(data.exam?.subjects || []));
   markNavMenu();
 }
 initNavMenu();
@@ -1016,7 +1025,10 @@ async function route() {
   const parts = pathPart.split('/').filter(Boolean);
   const query = new URLSearchParams(queryPart || '');
   // 모든 화면은 클라우드 연결을 기다리지 않고 이 브라우저의 기록으로 먼저 그린다 (연결되면 subscribeCloud가 갱신)
-  await loadRecords({ fast: true }).then((r) => refreshProfiles(r.records)).catch(() => null);
+  await loadRecords({ fast: true }).then((r) => {
+    refreshProfiles(r.records);
+    syncImportantFromRecords(r.records);
+  }).catch(() => null);
   renderNavLearner();
   // 꼬리말의 성적 링크는 가족 참여자로 들어와 있을 때만 보인다
   if (footLinks) footLinks.hidden = !isProtected(getCurrentLearner()) || needsUnlock();
@@ -1028,6 +1040,7 @@ async function route() {
   if (!parts.length) return renderHome();
   if (parts[0] === 'me' && parts.length === 1) return renderCharacterSelect(ctx);
   if (parts[0] === 'notes' && parts.length === 1) return renderWrongbook(ctx, data.exam, await loadStudy(ctx, data.exam.subjects, data.concepts), query);
+  if (parts[0] === 'important' && parts.length === 1) return renderImportant(ctx, data.exam, query);
   if (parts[0] === 'board' && parts.length === 1) return renderBoard(ctx, data.exam, query);
   if (parts[0] === 'books' && parts.length === 1) return renderBooks(ctx, data.exam);
   if (parts[0] === 'bank' && parts.length <= 2) return renderBank(ctx, data.exam, parts.slice(1), query);
@@ -1079,11 +1092,17 @@ async function start() {
   window.addEventListener('versus-opp', () => refreshVersusBar(0));
   let refreshTimer = null;
   subscribeCloud((ev) => {
-    void loadRecords({ fast: true }).then((r) => refreshProfiles(r.records)).then(() => renderNavLearner()).catch(() => renderNavLearner());
+    void loadRecords({ fast: true }).then((r) => {
+      refreshProfiles(r.records);
+      syncImportantFromRecords(r.records);
+    }).then(() => {
+      renderNavLearner();
+      renderNavMenu(data.exam?.subjects || []);
+    }).catch(() => renderNavLearner());
     if (ev?.source === 'ready' && ev.changed === false) return; // 먼저 그린 화면과 클라우드 기록이 같다
     refreshVersusBar(800);
     const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
-    const liveView = parts.length === 0 || (parts[0] === 'assess' && parts.length === 1) || (parts[0] === 'units' && parts.length === 1) || (parts[0] === 'notes' && parts.length === 1) || (parts[0] === 'mine' && parts.length === 1) || (parts[0] === 's' && (parts.length === 2 || (parts.length === 3 && parts[2] === 'notes')));
+    const liveView = parts.length === 0 || (parts[0] === 'assess' && parts.length === 1) || (parts[0] === 'units' && parts.length === 1) || (parts[0] === 'notes' && parts.length === 1) || (parts[0] === 'important' && parts.length === 1) || (parts[0] === 'mine' && parts.length === 1) || (parts[0] === 's' && (parts.length === 2 || (parts.length === 3 && parts[2] === 'notes')));
     const tag = document.activeElement?.tagName;
     if (!liveView || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('.learner-drag-ghost')) return;
     clearTimeout(refreshTimer);

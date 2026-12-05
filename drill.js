@@ -13,9 +13,10 @@
  *       (Firestore 규칙을 바꾸지 않으려고 영상 시청 'v:' 과 같은 방식으로 끼워 넣었다.)
  */
 
-import { el } from './dom.js?v=20261205-1541';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1541';
-import { recordLearner } from './grade.mjs?v=20261205-1541';
+import { el } from './dom.js?v=20261205-1548';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1548';
+import { recordLearner } from './grade.mjs?v=20261205-1548';
+import { importantCheckbox } from './important.js?v=20261205-1548';
 
 const KEY = 'examprep.2026-2-2.drill';
 const files = new Map();
@@ -128,7 +129,7 @@ function cover(answer, onOpen, cls = '') {
   return btn;
 }
 
-function buildCard(item, n, marks, onMark) {
+function buildCard(item, n, marks, onMark, subjectCode = null) {
   const covers = [];
   const markRow = el('div.dr-mark', { hidden: true });
   const card = el('li.dr-card', { 'data-id': item.id });
@@ -159,6 +160,7 @@ function buildCard(item, n, marks, onMark) {
     card.append(q, el('div.dr-a', {}, el('span.dr-label', { text: '답' }), c));
   }
 
+  if (item.id) q.append(' ', importantCheckbox(item.id, { subject: subjectCode, compact: true }));
   const setMark = (m) => {
     card.dataset.mark = m || '';
     for (const b of markRow.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.m === m));
@@ -215,7 +217,7 @@ function buildSet(set, onChange) {
     update();
   };
 
-  const cards = set.items.map((it, i) => buildCard(it, i + 1, marks, onMark));
+  const cards = set.items.map((it, i) => buildCard(it, i + 1, marks, onMark, set.subject));
   list.append(...cards);
 
   const resetBtn = el('button.dr-btn', { type: 'button', text: '처음부터 다시' });

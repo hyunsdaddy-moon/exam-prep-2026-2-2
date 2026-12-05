@@ -9,14 +9,15 @@
  * 입력이 있는 화면(실전)은 통째로 다시 그리지 않고 바뀐 곳만 고친다 — 쓰던 답이 날아가지 않게.
  */
 
-import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261205-1541';
-import { renderMarkdown } from './markdown.js?v=20261205-1541';
-import { explainButton } from './explain.js?v=20261205-1541';
-import { inkTools } from './ink.js?v=20261205-1541';
-import { createCheer } from './cheer.js?v=20261205-1541';
-import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261205-1541';
-import { loadPaper } from './study.js?v=20261205-1541';
-import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261205-1541';
+import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261205-1548';
+import { renderMarkdown } from './markdown.js?v=20261205-1548';
+import { explainButton } from './explain.js?v=20261205-1548';
+import { inkTools } from './ink.js?v=20261205-1548';
+import { createCheer } from './cheer.js?v=20261205-1548';
+import { importantCheckbox } from './important.js?v=20261205-1548';
+import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261205-1548';
+import { loadPaper } from './study.js?v=20261205-1548';
+import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261205-1548';
 import {
   CONFIDENCE_LABEL,
   ERROR_LABEL,
@@ -31,7 +32,7 @@ import {
   formatDuration,
   formatClock,
   round1,
-} from './grade.mjs?v=20261205-1541';
+} from './grade.mjs?v=20261205-1548';
 
 const MODE_LABEL = { practice: '연습', exam: '실전', review: '복습', assess: '평가' };
 const STATE_MARK = { correct: '○', wrong: '×', partial: '△', pending: '…', blank: '–' };
@@ -47,9 +48,13 @@ export function md(text, cls = 'md') {
 const pts = (n) => `${round1(n)}점`;
 export const answerText = (list) => (list && list.length ? list.map((n) => CIRCLED[n - 1] || n).join(', ') : '–');
 
-/** 문제 머리(번호·배점)와 지문 */
-function questionHead(q) {
-  return el('div.q-head', {}, el('span.q-no', { text: q.type === 'essay' ? `서술형 ${q.no}` : `${q.no}번` }), el('span.q-points', { text: pts(q.points) }));
+/** 문제 머리(번호·배점·중요 체크) */
+function questionHead(q, subjectCode = null) {
+  return el('div.q-head', {},
+    el('span.q-no', { text: q.type === 'essay' ? `서술형 ${q.no}` : `${q.no}번` }),
+    el('span.q-points', { text: pts(q.points) }),
+    q?.id ? importantCheckbox(q.id, { subject: subjectCode }) : null
+  );
 }
 
 /** 여러 문제가 함께 쓰는 지문. 길어서 접을 수 있게 한다. */
@@ -275,7 +280,7 @@ async function renderPractice(ctx, subject, mode = 'practice') {
       next.click();
     } });
 
-    card.append(contextBlock(groups.get(q.group)) || '', questionHead(q), passageBlock(q, null) || '', md(q.stem, 'md q-stem'));
+    card.append(contextBlock(groups.get(q.group)) || '', questionHead(q, subject.code), passageBlock(q, null) || '', md(q.stem, 'md q-stem'));
     inkTools(card, `${mode}.${subject.code}`).add(card, q.id); // 연필·지우개
 
     if (q.type === 'choice') {
@@ -534,7 +539,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
     const a = answerOf(q);
     if (onPaper) {
       const block = el(`article.p-q.p-solve${q.type === 'essay' ? '.essay' : ''}`, { id: `q-${q.id}` },
-        el('div.p-stem', {}, el('b.p-no', { text: `${q.type === 'essay' ? `서술형 ${q.no}` : q.no}.` }), md(q.stem, 'md p-text'), el('span.p-points', { text: `[${pts(q.points)}]` })),
+        el('div.p-stem', {}, el('b.p-no', { text: `${q.type === 'essay' ? `서술형 ${q.no}` : q.no}.` }), md(q.stem, 'md p-text'), el('span.p-points', { text: `[${pts(q.points)}]` }), importantCheckbox(q.id, { subject: subject.code, compact: true })),
         passageBlock(q, null) || ''
       );
       if (q.type === 'choice') {
@@ -569,7 +574,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
       addCell(q, block);
       continue;
     }
-    const block = el('article.q-card', { id: `q-${q.id}` }, questionHead(q), passageBlock(q, null) || '', md(q.stem, 'md q-stem'));
+    const block = el('article.q-card', { id: `q-${q.id}` }, questionHead(q, subject.code), passageBlock(q, null) || '', md(q.stem, 'md q-stem'));
     if (q.type === 'choice') {
       const choices = choiceList(q, (n) => {
         a.picked = a.picked.includes(n) ? [] : [n];
@@ -757,6 +762,7 @@ export async function renderResult(ctx, subject, sessionId, opts = {}) {
           el('span.mark', { text: STATE_MARK[r.state], 'aria-label': STATE_LABEL[r.state] }),
           el('span.result-no', { text: q.type === 'essay' ? `서술형 ${q.no}` : `${q.no}번` }),
           el('span.result-stem', { text: plainStem(q.stem) }),
+          importantCheckbox(q.id, { subject: subject.code, compact: true }),
           el('span.result-points', { text: r.state === 'pending' ? `채점 전 / ${pts(q.points)}` : `${pts(r.earned)} / ${pts(q.points)}` })
         ),
         body

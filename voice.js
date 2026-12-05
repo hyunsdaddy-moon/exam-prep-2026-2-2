@@ -18,7 +18,7 @@
  * 버튼을 붙이고, 보낼 글도 화면에서 읽는다. 그래서 정답·해설은 채점한 뒤에만 함께 간다.
  */
 
-import { el, CIRCLED } from './dom.js?v=20261205-1541';
+import { el, CIRCLED } from './dom.js?v=20261205-1548';
 
 const KEY = 'examprep.voiceAsk';
 const BRIDGE = 'http://127.0.0.1:47611';
@@ -68,7 +68,7 @@ export function readableText(node, images = []) {
   }));
   copy.querySelectorAll('.choice.on, .p-choices li.on > .p-pick').forEach((c) => c.append(' ←학생이 고른 답'));
   copy.querySelectorAll('.choice.right').forEach((c) => c.append(' ←정답'));
-  copy.querySelectorAll('.va-ask, .a4-cont-sum, .ex-row, .dq-hist-row, .conf-row, .segment, textarea, input, select, canvas, video, svg, script, style').forEach((n) => n.remove());
+  copy.querySelectorAll('.va-ask, .imp-check, .a4-cont-sum, .ex-row, .dq-hist-row, .conf-row, .segment, textarea, input, select, canvas, video, svg, script, style').forEach((n) => n.remove());
   copy.querySelectorAll('button:not(.choice):not(.p-pick)').forEach((n) => n.remove());
   copy.querySelectorAll('.katex').forEach((k) => k.replaceWith(` ${k.querySelector('annotation')?.textContent || ''} `));
   copy.querySelectorAll('img').forEach((img) => {

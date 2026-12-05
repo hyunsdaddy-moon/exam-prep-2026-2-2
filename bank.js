@@ -6,22 +6,24 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1541';
-import { renderMarkdown } from './markdown.js?v=20261205-1541';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1541';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1548';
+import { renderMarkdown } from './markdown.js?v=20261205-1548';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1548';
 import {
   buildItemHistories, evaluateItem, computeSubjectMetrics,
   normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
-} from './scoring.mjs?v=20261205-1541';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1541';
-import { passageBlock } from './solve.js?v=20261205-1541';
-import { inkTools } from './ink.js?v=20261205-1541';
-import { createCheer } from './cheer.js?v=20261205-1541';
+} from './scoring.mjs?v=20261205-1548';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1548';
+import { passageBlock } from './solve.js?v=20261205-1548';
+import { inkTools } from './ink.js?v=20261205-1548';
+import { createCheer } from './cheer.js?v=20261205-1548';
+import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261205-1548';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
 const SOURCE_META = {
   all: { label: '전체' },
+  important: { label: '★ 중요 문제' },
   wrong: { label: '🔥 틀린 문제' },
   drill: { label: '확인문제' },
   units: { label: '실전 연습' },
@@ -199,7 +201,12 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
       'aria-label': `맞힘 ${oCnt}회, 틀림 ${xCnt}회`,
     }, recent.map((v) => el(`span.bk-dot.${v.ok ? 'ok' : 'ng'}`, { text: v.ok ? '✓' : '✕' })));
   }
-  const metaNodes = [levelNode, pctBadge, histNode].filter(Boolean);
+  const impNode = importantCheckbox(item.id, {
+    subject: pctInfo?.subjectCode || null,
+    compact: true,
+    onToggle: () => onRedraw({ impToggle: true }),
+  });
+  const metaNodes = [levelNode, pctBadge, histNode, impNode].filter(Boolean);
   if (metaNodes.length) {
     const firstP = stemNode.querySelector(':scope > p');
     const host = firstP || stemNode;
@@ -427,6 +434,7 @@ export async function renderBank(ctx, exam, rest, query) {
   const applyRecords = (recs) => {
     const who = getCurrentLearner();
     historyMaps = buildItemHistories(recs, who, code);
+    syncImportantFromRecords(recs, who);
   };
   const getHistory = (entry) =>
     entry.source === 'drill'
@@ -439,6 +447,7 @@ export async function renderBank(ctx, exam, rest, query) {
 
   const getCounts = () => ({
     all: allItems.length,
+    important: allItems.filter((x) => isImportant(x.item.id)).length,
     wrong: allItems.filter((x) => evalEntry(x).needsRetry).length,
     drill: allItems.filter((x) => x.source === 'drill').length,
     units: allItems.filter((x) => x.source === 'units').length,
@@ -475,6 +484,7 @@ export async function renderBank(ctx, exam, rest, query) {
 
   const filtered = () => {
     if (activeType === 'all') return allItems;
+    if (activeType === 'important') return allItems.filter((x) => isImportant(x.item.id));
     if (activeType === 'wrong') return state.frozenWrong || allItems.filter((x) => evalEntry(x).needsRetry);
     return allItems.filter((x) => x.source === activeType);
   };
@@ -618,8 +628,8 @@ export async function renderBank(ctx, exam, rest, query) {
     const graded = state.submittedPages.has(pageKey());
 
     filterBar.replaceChildren(
-      ...['all', 'wrong', 'drill', 'units', 'docquiz'].map((key) =>
-        el(`button.bk-filter${key === 'wrong' ? '.wrong' : ''}${activeType === key ? '.on' : ''}`, {
+      ...['all', 'important', 'wrong', 'drill', 'units', 'docquiz'].map((key) =>
+        el(`button.bk-filter${key === 'wrong' ? '.wrong' : ''}${key === 'important' ? '.imp' : ''}${activeType === key ? '.on' : ''}`, {
           type: 'button',
           onclick: () => {
             activeType = key;
@@ -644,9 +654,11 @@ export async function renderBank(ctx, exam, rest, query) {
 
     if (!slice.length) {
       resetCheer();
-      const emptyMsg = activeType === 'wrong'
-        ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
-        : '이 유형의 문제가 없습니다.';
+      const emptyMsg = activeType === 'important'
+        ? '☆ 표시할 중요 문제가 없습니다. 각 문제의 「중요」 체크박스를 선택해 보세요.'
+        : activeType === 'wrong'
+          ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
+          : '이 유형의 문제가 없습니다.';
       paperHost.replaceChildren(el('p.db-muted', { text: emptyMsg }));
       return;
     }
@@ -746,6 +758,15 @@ export async function renderBank(ctx, exam, rest, query) {
     const inkList = [];
     let lastGroup = null;
     const onRedraw = (opts) => {
+      if (opts?.impToggle) {
+        if (activeType === 'important') {
+          paint(false);
+        } else {
+          const impBtn = filterBar.querySelector('.bk-filter.imp small');
+          if (impBtn) impBtn.textContent = ` ${allItems.filter((x) => isImportant(x.item.id)).length}`;
+        }
+        return;
+      }
       if (opts?.oxPick) {
         if (cheer && opts.oxPick.answered) {
           cheer.onGraded(opts.oxPick.right);
@@ -792,6 +813,7 @@ export async function renderBank(ctx, exam, rest, query) {
       }
       const hist = getHistory(entry);
       const b = buildQuestionBlock(entry, idx + 1, state, graded, onRedraw, {
+        subjectCode: code,
         perQStr,
         status: evaluateItem(hist),
         justEarned: state.justEarned.has(entry.uid),

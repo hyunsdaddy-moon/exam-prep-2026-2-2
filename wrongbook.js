@@ -5,13 +5,14 @@
  * 문제마다 「질문하기」를 누르면 질문 게시판에 그 문제를 붙여 글을 쓴다.
  */
 
-import { el, plainStem } from './dom.js?v=20261205-1541';
-import { md, contextBlock, passageBlock, choiceList, answerText } from './solve.js?v=20261205-1541';
-import { ERROR_LABEL, CONFIDENCE_LABEL } from './grade.mjs?v=20261205-1541';
-import { STATUS_LABEL } from './notes.js?v=20261205-1541';
-import { unitWrongs } from './units.js?v=20261205-1541';
-import { assessWrongs } from './assess.js?v=20261205-1541';
-import { docWrongs, choiceNotes } from './docquiz.js?v=20261205-1541';
+import { el, plainStem } from './dom.js?v=20261205-1548';
+import { md, contextBlock, passageBlock, choiceList, answerText } from './solve.js?v=20261205-1548';
+import { ERROR_LABEL, CONFIDENCE_LABEL } from './grade.mjs?v=20261205-1548';
+import { STATUS_LABEL } from './notes.js?v=20261205-1548';
+import { unitWrongs } from './units.js?v=20261205-1548';
+import { assessWrongs } from './assess.js?v=20261205-1548';
+import { docWrongs, choiceNotes } from './docquiz.js?v=20261205-1548';
+import { importantCheckbox } from './important.js?v=20261205-1548';
 
 const FILTERS = [
   ['all', '전체'],
@@ -77,6 +78,7 @@ export async function renderWrongbook(ctx, exam, study, query) {
             el(`span.badge.${n.status}`, { text: STATUS_LABEL[n.status] }),
             el('span.result-no', { text: q.type === 'essay' ? `서술형 ${q.no}` : `${q.no}번` }),
             el('span.result-stem', { text: plainStem(q.stem, 54) }),
+            importantCheckbox(q.id, { subject: s.code, compact: true }),
             el('span.marks', { 'aria-label': `풀이 ${n.history.length}번` }, n.history.slice(-6).map((h) => el(`i.${h.correct ? 'o' : 'x'}`, { text: h.correct ? '○' : '×' })))
           ),
           problemBody(q, info.groups.get(q.group), last?.picked, `정답 ${answerText(q.answer)}${n.errorType ? ` · 틀린 까닭: ${ERROR_LABEL[n.errorType]}` : ''}`),
@@ -93,6 +95,7 @@ export async function renderWrongbook(ctx, exam, study, query) {
             el('span.badge.assess', { text: w.round.title }),
             el('span.result-no', { text: q.type === 'essay' ? `서술형 ${q.no}` : `${q.no}번` }),
             el('span.result-stem', { text: plainStem(q.stem, 54) }),
+            importantCheckbox(q.id, { subject: s.code, compact: true }),
             el('span.marks', {}, el('i.x', { text: '×' }))
           ),
           problemBody(q, w.group, w.attempt.picked, q.type === 'essay' ? '스스로 채점: 빠뜨렸어요' : `내 답 ${w.attempt.picked?.length ? answerText(w.attempt.picked) : '안 풂'} · 정답 ${answerText(q.answer)}${w.attempt.confidence ? ` · ${CONFIDENCE_LABEL[w.attempt.confidence]}` : ''}`),
