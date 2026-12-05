@@ -1783,6 +1783,7 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .bk-pg-legend { display: flex; gap: 14px; font-size: 12px; font-weight: 600; }
 .bk-leg.green { color: #146c43; }
 .bk-leg.blue { color: #0a4fa3; }
+.bk-leg.orange { color: #c45100; }
 .bk-pg-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .bk-pg-btn { font: inherit; font-size: 13px; font-weight: 700; min-width: 48px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
 .bk-pg-btn.green { color: #146c43; border-color: #8fd1a8; background: #eef9f2; }
@@ -1791,6 +1792,9 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .bk-pg-btn.blue { color: #0a4fa3; border-color: #9ec0eb; background: #eef4fc; }
 .bk-pg-btn.blue:hover { border-color: #0a4fa3; background: #dce9fa; }
 .bk-pg-btn.blue.on { background: #0a4fa3; border-color: #0a4fa3; color: #fff; }
+.bk-pg-btn.orange { color: #c45100; border-color: #f2b482; background: #fff4eb; }
+.bk-pg-btn.orange:hover { border-color: #c45100; background: #ffe6d1; }
+.bk-pg-btn.orange.on { background: #c45100; border-color: #c45100; color: #fff; }
 .nav-bank { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #0a4fa3; background: #eef4fc; color: #0a4fa3; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background .12s, color .12s; }
 .nav-bank:hover { background: #dce9fa; }
 .nav-bank[aria-current] { background: #0a4fa3; color: #fff; }

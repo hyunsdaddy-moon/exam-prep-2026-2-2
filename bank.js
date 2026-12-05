@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1312';
-import { renderMarkdown } from './markdown.js?v=20261205-1312';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1312';
-import { choiceNotes } from './docquiz.js?v=20261205-1312';
-import { passageBlock } from './solve.js?v=20261205-1312';
-import { inkTools } from './ink.js?v=20261205-1312';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1315';
+import { renderMarkdown } from './markdown.js?v=20261205-1315';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1315';
+import { choiceNotes } from './docquiz.js?v=20261205-1315';
+import { passageBlock } from './solve.js?v=20261205-1315';
+import { inkTools } from './ink.js?v=20261205-1315';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -351,20 +351,19 @@ export async function renderBank(ctx, exam, rest, query) {
   const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
   const pageKey = () => `${activeType}:${page}`;
 
-  /** 빈칸보기(·단답) / OX / 객관식(·서술형)을 서로 섞이지 않게 15문제씩 부로 나눈다 */
+  /** 빈칸보기(·단답) / OX / 객관식 / 서술형을 서로 섞이지 않게 부로 나눈다 */
   const buildChunks = (items) => {
     const groups = [
-      { bucket: 'blank', label: '빈칸보기', tone: 'green', list: items.filter((x) => x.source === 'drill' && x.kind !== 'ox') },
-      { bucket: 'ox', label: 'OX 문제', tone: 'green', list: items.filter((x) => x.source === 'drill' && x.kind === 'ox') },
-      { bucket: 'choice', label: '객관식', tone: 'blue', list: items.filter((x) => x.source !== 'drill') },
+      { bucket: 'blank', label: '빈칸보기', tone: 'green', size: PAGE_SIZE, list: items.filter((x) => x.source === 'drill' && x.kind !== 'ox') },
+      { bucket: 'ox', label: 'OX 문제', tone: 'green', size: PAGE_SIZE, list: items.filter((x) => x.source === 'drill' && x.kind === 'ox') },
+      { bucket: 'choice', label: '객관식', tone: 'blue', size: PAGE_SIZE, list: items.filter((x) => x.source !== 'drill' && x.kind !== 'essay') },
+      { bucket: 'essay', label: '서술형', tone: 'orange', size: 5, list: items.filter((x) => x.source !== 'drill' && x.kind === 'essay') },
     ];
     const chunks = [];
-    let offset = 0;
     for (const g of groups) {
-      for (let i = 0; i < g.list.length; i += PAGE_SIZE) {
-        const slice = g.list.slice(i, i + PAGE_SIZE);
-        chunks.push({ bucket: g.bucket, label: g.label, tone: g.tone, items: slice, startNo: offset + 1 });
-        offset += slice.length;
+      for (let i = 0; i < g.list.length; i += g.size) {
+        const slice = g.list.slice(i, i + g.size);
+        chunks.push({ bucket: g.bucket, label: g.label, tone: g.tone, items: slice });
       }
     }
     return chunks;
@@ -374,9 +373,11 @@ export async function renderBank(ctx, exam, rest, query) {
     host.replaceChildren();
     if (chunks.length <= 1) { host.hidden = true; return; }
     host.hidden = false;
+    const hasEssay = chunks.some((c) => c.bucket === 'essay');
     const legend = el('div.bk-pg-legend', {},
       el('span.bk-leg.green', { text: '● 빈칸보기 · OX 문제' }),
-      el('span.bk-leg.blue', { text: '● 객관식 문제' })
+      el('span.bk-leg.blue', { text: '● 객관식 문제' }),
+      hasEssay ? el('span.bk-leg.orange', { text: '● 서술형 문제' }) : null
     );
     const btns = chunks.map((ch, i) => {
       const done = state.submittedPages.has(`${activeType}:${i}`);
@@ -444,9 +445,8 @@ export async function renderBank(ctx, exam, rest, query) {
     const chunks = buildChunks(items);
     const totalPages = Math.max(1, chunks.length);
     if (page >= totalPages) page = totalPages - 1;
-    const chunk = chunks[page] || { bucket: 'choice', label: '객관식', tone: 'blue', items: [], startNo: 1 };
+    const chunk = chunks[page] || { bucket: 'choice', label: '객관식', tone: 'blue', items: [] };
     const slice = chunk.items;
-    const start = chunk.startNo - 1;
     const graded = state.submittedPages.has(pageKey());
 
     filterBar.replaceChildren(
@@ -479,7 +479,7 @@ export async function renderBank(ctx, exam, rest, query) {
     }
 
     // 점수 계산 (빈칸·OX 부는 제출하기 버튼 없이 바로 확인)
-    const isDrillOnly = chunk.bucket !== 'choice';
+    const isDrillOnly = chunk.bucket === 'blank' || chunk.bucket === 'ox';
     const rightCnt = slice.filter((e) => isRightEntry(e, state)).length;
     const scorePct = Math.round((rightCnt / slice.length) * 100);
     const autoCount = slice.filter((e) => e.kind === 'choice' || (e.source === 'drill' && e.kind === 'ox')).length;
@@ -510,8 +510,8 @@ export async function renderBank(ctx, exam, rest, query) {
         el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부 (${chunk.label})` }))
       ),
       el('p.sheet-note', { text: isDrillOnly
-        ? `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${chunk.label} ${slice.length}문항) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
-        : `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${chunk.label} ${slice.length}문항) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
+        ? `${chunk.label} 1~${slice.length}번 (${slice.length}문항) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
+        : `${chunk.label} 1~${slice.length}번 (${slice.length}문항) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
       el('div.sheet-fields', {},
         field('과목', subject.subject),
         field('이름', learner),
@@ -539,7 +539,7 @@ export async function renderBank(ctx, exam, rest, query) {
         lastGroup = entry.groupTitle;
         blocks.push(el('h3.p-group', { text: entry.groupTitle }));
       }
-      const b = buildQuestionBlock(entry, start + idx + 1, state, graded, onRedraw);
+      const b = buildQuestionBlock(entry, idx + 1, state, graded, onRedraw);
       blocks.push(b);
       inkList.push([b, entry.uid]);
     });
