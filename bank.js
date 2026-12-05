@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1315';
-import { renderMarkdown } from './markdown.js?v=20261205-1315';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1315';
-import { choiceNotes } from './docquiz.js?v=20261205-1315';
-import { passageBlock } from './solve.js?v=20261205-1315';
-import { inkTools } from './ink.js?v=20261205-1315';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1329';
+import { renderMarkdown } from './markdown.js?v=20261205-1329';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1329';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1329';
+import { passageBlock } from './solve.js?v=20261205-1329';
+import { inkTools } from './ink.js?v=20261205-1329';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -146,8 +146,9 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
   const stemNode = source === 'drill' ? renderDrillText(item.q, reveal && kind === 'blank') : md(item.stem);
   const levelNode = item.level && item.level !== '서술형' ? el('span.p-points', { text: `[${item.level}]` }) : null;
   const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
+  const grade = el('span.dq-grade', { 'aria-live': 'polite' });
   const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
-    el('div.p-stem', {}, el('b.p-no', { text: label }), stemNode, levelNode),
+    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode),
     passage
   );
   const feedback = el('div.dq-exp');
@@ -186,6 +187,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         if (picked != null || graded) {
           block.classList.toggle('is-right', right);
           block.classList.toggle('is-wrong', !right);
+          setGrade(grade, right ? 'o' : 'x');
         }
         feedback.append(
           el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
@@ -198,6 +200,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         const v = state.selfMarks.get(entry.uid);
         block.classList.toggle('is-right', v === 'o');
         block.classList.toggle('is-wrong', v === 'x');
+        setGrade(grade, v || null);
         feedback.append(el('b.dq-verdict', { text: '정답 확인 후 스스로 채점하세요' }), selfMarkRow());
       }
     } else {
@@ -219,6 +222,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         if (graded) {
           block.classList.toggle('is-right', v === 'o');
           block.classList.toggle('is-wrong', v === 'x');
+          setGrade(grade, v || null);
         }
         feedback.append(
           el('b.dq-verdict', { text: '정답' }),
@@ -265,6 +269,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
       if (graded) {
         block.classList.toggle('is-right', right);
         block.classList.toggle('is-wrong', !right);
+        setGrade(grade, right ? 'o' : 'x');
       }
       const verdict = picked == null
         ? `안 풂 · 정답 ${CIRCLED[(ans || 1) - 1]}`
