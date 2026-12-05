@@ -2,13 +2,15 @@
  * 시험 준비 웹앱 — 문제은행 (#/bank · #/bank/<과목 코드>)
  *
  * 확인문제(drill) · 실전 연습(units) · 마무리 평가(docquiz) 세 가지 문제 데이터를
- * 과목별로 한데 모아 보고 바로 풀어 볼 수 있는 화면.
+ * 과목별로 한데 모아 마무리 평가와 같은 A4 2단 시험지 양식으로 보고 바로 풀어 보는 화면.
  */
 
-import { el, CIRCLED } from './dom.js?v=20261205-1220';
-import { renderMarkdown } from './markdown.js?v=20261205-1220';
-import { choiceNotes } from './docquiz.js?v=20261205-1220';
-import { passageBlock } from './solve.js?v=20261205-1220';
+import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1240';
+import { renderMarkdown } from './markdown.js?v=20261205-1240';
+import { getCurrentLearner } from './store.js?v=20261205-1240';
+import { choiceNotes } from './docquiz.js?v=20261205-1240';
+import { passageBlock } from './solve.js?v=20261205-1240';
+import { inkTools } from './ink.js?v=20261205-1240';
 
 const PAGE_SIZE = 15;
 const SOURCE_META = {
@@ -27,7 +29,7 @@ const md = (text, tag = 'div.md.p-text') => {
 
 /** 확인문제 문장 안의 **굵게** · [[빈칸]] 렌더링 */
 function renderDrillText(text, revealAll) {
-  const wrap = el('span.bk-drill-q');
+  const wrap = el('div.md.p-text.bk-drill-q');
   const parts = String(text || '').split(/(\[\[[^\]]+\]\]|\*\*[^*]+\*\*)/g);
   for (const part of parts) {
     if (!part) continue;
@@ -68,13 +70,13 @@ async function loadSubjectBank(ctx, subject) {
   for (const [file, sets] of Object.entries(drillData.docs || {})) {
     const docTitle = docTitleByFile.get(nfc(file)) || file;
     for (const set of sets || []) {
-      const where = [docTitle, set.title || set.label].filter(Boolean).join(' · ');
+      const groupTitle = `[확인문제] ${[docTitle, set.title || set.label].filter(Boolean).join(' · ')}`;
       for (const it of set.items || []) {
         items.push({
           uid: `drill:${it.id}`,
           source: 'drill',
-          kind: it.k || 'qa', // blank | ox | qa
-          where,
+          kind: it.k || 'qa',
+          groupTitle,
           item: it,
         });
       }
@@ -83,13 +85,13 @@ async function loadSubjectBank(ctx, subject) {
 
   // 2) 실전 연습 (units)
   for (const u of unitsData.units || []) {
-    const where = u.short || u.title || u.id;
+    const groupTitle = `[실전 연습] ${u.short || u.title || u.id}`;
     for (const q of u.questions || []) {
       items.push({
         uid: `units:${q.id}`,
         source: 'units',
         kind: q.type === 'choice' ? 'choice' : 'essay',
-        where,
+        groupTitle,
         answer: q.type === 'choice' ? (Array.isArray(q.answer) ? q.answer[0] : q.answer) : null,
         model: q.modelAnswer || q.model || '',
         keywords: q.keywords || [],
@@ -102,12 +104,12 @@ async function loadSubjectBank(ctx, subject) {
   for (const [file, quiz] of Object.entries(docquizData.docs || {})) {
     const docTitle = docTitleByFile.get(nfc(file)) || quiz.title || file;
     for (const q of quiz.questions || []) {
-      const where = [docTitle, q.section].filter(Boolean).join(' · ');
+      const groupTitle = `[마무리 평가] ${[docTitle, q.section].filter(Boolean).join(' · ')}`;
       items.push({
         uid: `docquiz:${q.id}`,
         source: 'docquiz',
         kind: q.type === 'choice' ? 'choice' : 'essay',
-        where,
+        groupTitle,
         answer: q.type === 'choice' ? (Array.isArray(q.answer) ? q.answer[0] : q.answer) : null,
         model: q.model || q.modelAnswer || '',
         keywords: q.keywords || [],
@@ -119,72 +121,68 @@ async function loadSubjectBank(ctx, subject) {
   return items;
 }
 
-/** 문제 카드 1개 렌더링 */
-function renderCard(entry, displayNo, state, onChange) {
-  const { source, kind, where, item } = entry;
-  const badge = el(`span.bk-badge.${source}`, { text: SOURCE_META[source].label });
-  const head = el('div.bk-card-head', {},
-    el('b.bk-no', { text: `${displayNo}번` }),
-    badge,
-    el('span.bk-where', { text: where }),
-    item.level && item.level !== '서술형' ? el('span.bk-level', { text: item.level }) : null
+/** 시험지 안의 문제 1개 (article.p-q — 마무리 평가와 같은 A4 2단 양식) */
+function buildQuestionBlock(entry, displayNo, state, onRedraw) {
+  const { source, kind, item } = entry;
+  const label = kind === 'essay' ? `서술형 ${displayNo}.` : `${displayNo}.`;
+  const stemNode = source === 'drill' ? renderDrillText(item.q, state.revealAll && kind === 'blank') : md(item.stem);
+  const levelNode = item.level && item.level !== '서술형' ? el('span.p-points', { text: `[${item.level}]` }) : null;
+  const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
+  const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
+    el('div.p-stem', {}, el('b.p-no', { text: label }), stemNode, levelNode),
+    passage
   );
-
-  const card = el('article.bk-card', {}, head);
+  const feedback = el('div.dq-exp');
 
   if (source === 'drill') {
-    if (kind === 'blank') {
-      card.append(el('div.bk-stem', {}, renderDrillText(item.q, state.revealAll)));
-    } else if (kind === 'ox') {
+    if (kind === 'ox') {
       const picked = state.picks.get(entry.uid);
       const shown = state.revealAll || picked != null;
       const ans = String(item.a || '').toUpperCase();
-      card.append(el('div.bk-stem', {}, renderDrillText(item.q, false)));
       const btns = ['O', 'X'].map((v) => el(`button.bk-ox-btn${picked === v ? '.on' : ''}${shown && ans === v ? '.ok' : ''}${shown && picked === v && picked !== ans ? '.ng' : ''}`, {
         type: 'button',
         text: v,
         onclick: () => {
           state.picks.set(entry.uid, picked === v ? null : v);
-          onChange();
+          onRedraw();
         },
       }));
-      card.append(el('div.bk-ox-row', {}, btns));
+      block.append(el('div.bk-ox-row', {}, btns), feedback);
       if (shown) {
         const right = picked === ans;
-        card.append(el(`div.bk-exp${picked != null ? (right ? '.ok' : '.ng') : ''}`, {},
-          el('b', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
-          item.why ? md(item.why) : null
-        ));
+        block.classList.toggle('is-right', picked != null && right);
+        block.classList.toggle('is-wrong', picked != null && !right);
+        feedback.append(
+          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
+          item.why ? md(item.why) : ''
+        );
       }
-    } else {
+    } else if (kind !== 'blank') {
       const open = state.revealAll || state.open.has(entry.uid);
-      card.append(el('div.bk-stem', {}, renderDrillText(item.q, false)));
-      card.append(el('button.bk-toggle', {
-        type: 'button',
-        text: open ? '정답 숨기기' : '정답 보기',
-        onclick: () => {
-          if (state.open.has(entry.uid)) state.open.delete(entry.uid);
-          else state.open.add(entry.uid);
-          onChange();
-        },
-      }));
+      block.append(
+        el('div.bk-qa-bar', {}, el('button.dq-btn', {
+          type: 'button',
+          text: open ? '정답 숨기기' : '정답 보기',
+          onclick: () => {
+            if (state.open.has(entry.uid)) state.open.delete(entry.uid);
+            else state.open.add(entry.uid);
+            onRedraw();
+          },
+        })),
+        feedback
+      );
       if (open) {
-        card.append(el('div.bk-exp', {}, el('b', { text: '정답' }), md(item.a || '')));
+        feedback.append(el('b.dq-verdict', { text: '정답' }), md(item.a || ''));
       }
     }
-    return card;
+    return block;
   }
-
-  // 실전 연습 / 마무리 평가 — 선택형 또는 서술형
-  const passage = passageBlock(item, true);
-  card.append(el('div.bk-stem', {}, md(item.stem)));
-  if (passage) card.append(passage);
 
   if (kind === 'choice') {
     const picked = state.picks.get(entry.uid);
     const graded = state.revealAll || picked != null;
     const ans = entry.answer;
-    const list = el('ol.p-choices.p-choose.bk-choices', {}, (item.choices || []).map((c, i) => {
+    const items = (item.choices || []).map((c, i) => {
       const n = i + 1;
       const cls = [
         n === picked ? 'on' : '',
@@ -194,48 +192,55 @@ function renderCard(entry, displayNo, state, onChange) {
       return el(`li${cls ? `.${cls}` : ''}`, {},
         el('button.p-pick', {
           type: 'button',
+          'aria-label': `${n}번 고르기`,
           onclick: () => {
             state.picks.set(entry.uid, picked === n ? null : n);
-            onChange();
+            onRedraw();
           },
         }, el('span.p-mark', { text: n === picked ? String(n) : CIRCLED[i] }), md(c))
       );
-    }));
-    card.append(list);
+    });
+    block.append(el('ol.p-choices.p-choose', {}, items), feedback);
     if (graded) {
       const right = picked === ans;
+      block.classList.toggle('is-right', picked != null && right);
+      block.classList.toggle('is-wrong', picked != null && !right);
       const verdict = picked == null
         ? `정답 ${CIRCLED[(ans || 1) - 1]}`
         : right ? '정답' : `오답 · 정답 ${CIRCLED[(ans || 1) - 1]}`;
-      card.append(el(`div.bk-exp${picked != null ? (right ? '.ok' : '.ng') : ''}`, {},
-        el('b', { text: verdict }),
-        item.explanation ? md(item.explanation) : null,
+      feedback.append(
+        el('b.dq-verdict', { text: verdict }),
+        item.explanation ? md(item.explanation) : '',
         choiceNotes({ ...item, answer: ans }, picked)
-      ));
+      );
     }
   } else {
     const open = state.revealAll || state.open.has(entry.uid);
-    const area = el('textarea.p-write', { rows: 3, placeholder: '여기에 답을 써 보고 모범 답안과 비교해 보세요.' });
-    area.value = state.texts.get(entry.uid) || '';
-    area.addEventListener('input', () => state.texts.set(entry.uid, area.value));
-    card.append(area, el('button.bk-toggle', {
-      type: 'button',
-      text: open ? '모범 답안 숨기기' : '모범 답안 보기',
-      onclick: () => {
-        if (state.open.has(entry.uid)) state.open.delete(entry.uid);
-        else state.open.add(entry.uid);
-        onChange();
-      },
-    }));
+    const input = el('textarea.p-write', { rows: 3, placeholder: '여기에 답을 써 보세요.' });
+    input.value = state.texts.get(entry.uid) || '';
+    input.addEventListener('input', () => state.texts.set(entry.uid, input.value));
+    block.append(
+      input,
+      el('div.bk-qa-bar', {}, el('button.dq-btn', {
+        type: 'button',
+        text: open ? '모범 답안 숨기기' : '모범 답안 보기',
+        onclick: () => {
+          if (state.open.has(entry.uid)) state.open.delete(entry.uid);
+          else state.open.add(entry.uid);
+          onRedraw();
+        },
+      })),
+      feedback
+    );
     if (open) {
-      card.append(el('div.bk-exp', {},
-        el('b', { text: '모범 답안' }),
+      feedback.append(
+        el('b.dq-verdict', { text: '모범 답안' }),
         md(entry.model || ''),
         entry.keywords?.length ? el('p.dq-keys', { text: `꼭 들어갈 말: ${entry.keywords.join(' · ')}` }) : null
-      ));
+      );
     }
   }
-  return card;
+  return block;
 }
 
 /** #/bank 또는 #/bank/<과목 코드> */
@@ -261,12 +266,12 @@ export async function renderBank(ctx, exam, rest, query) {
   let activeType = initialType;
   let page = 0;
   const state = { picks: new Map(), texts: new Map(), open: new Set(), revealAll: false };
+  const learner = getCurrentLearner();
 
   const filterBar = el('div.bk-filters');
   const pagerTop = el('div.bk-pager');
   const pagerBot = el('div.bk-pager');
-  const listHost = el('div.bk-list');
-  const summaryEl = el('p.bk-summary');
+  const paperHost = el('div.dq-pages.exam-paper.bk-paper-host');
 
   const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
 
@@ -277,19 +282,21 @@ export async function renderBank(ctx, exam, rest, query) {
     host.append(
       el('button.bk-pg-btn', {
         type: 'button',
-        text: '← 이전',
+        text: '← 이전 15문제',
         disabled: page <= 0,
         onclick: () => { page -= 1; paint(true); },
       }),
-      el('span.bk-pg-info', { text: `${page + 1} / ${totalPages}쪽 (총 ${total}문제 · ${PAGE_SIZE}문제씩)` }),
+      el('span.bk-pg-info', { text: `${page + 1} / ${totalPages}부 (총 ${total}문항 · ${PAGE_SIZE}문제씩)` }),
       el('button.bk-pg-btn', {
         type: 'button',
-        text: '다음 →',
+        text: '다음 15문제 →',
         disabled: page + 1 >= totalPages,
         onclick: () => { page += 1; paint(true); },
       })
     );
   };
+
+  const field = (label, value) => el('div', {}, el('span', { text: label }), el('i', { text: value }));
 
   const paint = (scrollTop = false) => {
     const items = filtered();
@@ -319,16 +326,47 @@ export async function renderBank(ctx, exam, rest, query) {
       })
     );
 
-    summaryEl.textContent = `${subject.subject} · ${SOURCE_META[activeType].label} ${items.length}문제 중 ${items.length ? `${start + 1}~${start + slice.length}번` : '0문제'}`;
     buildPager(pagerTop, items.length, totalPages);
     buildPager(pagerBot, items.length, totalPages);
 
     if (!slice.length) {
-      listHost.replaceChildren(el('p.db-muted', { text: '이 유형의 문제가 없습니다.' }));
-    } else {
-      listHost.replaceChildren(...slice.map((entry, idx) => renderCard(entry, start + idx + 1, state, () => paint())));
+      paperHost.replaceChildren(el('p.db-muted', { text: '이 유형의 문제가 없습니다.' }));
+      return;
     }
-    if (scrollTop) listHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const head = el('header.sheet-head', {},
+      el('div.sheet-title', {},
+        el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${SOURCE_META[activeType].label}` }),
+        el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부` }))
+      ),
+      el('p.sheet-note', { text: `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 보기를 고르거나 빈칸을 누르면 바로 정답과 해설을 확인할 수 있습니다.` }),
+      el('div.sheet-fields', {},
+        field('과목', subject.subject),
+        field('이름', learner),
+        field('날짜', new Date().toLocaleDateString('ko-KR')),
+        field('유형', SOURCE_META[activeType].label)
+      )
+    );
+
+    const blocks = [];
+    const inkList = [];
+    let lastGroup = null;
+    slice.forEach((entry, idx) => {
+      if (entry.groupTitle && entry.groupTitle !== lastGroup) {
+        lastGroup = entry.groupTitle;
+        blocks.push(el('h3.p-group', { text: entry.groupTitle }));
+      }
+      const b = buildQuestionBlock(entry, start + idx + 1, state, () => paint(false));
+      blocks.push(b);
+      inkList.push([b, entry.uid]);
+    });
+
+    const pages = a4Pages(head, blocks, 'sheet.exam-paper.dq-paper');
+    paperHost.replaceChildren(pages.node);
+    const pen = inkTools(paperHost, `bank.${subject.code}.${activeType}.${page}`);
+    for (const [b, id] of inkList) pen.add(b, id);
+
+    if (scrollTop) paperHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const subjectTabs = el('nav.bk-subjects', { 'aria-label': '과목 선택' },
@@ -339,17 +377,11 @@ export async function renderBank(ctx, exam, rest, query) {
   );
 
   ctx.show(
-    el('section.hero.bk-hero', {},
-      el('p.eyebrow', { text: '확인문제 · 실전 연습 · 마무리 평가 통합' }),
-      el('h1', { text: '문제은행' }),
-      el('p.sub', { text: '과목별 모든 문제를 한곳에서 유형별로 모아 바로 풀어 볼 수 있습니다.' })
-    ),
-    el('div.wrap.bk-wrap', {},
+    el('div.wrap.bk-wrap.doc', {},
       subjectTabs,
       filterBar,
-      summaryEl,
       pagerTop,
-      listHost,
+      paperHost,
       pagerBot
     )
   );

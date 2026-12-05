@@ -1761,7 +1761,11 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .bk-dl-all span { color: var(--text-2); font-size: 13px; }
 
 /* ── 문제은행 (#/bank) ─────────────────────────────────────────── */
-.bk-wrap { padding-bottom: 48px; }
+.bk-wrap { padding-bottom: 48px; max-width: 960px; }
+.bk-paper-host { display: flex; flex-direction: column; align-items: center; }
+.bk-qa-bar { margin: 5pt 0 0 13pt; }
+.bk-ox-row { display: flex; gap: 6pt; margin: 5pt 0 0 13pt; }
+.bk-ox-btn { font: inherit; font-size: 9.5pt; font-weight: 700; width: 32pt; height: 22pt; border-radius: 4pt; border: 0.6pt solid #999; background: #fff; cursor: pointer; }
 .bk-subjects { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
 .bk-subj { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--text); font-weight: 600; font-size: 14px; text-decoration: none; }
 .bk-subj:hover { border-color: var(--accent); color: var(--accent); }
