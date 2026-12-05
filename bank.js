@@ -6,16 +6,17 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1531';
-import { renderMarkdown } from './markdown.js?v=20261205-1531';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1531';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1541';
+import { renderMarkdown } from './markdown.js?v=20261205-1541';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1541';
 import {
   buildItemHistories, evaluateItem, computeSubjectMetrics,
   normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
-} from './scoring.mjs?v=20261205-1531';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1531';
-import { passageBlock } from './solve.js?v=20261205-1531';
-import { inkTools } from './ink.js?v=20261205-1531';
+} from './scoring.mjs?v=20261205-1541';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1541';
+import { passageBlock } from './solve.js?v=20261205-1541';
+import { inkTools } from './ink.js?v=20261205-1541';
+import { createCheer } from './cheer.js?v=20261205-1541';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -254,6 +255,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
             feedback.append(el('b.dq-verdict', { text: nextPick != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }));
             if (item.why) feedback.append(md(item.why));
           }
+          onRedraw({ oxPick: { uid: entry.uid, answered: nextPick != null, right } });
         },
       }));
       block.append(el('div.bk-ox-row', {}, btns), feedback);
@@ -334,7 +336,7 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
               li.classList.toggle('on', num === nextPick);
               li.querySelector('.p-mark').textContent = num === nextPick ? String(num) : CIRCLED[idx];
             });
-            onRedraw({ pickOnly: true });
+            onRedraw({ pickOnly: true, uid: entry.uid, answered: nextPick != null, qIndex: displayNo - 1 });
           },
         }, el('span.p-mark', { text: n === picked ? String(n) : CIRCLED[i] }), md(c))
       );
@@ -374,7 +376,12 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
     const input = el('textarea.p-write', { rows: 3, placeholder: '여기에 답을 써 보세요.' });
     input.value = state.texts.get(entry.uid) || '';
     input.readOnly = graded;
-    input.addEventListener('input', () => state.texts.set(entry.uid, input.value));
+    input.addEventListener('input', () => {
+      const had = (state.texts.get(entry.uid) || '').trim().length > 0;
+      state.texts.set(entry.uid, input.value);
+      const has = input.value.trim().length > 0;
+      onRedraw({ essayInput: { uid: entry.uid, had, has, qIndex: displayNo - 1 } });
+    });
     block.append(input);
     if (!graded) {
       const btn = el('button.dq-btn', {
@@ -453,6 +460,13 @@ export async function renderBank(ctx, exam, rest, query) {
     revealAll: false,
   };
   const learner = getCurrentLearner();
+  let cheer = null;
+  let cheerKey = null;
+  const resetCheer = () => {
+    cheer?.destroy();
+    cheer = null;
+    cheerKey = null;
+  };
 
   const filterBar = el('div.bk-filters');
   const pagerTop = el('div.bk-pager');
@@ -629,6 +643,7 @@ export async function renderBank(ctx, exam, rest, query) {
     buildPager(pagerBot, chunks);
 
     if (!slice.length) {
+      resetCheer();
       const emptyMsg = activeType === 'wrong'
         ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
         : '이 유형의 문제가 없습니다.';
@@ -638,6 +653,23 @@ export async function renderBank(ctx, exam, rest, query) {
 
     // 점수 계산 (빈칸·OX 부는 제출하기 버튼 없이 바로 확인)
     const isDrillOnly = chunk.bucket === 'blank' || chunk.bucket === 'ox';
+    const nextCheerKey = graded ? null : `${pageKey()}:${chunk.bucket}:${slice.length}`;
+    if (nextCheerKey !== cheerKey) {
+      resetCheer();
+      if (nextCheerKey) {
+        const initAns = slice.filter((e) => (e.kind === 'essay'
+          ? (state.texts.get(e.uid) || '').trim().length > 0
+          : state.picks.get(e.uid) != null)).length;
+        cheer = createCheer({
+          mode: activeType === 'wrong' ? 'review' : 'bank',
+          total: slice.length,
+          initialAnswered: initAns,
+          enableFast: !isDrillOnly,
+          learner,
+        });
+        cheerKey = nextCheerKey;
+      }
+    }
     const rightCnt = slice.filter((e) => isRightEntry(e, state)).length;
     const scorePct = Math.round((rightCnt / slice.length) * 100);
     const autoCount = slice.filter((e) => e.kind === 'choice' || (e.source === 'drill' && e.kind === 'ox')).length;
@@ -714,10 +746,41 @@ export async function renderBank(ctx, exam, rest, query) {
     const inkList = [];
     let lastGroup = null;
     const onRedraw = (opts) => {
+      if (opts?.oxPick) {
+        if (cheer && opts.oxPick.answered) {
+          cheer.onGraded(opts.oxPick.right);
+          const oxDone = slice.filter((e) => state.picks.get(e.uid) != null).length;
+          cheer.onAnswer({ qId: opts.oxPick.uid, qType: 'ox', answered: true, answeredCount: oxDone });
+        }
+        return;
+      }
+      if (opts?.essayInput) {
+        if (cheer) {
+          const { uid, had, has, qIndex } = opts.essayInput;
+          if (had && has) cheer.touchActivity('essay');
+          else {
+            const essDone = slice.filter((e) => (state.texts.get(e.uid) || '').trim().length > 0).length;
+            let skippedBefore = 0;
+            for (let k = 0; k < qIndex; k++) {
+              if (!(state.texts.get(slice[k].uid) || '').trim().length) skippedBefore += 1;
+            }
+            cheer.onAnswer({ qId: uid, qType: 'essay', answered: has, answeredCount: essDone, skippedBefore });
+          }
+        }
+        return;
+      }
       if (opts?.pickOnly) {
         const nowPicked = slice.filter((e) => state.picks.get(e.uid) != null).length;
         const msg = `${page + 1}부 · ${autoCount ? `${nowPicked} / ${autoCount}문제 고름` : `${slice.length}문제`} · 다 푼 뒤 「제출하기」를 누르세요`;
         for (const p of paperHost.querySelectorAll('.dq-progress')) p.textContent = msg;
+        if (cheer && opts.uid != null) {
+          let skippedBefore = 0;
+          const qi = Number(opts.qIndex) || 0;
+          for (let k = 0; k < qi; k++) {
+            if (state.picks.get(slice[k].uid) == null) skippedBefore += 1;
+          }
+          cheer.onAnswer({ qId: opts.uid, qType: 'choice', answered: opts.answered, answeredCount: nowPicked, skippedBefore });
+        }
         return;
       }
       paint(false);
@@ -781,5 +844,8 @@ export async function renderBank(ctx, exam, rest, query) {
     if (!paperHost.isConnected) { unsub(); return; }
     if (ev?.source === 'ready' || ev?.source === 'records') syncHistory();
   });
-  ctx.onLeave?.(() => unsub());
+  ctx.onLeave?.(() => {
+    unsub();
+    resetCheer();
+  });
 }

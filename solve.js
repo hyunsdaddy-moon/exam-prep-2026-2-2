@@ -9,13 +9,14 @@
  * 입력이 있는 화면(실전)은 통째로 다시 그리지 않고 바뀐 곳만 고친다 — 쓰던 답이 날아가지 않게.
  */
 
-import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261205-1531';
-import { renderMarkdown } from './markdown.js?v=20261205-1531';
-import { explainButton } from './explain.js?v=20261205-1531';
-import { inkTools } from './ink.js?v=20261205-1531';
-import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261205-1531';
-import { loadPaper } from './study.js?v=20261205-1531';
-import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261205-1531';
+import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261205-1541';
+import { renderMarkdown } from './markdown.js?v=20261205-1541';
+import { explainButton } from './explain.js?v=20261205-1541';
+import { inkTools } from './ink.js?v=20261205-1541';
+import { createCheer } from './cheer.js?v=20261205-1541';
+import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261205-1541';
+import { loadPaper } from './study.js?v=20261205-1541';
+import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261205-1541';
 import {
   CONFIDENCE_LABEL,
   ERROR_LABEL,
@@ -30,7 +31,7 @@ import {
   formatDuration,
   formatClock,
   round1,
-} from './grade.mjs?v=20261205-1531';
+} from './grade.mjs?v=20261205-1541';
 
 const MODE_LABEL = { practice: '연습', exam: '실전', review: '복습', assess: '평가' };
 const STATE_MARK = { correct: '○', wrong: '×', partial: '△', pending: '…', blank: '–' };
@@ -231,9 +232,12 @@ async function renderPractice(ctx, subject, mode = 'practice') {
 
   const bar = el('div.reader-bar');
   const stage = el('div.wrap.solve');
+  const cheer = createCheer({ mode: mode === 'review' ? 'review' : 'practice', total: questions.length, learner });
+  ctx.onLeave(() => cheer.destroy());
   ctx.show(bar, stage);
 
   const finish = async () => {
+    cheer.destroy();
     if (!done) {
       location.hash = `#/s/${subject.code}`;
       return;
@@ -266,7 +270,10 @@ async function renderPractice(ctx, subject, mode = 'practice') {
         window.scrollTo(0, 0);
       }
     } });
-    const skip = el('button.pill.ghost', { type: 'button', text: last ? '건너뛰고 결과 보기' : '건너뛰기', onclick: () => next.click() });
+    const skip = el('button.pill.ghost', { type: 'button', text: last ? '건너뛰고 결과 보기' : '건너뛰기', onclick: () => {
+      if (!last) cheer.onSkip();
+      next.click();
+    } });
 
     card.append(contextBlock(groups.get(q.group)) || '', questionHead(q), passageBlock(q, null) || '', md(q.stem, 'md q-stem'));
     inkTools(card, `${mode}.${subject.code}`).add(card, q.id); // 연필·지우개
@@ -287,6 +294,8 @@ async function renderPractice(ctx, subject, mode = 'practice') {
         choices.set(picked, q.answer);
         conf.remove();
         done++;
+        cheer.onGraded(g.correct);
+        cheer.onAnswer({ qId: q.id, qType: 'choice', answered: true, answeredCount: done });
         feedback.append(
           el(`p.verdict.${g.correct ? 'good' : 'bad'}`, { text: g.correct ? `맞았습니다 · ${pts(q.points)}` : `틀렸습니다 · 정답 ${answerText(q.answer)}` }),
           q.explanation ? md(q.explanation, 'md explain') : ''
@@ -301,11 +310,13 @@ async function renderPractice(ctx, subject, mode = 'practice') {
       foot.append(check, skip);
     } else {
       const input = el('textarea.essay-input', { rows: 6, placeholder: '여기에 답을 쓰세요. 종이에 썼다면 비워 두고 모범 답안을 봐도 됩니다.' });
+      input.addEventListener('input', () => cheer.touchActivity('essay'));
       const reveal = el('button.pill', { type: 'button', text: '모범 답안 보고 채점하기' });
       reveal.addEventListener('click', async () => {
         const id = newId('a');
         input.readOnly = true;
         done++;
+        cheer.onAnswer({ qId: q.id, qType: 'essay', answered: true, answeredCount: done });
         foot.replaceChildren(next);
         const result = await saveRecords([{ type: 'attempt', learner, id, session, mode, subject: subject.code, q: q.id, qtype: 'essay', points: q.points, seconds: (Date.now() - shownAt) / 1000, text: input.value.trim() || '(종이에 씀)' }]);
         feedback.append(saveWarning(result) || '', essayGrader(q, id, null));
@@ -448,13 +459,36 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
   const qBlocks = new Map();
   const sheet = el('div.exam-sheet');
   const ink = inkTools(sheet, opts.inkScope || `${mode}.${subject.code}`); // 연필·지우개
+  const cheer = createCheer({
+    mode: 'exam',
+    total: questions.length,
+    initialAnswered: questions.filter(isAnswered).length,
+    limitSeconds: limit,
+    learner,
+  });
+  const qIndexById = new Map(questions.map((q, i) => [q.id, i]));
+  const wasAnswered = new Map(questions.map((q) => [q.id, isAnswered(q)]));
 
-  const refresh = (q) => {
+  const refresh = (q, userAction = false) => {
     const cell = omrCells.get(q.id);
     const a = answerOf(q);
-    cell.classList.toggle('on', isAnswered(q));
-    cell.lastChild.textContent = q.type === 'choice' ? (a.picked.length ? answerText(a.picked) : '') : isAnswered(q) ? '✓' : '';
-    count.textContent = `${questions.filter(isAnswered).length} / ${questions.length} 풂`;
+    const nowAns = isAnswered(q);
+    cell.classList.toggle('on', nowAns);
+    cell.lastChild.textContent = q.type === 'choice' ? (a.picked.length ? answerText(a.picked) : '') : nowAns ? '✓' : '';
+    const totalAns = questions.filter(isAnswered).length;
+    count.textContent = `${totalAns} / ${questions.length} 풂`;
+    const prevAns = !!wasAnswered.get(q.id);
+    wasAnswered.set(q.id, nowAns);
+    if (userAction) {
+      if (q.type === 'essay' && prevAns && nowAns) {
+        cheer.touchActivity('essay');
+      } else {
+        const idx = qIndexById.get(q.id) ?? 0;
+        let skippedBefore = 0;
+        for (let k = 0; k < idx; k++) if (!isAnswered(questions[k])) skippedBefore += 1;
+        cheer.onAnswer({ qId: q.id, qType: q.type, answered: nowAns, answeredCount: totalAns, skippedBefore });
+      }
+    }
   };
 
   const addCell = (q, block) => {
@@ -509,7 +543,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
             a.picked = a.picked.includes(i + 1) ? [] : [i + 1];
             mark();
             persist();
-            refresh(q);
+            refresh(q, true);
           } }, el('span.p-mark', { text: CIRCLED[i] }), md(c, 'md p-text'))
         ));
         const mark = () => items.forEach((li, i) => {
@@ -526,7 +560,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
         input.addEventListener('input', () => {
           a.text = input.value;
           persist();
-          refresh(q);
+          refresh(q, true);
         });
         block.append(input);
       }
@@ -541,7 +575,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
         a.picked = a.picked.includes(n) ? [] : [n];
         choices.set(a.picked, null);
         persist();
-        refresh(q);
+        refresh(q, true);
       });
       choices.set(a.picked, null);
       block.append(choices.node, el('div.conf-row', {}, confidencePicker(a.confidence, (v) => {
@@ -554,7 +588,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
       input.addEventListener('input', () => {
         a.text = input.value;
         persist();
-        refresh(q);
+        refresh(q, true);
       });
       block.append(input);
     }
@@ -568,6 +602,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
     if (finished) return;
     finished = true;
     clearInterval(timer);
+    cheer.destroy();
     submit.disabled = true;
     submit.textContent = '채점 중…';
     const seconds = Math.min((Date.now() - state.startedAt) / 1000, limit);
@@ -601,6 +636,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
           b.scrollIntoView({ behavior: 'smooth', block: 'start' });
           b.classList.add('blank-flash');
           setTimeout(() => b.classList.remove('blank-flash'), 2500);
+          cheer.onBlankReturn();
         },
       })));
       return;
@@ -625,6 +661,7 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
     clearTimeout(resetTimer);
     finished = true; // 이 화면의 시계·제출을 멈춘다
     clearInterval(timer);
+    cheer.destroy();
     const prefix = String(state.session || 'x').split('-')[0] || 'x';
     window.scrollTo({ top: 0 });
     runExam(ctx, subject, questions, groups, limit, { session: newId(prefix), startedAt: Date.now(), answers: {}, learner }, opts);
@@ -634,10 +671,14 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
     const left = limit - (Date.now() - state.startedAt) / 1000;
     clock.textContent = formatClock(left);
     clock.classList.toggle('low', left <= 300);
+    cheer.onTimeLeft(left);
     if (left <= 0) void finish(true);
   };
   const timer = setInterval(tick, 500);
-  ctx.onLeave(() => clearInterval(timer));
+  ctx.onLeave(() => {
+    clearInterval(timer);
+    cheer.destroy();
+  });
 
   ctx.show(bar, onPaper ? el('div.paper-stage', {}, el('div.wrap.exam.on-paper', {}, sheet, omr)) : el('div.wrap.exam', {}, sheet, omr));
   pages?.layout();

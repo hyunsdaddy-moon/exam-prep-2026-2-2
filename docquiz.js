@@ -13,13 +13,14 @@
  *   고르는 중인 답(아직 제출 전)은 이 브라우저에만 둔다.
  */
 
-import { el, CIRCLED, newId, showBlankAlert, a4Pages } from './dom.js?v=20261205-1531';
-import { renderMarkdown } from './markdown.js?v=20261205-1531';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1531';
-import { mergeRecordsForLearner } from './grade.mjs?v=20261205-1531';
-import { explainButton } from './explain.js?v=20261205-1531';
-import { inkTools } from './ink.js?v=20261205-1531';
-import { passageBlock } from './solve.js?v=20261205-1531';
+import { el, CIRCLED, newId, showBlankAlert, a4Pages } from './dom.js?v=20261205-1541';
+import { renderMarkdown } from './markdown.js?v=20261205-1541';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1541';
+import { mergeRecordsForLearner } from './grade.mjs?v=20261205-1541';
+import { explainButton } from './explain.js?v=20261205-1541';
+import { inkTools } from './ink.js?v=20261205-1541';
+import { passageBlock } from './solve.js?v=20261205-1541';
+import { createCheer } from './cheer.js?v=20261205-1541';
 
 /* 채점 표시 — 선생님이 빨간 색연필로 그은 것처럼: 손으로 그린 동그라미(맞음)·빗금(틀림)에
  * 연필 결(알갱이)과 살짝 떨리는 선을 SVG 필터로 입힌다. 필터는 문서에 한 번만 넣는다. */
@@ -325,6 +326,37 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
   const heading = el('h2', { id: 'doc-quiz', text: `📝 ${quiz.title || '마무리 평가'}` });
   const section = el('section.dq', {}, heading, sheet);
 
+  // 읽기 문서 아래에 붙으므로 첫 문제에 손댄 시점에 응원을 시작하고, 부 전환·제출·화면 이탈 시 정리한다
+  let cheer = null;
+  let cheerPart = -1;
+  const resetCheer = () => {
+    cheer?.destroy();
+    cheer = null;
+    cheerPart = -1;
+  };
+  const isAnsweredInPart = (q) => (q.type === 'choice' ? Boolean(draft.picks[q.id]) : (draft.texts[q.id] || '').trim().length > 0);
+  const ensureCheer = (part) => {
+    if (current()) return null;
+    if (cheer && cheerPart === part.index) return cheer;
+    resetCheer();
+    cheerPart = part.index;
+    cheer = createCheer({
+      mode: 'docquiz',
+      total: part.qs.length,
+      initialAnswered: Math.max(0, part.qs.filter(isAnsweredInPart).length - 1),
+      learner,
+    });
+    return cheer;
+  };
+  let docSeen = false;
+  const docWatch = new MutationObserver(() => {
+    if (section.isConnected) { docSeen = true; return; }
+    if (!docSeen) return;
+    docWatch.disconnect();
+    resetCheer();
+  });
+  docWatch.observe(document.body, { childList: true, subtree: true });
+
   let painters = [];
   let qInfo = new Map();
 
@@ -399,9 +431,23 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
         const items = q.choices.map((c, i) => el('li', {},
           el('button.p-pick', { type: 'button', 'aria-label': `${i + 1}번 고르기`, onclick: () => {
             if (current()) return;
-            draft.picks[q.id] = draft.picks[q.id] === i + 1 ? undefined : i + 1;
+            const nextVal = draft.picks[q.id] === i + 1 ? undefined : i + 1;
+            draft.picks[q.id] = nextVal;
             persist();
             paintAll();
+            const ch = ensureCheer(part);
+            if (ch) {
+              const qi = part.qs.indexOf(q);
+              let skippedBefore = 0;
+              for (let k = 0; k < qi; k++) if (!isAnsweredInPart(part.qs[k])) skippedBefore += 1;
+              ch.onAnswer({
+                qId: q.id,
+                qType: 'choice',
+                answered: nextVal != null,
+                answeredCount: part.qs.filter(isAnsweredInPart).length,
+                skippedBefore,
+              });
+            }
           } }, el('span.p-mark', { text: CIRCLED[i] }), md(c))
         ));
         const exBtn = explainButton(q, { label: meta.label });
@@ -438,7 +484,27 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
       } else {
         const input = el('textarea.p-write', { rows: 4, placeholder: '여기에 답을 써 보세요.' });
         input.value = draft.texts[q.id] || '';
-        input.addEventListener('input', () => { draft.texts[q.id] = input.value; persist(); });
+        input.addEventListener('input', () => {
+          const had = (draft.texts[q.id] || '').trim().length > 0;
+          draft.texts[q.id] = input.value;
+          persist();
+          const has = input.value.trim().length > 0;
+          const ch = ensureCheer(part);
+          if (!ch) return;
+          if (had && has) ch.touchActivity('essay');
+          else {
+            const qi = part.qs.indexOf(q);
+            let skippedBefore = 0;
+            for (let k = 0; k < qi; k++) if (!isAnsweredInPart(part.qs[k])) skippedBefore += 1;
+            ch.onAnswer({
+              qId: q.id,
+              qType: 'essay',
+              answered: has,
+              answeredCount: part.qs.filter(isAnsweredInPart).length,
+              skippedBefore,
+            });
+          }
+        });
         const exBtn = explainButton(q, { label: meta.label });
         block.append(input, exBtn, feedback);
         painters.push(() => {
@@ -484,6 +550,7 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
   /* ── 부 전환 ── */
   const selectPart = (idx, { scroll = false } = {}) => {
     if (idx < 0 || idx >= parts.length) return;
+    resetCheer();
     activePart = idx;
     draft.activePart = idx;
     persist();
@@ -608,11 +675,13 @@ export async function buildDocQuiz(ctx, code, file, opts = {}) {
             b.scrollIntoView({ behavior: 'smooth', block: 'start' });
             b.classList.add('blank-flash');
             setTimeout(() => b.classList.remove('blank-flash'), 2500);
+            ensureCheer(part)?.onBlankReturn();
           },
         };
       }));
       return;
     }
+    resetCheer();
     submitBtn.disabled = true;
     footSubmitBtn.disabled = true;
     submitBtn.textContent = '저장 중…';
