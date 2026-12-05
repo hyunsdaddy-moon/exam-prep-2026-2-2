@@ -7,31 +7,32 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1213';
-import { el, versioned } from './dom.js?v=20261205-1213';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1213';
-import { renderUnitsRoute } from './units.js?v=20261205-1213';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1213';
-import { attachDrills } from './drill.js?v=20261205-1213';
-import { attachWatchBoxes } from './watch.js?v=20261205-1213';
-import { renderDashboard } from './dashboard.js?v=20261205-1213';
-import { renderGrades } from './grades.js?v=20261205-1213';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1213';
-import { renderAssessRoute } from './assess.js?v=20261205-1213';
-import { renderPastRoute } from './past.js?v=20261205-1213';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1213';
-import { renderBoard } from './board.js?v=20261205-1213';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1213';
-import { loadStudy } from './study.js?v=20261205-1213';
-import { renderPrint, printLinks } from './print.js?v=20261205-1213';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1213';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1213';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1213';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1213';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1213';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1213';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1213';
-import { initVoiceAsk } from './voice.js?v=20261205-1213';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1220';
+import { el, versioned } from './dom.js?v=20261205-1220';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1220';
+import { renderUnitsRoute } from './units.js?v=20261205-1220';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1220';
+import { attachDrills } from './drill.js?v=20261205-1220';
+import { attachWatchBoxes } from './watch.js?v=20261205-1220';
+import { renderDashboard } from './dashboard.js?v=20261205-1220';
+import { renderGrades } from './grades.js?v=20261205-1220';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1220';
+import { renderAssessRoute } from './assess.js?v=20261205-1220';
+import { renderPastRoute } from './past.js?v=20261205-1220';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1220';
+import { renderBoard } from './board.js?v=20261205-1220';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1220';
+import { loadStudy } from './study.js?v=20261205-1220';
+import { renderPrint, printLinks } from './print.js?v=20261205-1220';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1220';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1220';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1220';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1220';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1220';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1220';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1220';
+import { renderBank } from './bank.js?v=20261205-1220';
+import { initVoiceAsk } from './voice.js?v=20261205-1220';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -125,6 +126,7 @@ function renderNavLearner(names) {
 
 /** 홈의 큰 버튼들 — 상단 「메뉴」에서도 같은 목록을 고른다 */
 const MENU = [
+  ['#/bank', '문제은행'],
   ['#/units', '실전 연습'],
   ['#/assess', '수준 평가'],
   ['#/past', '기출문제'],
@@ -1011,6 +1013,7 @@ async function route() {
   if (parts[0] === 'notes' && parts.length === 1) return renderWrongbook(ctx, data.exam, await loadStudy(ctx, data.exam.subjects, data.concepts), query);
   if (parts[0] === 'board' && parts.length === 1) return renderBoard(ctx, data.exam, query);
   if (parts[0] === 'books' && parts.length === 1) return renderBooks(ctx, data.exam);
+  if (parts[0] === 'bank' && parts.length <= 2) return renderBank(ctx, data.exam, parts.slice(1), query);
   if (parts[0] === 'mine' && parts.length === 1) return renderMine(ctx, data.exam, data, { docsOf, readingDocs, conceptsOf, loadStudy, renderNavLearner, setNav, show, subjectIcon });
   if (parts[0] === 'dashboard' && parts.length === 1) return renderDashboard(ctx, data.exam, data);
   if (parts[0] === 'grades' && parts.length === 1) return renderGrades(ctx, data.exam, query);

@@ -2,23 +2,18 @@
  * 시험 준비 웹앱 — 나의 진도 (#/mine) · 첫 화면의 진도 상자
  *
  * 문현 · 문종배 두 사람(지금 참여자가 다른 사람이면 그 사람도)의 진도를 한 장에 나란히 보여 준다.
- * 숫자는 과목 화면 「공부 순서 3단계」와 같은 계산(steps.js).
- *
- *   ① 공부하기   개념 읽음 · 확인 문제 · 마무리 평가 응시 — 있는 것끼리 평균
- *   ② 실전 연습   단원평가 1~5 + 예상 문제(실전) 중 푼 것의 비율
- *   ③ 마무리     오답 노트(오늘 복습할 것이 남지 않은 비율) · 수준 평가 2차 응시 — 평균
- *   과목 진도     ① 50% + ② 30% + ③ 20%
- *   전체 진도     과목 진도의 평균
+ * 공부하기(개념 읽기)는 제외하고, 실제로 문제를 푼 기록(확인문제 · 실전 연습 · 마무리 평가)만으로
+ * 과목 진도율(푼 문제 수 / 전체 문제 수)을 계산한다.
  *
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1213';
-import { dday } from './progress.mjs?v=20261205-1213';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1213';
-import { drillMarksFor } from './drill.js?v=20261205-1213';
-import { getCurrentLearner } from './store.js?v=20261205-1213';
-import { avatar } from './characters.js?v=20261205-1213';
+import { el } from './dom.js?v=20261205-1220';
+import { dday } from './progress.mjs?v=20261205-1220';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1220';
+import { drillMarksFor } from './drill.js?v=20261205-1220';
+import { getCurrentLearner } from './store.js?v=20261205-1220';
+import { avatar } from './characters.js?v=20261205-1220';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];
@@ -38,11 +33,17 @@ export function peopleToShow() {
   return PEOPLE.includes(me) ? [...PEOPLE] : [me, ...PEOPLE];
 }
 
-/** 과목 하나의 3단계 진도 */
+const normQ = (q) => String(q || '').replace(/^([a-z]+)-d(\d+)-(\d+)$/, '$1-q$2-$3');
+
+/** 과목 하나의 문제 풀이 진도 (공부하기 제외: 확인문제 + 실전 연습 + 마무리 평가) */
 async function subjectRow(ctx, h, study, s, marks) {
   const info = study.bySubject.get(s.code);
   const docs = h.docsOf(s);
-  const steps = await loadSubjectSteps(ctx, s, docs, study.merged, info, { marks });
+  const [steps, unitsData, docquizData] = await Promise.all([
+    loadSubjectSteps(ctx, s, docs, study.merged, info, { marks }),
+    ctx.getJson(`data/units/${s.code}.json`).catch(() => ({ units: [] })),
+    ctx.getJson(`data/docquiz/${s.code}.json`).catch(() => ({ docs: {} })),
+  ]);
   const stateOf = new Map(info.states.map((st) => [st.id, st]));
   const concepts = h.conceptsOf(s);
   const isRead = (c) => (stateOf.get(c.id)?.state || 'unseen') !== 'unseen';
@@ -52,28 +53,39 @@ async function subjectRow(ctx, h, study, s, marks) {
     return { doc: d, index: docs.indexOf(d), concepts: { read: list.filter(isRead).length, total: list.length }, drill: st.drill, quiz: st.quiz };
   });
 
-  /* ① 공부하기 */
+  // 실제로 답안을 남긴 문항 id 집합 (선택형 고름 · 서술형 작성 · 채점 완료)
+  const solvedIds = new Set();
+  for (const a of study.merged?.attempts || []) {
+    if (a.subject && a.subject !== s.code) continue;
+    const touched = (a.picked && a.picked.length > 0) || (a.text && String(a.text).trim().length > 0) || a.correct != null;
+    if (touched) solvedIds.add(normQ(a.q));
+  }
+
+  /* 1) 확인문제 (drill) */
   const sum = (f) => docRows.reduce((a, r) => a + f(r), 0);
-  const c1 = { read: sum((r) => r.concepts.read), total: sum((r) => r.concepts.total) };
   const d1 = { done: sum((r) => r.drill.done), total: sum((r) => r.drill.total) };
-  const quizzes = docRows.filter((r) => r.quiz);
-  const q1 = { done: quizzes.filter((r) => r.quiz.score).length, total: quizzes.length };
-  const s1 = mean([ratio(c1.read, c1.total), ratio(d1.done, d1.total), ratio(q1.done, q1.total)]);
 
-  /* ② 실전 연습 */
-  const hasExam = !!info.questions?.length;
-  const mockDone = steps.mocks.filter((m) => m.score).length;
-  const s2 = ratio(mockDone + (hasExam && steps.exam ? 1 : 0), steps.mocks.length + (hasExam ? 1 : 0));
+  /* 2) 실전 연습 (units + 예상 문제) */
+  const unitQIds = new Set();
+  for (const u of unitsData.units || []) for (const q of u.questions || []) unitQIds.add(q.id);
+  for (const q of info.questions || []) unitQIds.add(q.id);
+  let unitDone = 0;
+  for (const id of unitQIds) if (solvedIds.has(id)) unitDone += 1;
+  const u1 = { done: unitDone, total: unitQIds.size };
 
-  /* ③ 마무리 */
-  const notes = info.notes.length;
+  /* 3) 마무리 평가 (docquiz) */
+  const dqIds = new Set();
+  for (const qz of Object.values(docquizData.docs || {})) for (const q of qz.questions || []) dqIds.add(q.id);
+  let dqDone = 0;
+  for (const id of dqIds) if (solvedIds.has(id)) dqDone += 1;
+  const q1 = { done: dqDone, total: dqIds.size };
+
+  const solvedTotal = d1.done + u1.done + q1.done;
+  const allTotal = d1.total + u1.total + q1.total;
+  const total = allTotal ? solvedTotal / allTotal : 0;
+
   const due = info.due.length;
-  const started = (s1 || 0) > 0 || (s2 || 0) > 0;
-  const noteRatio = notes ? (notes - due) / notes : started ? 1 : 0;
-  const assess2 = [...(study.merged?.sessions?.values?.() || [])].some((x) => x.mode === 'assess' && x.subject === s.code && x.round === ASSESS_ROUND_2);
-  const s3 = mean([noteRatio, assess2 ? 1 : 0]);
-
-  const total = (s1 || 0) * WEIGHTS.s1 + (s2 || 0) * WEIGHTS.s2 + (s3 || 0) * WEIGHTS.s3;
+  const quizzes = docRows.filter((r) => r.quiz);
 
   /* 점수 — 단원평가 최고점 평균, 없으면 마무리 평가 최고점 평균 */
   const mockBest = steps.mocks.filter((m) => m.score).map((m) => m.score.best);
@@ -94,9 +106,9 @@ async function subjectRow(ctx, h, study, s, marks) {
     s, total, score, weak, due,
     next: pickNextStep(s.code, docRows, steps, due),
     cells: [
-      { value: s1, href: `#/s/${s.code}`, detail: [c1.total ? `개념 ${c1.read}/${c1.total}` : null, d1.total ? `확인 ${d1.done}/${d1.total}` : null, q1.total ? `평가 ${q1.done}/${q1.total}` : null].filter(Boolean).join(' · ') },
-      { value: s2, href: `#/s/${s.code}`, detail: [steps.mocks.length ? `단원평가 ${mockDone}/${steps.mocks.length}` : null, hasExam ? `예상 문제 ${steps.exam ? '✓' : '아직'}` : null].filter(Boolean).join(' · ') },
-      { value: s3, href: due ? `#/s/${s.code}/review` : `#/s/${s.code}/notes`, detail: [notes ? `복습 남음 ${due}` : '오답 없음', assess2 ? '2차 ✓' : '2차 아직'].join(' · ') },
+      { value: ratio(d1.done, d1.total), href: `#/bank/${s.code}?type=drill`, detail: d1.total ? `${d1.done}/${d1.total}문제` : '없음' },
+      { value: ratio(u1.done, u1.total), href: `#/bank/${s.code}?type=units`, detail: u1.total ? `${u1.done}/${u1.total}문제` : '없음' },
+      { value: ratio(q1.done, q1.total), href: `#/bank/${s.code}?type=docquiz`, detail: q1.total ? `${q1.done}/${q1.total}문제` : '없음' },
     ],
   };
 }
@@ -173,7 +185,7 @@ export async function renderMine(ctx, exam, data, h) {
           meter(p.overall / 100, sideOf(i))
         )
       )),
-      el('p.sub', { text: `전 과목 평균 · ① 공부하기 ${WEIGHTS.s1 * 100}% + ② 실전 연습 ${WEIGHTS.s2 * 100}% + ③ 마무리 ${WEIGHTS.s3 * 100}%` }),
+      el('p.sub', { text: '전 과목 문제 풀이 진도율 평균 · 확인문제 + 실전 연습 + 마무리 평가 (공부하기 제외)' }),
       !mine.study.ok ? el('p.save-warn', { text: '서버에서 기록을 읽지 못했습니다. 이 브라우저에 보관된 것만 보입니다.' }) : null
     ),
     el('div.wrap', {},
@@ -187,14 +199,14 @@ export async function renderMine(ctx, exam, data, h) {
 
       el('section.section', {},
         el('div.section-head', {},
-          el('h2', { text: '과목 × 3단계' }),
-          el('p', { text: `칸을 누르면 그 과목으로 갑니다. 아래 작은 글씨는 ${mine.learner}의 세부 개수, 막대에 손을 올리면 그 사람 것이 보입니다. ${mine.learner}의 진도가 낮은 과목이 위에 옵니다.` }),
+          el('h2', { text: '과목별 문제 풀이 진도' }),
+          el('p', { text: `칸을 누르면 문제은행의 해당 유형으로 갑니다. 아래 작은 글씨는 ${mine.learner}의 푼 문제 수이며, 진도가 낮은 과목이 위에 옵니다.` }),
           legend(people, me)
         ),
         el('div.my-table-wrap', {},
           el('table.my-table', {},
             el('thead', {}, el('tr', {},
-              el('th', { text: '과목' }), el('th', { text: '① 공부하기' }), el('th', { text: '② 실전 연습' }), el('th', { text: '③ 마무리' }), el('th', { text: '점수' })
+              el('th', { text: '과목' }), el('th', { text: '확인문제' }), el('th', { text: '실전 연습' }), el('th', { text: '마무리 평가' }), el('th', { text: '점수' })
             )),
             el('tbody', {}, subjects.map((s) => {
               const list = people.map((p) => ({ name: p.learner, isMe: p.learner === me, row: p.byCode.get(s.code) }));
