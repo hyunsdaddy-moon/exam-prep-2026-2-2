@@ -6,12 +6,13 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1504';
-import { renderMarkdown } from './markdown.js?v=20261205-1504';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1504';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1504';
-import { passageBlock } from './solve.js?v=20261205-1504';
-import { inkTools } from './ink.js?v=20261205-1504';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1507';
+import { renderMarkdown } from './markdown.js?v=20261205-1507';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1507';
+import { recordLearner } from './grade.mjs?v=20261205-1507';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1507';
+import { passageBlock } from './solve.js?v=20261205-1507';
+import { inkTools } from './ink.js?v=20261205-1507';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -382,8 +383,11 @@ export async function renderBank(ctx, exam, rest, query) {
   const rightDrillIds = new Set();
   const drillHistory = new Map(); // item.id -> Array<'o'|'x'>
   const applyRecords = (recs) => {
-    for (const r of recs || []) {
-      if (r.subject && r.subject !== code) continue;
+    const who = getCurrentLearner();
+    const mine = (recs || [])
+      .filter((r) => r && recordLearner(r) === who && (!r.subject || r.subject === code))
+      .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+    for (const r of mine) {
       if (r.type === 'attempt') {
         const id = normQ(r.q);
         if (r.correct === true) {
