@@ -2,17 +2,19 @@
  * 시험 준비 웹앱 — 문제은행 (#/bank · #/bank/<과목 코드>)
  *
  * 확인문제(drill) · 실전 연습(units) · 마무리 평가(docquiz) 세 가지 문제 데이터를
- * 과목별로 한데 모아 마무리 평가와 같은 A4 2단 시험지 양식으로 보고 바로 풀어 보는 화면.
+ * 과목별로 한데 모아 A4 2단 시험지 양식으로 풀고, 부(15문제)마다 「제출」해 채점·점수를 본다.
+ * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, a4Pages } from './dom.js?v=20261205-1254';
-import { renderMarkdown } from './markdown.js?v=20261205-1254';
-import { getCurrentLearner } from './store.js?v=20261205-1254';
-import { choiceNotes } from './docquiz.js?v=20261205-1254';
-import { passageBlock } from './solve.js?v=20261205-1254';
-import { inkTools } from './ink.js?v=20261205-1254';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1302';
+import { renderMarkdown } from './markdown.js?v=20261205-1302';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1302';
+import { choiceNotes } from './docquiz.js?v=20261205-1302';
+import { passageBlock } from './solve.js?v=20261205-1302';
+import { inkTools } from './ink.js?v=20261205-1302';
 
 const PAGE_SIZE = 15;
+const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
 const SOURCE_META = {
   all: { label: '전체' },
   drill: { label: '확인문제' },
@@ -121,11 +123,27 @@ async function loadSubjectBank(ctx, subject) {
   return items;
 }
 
+/** 한 문항의 채점 여부 (자동 채점: choice · ox, 스스로 채점: blank · qa · essay) */
+function isRightEntry(entry, state) {
+  if (entry.source === 'drill') {
+    if (entry.kind === 'ox') {
+      const p = state.picks.get(entry.uid);
+      return p != null && p === String(entry.item.a || '').toUpperCase();
+    }
+    return state.selfMarks.get(entry.uid) === 'o';
+  }
+  if (entry.kind === 'choice') {
+    return state.picks.get(entry.uid) === entry.answer;
+  }
+  return state.selfMarks.get(entry.uid) === 'o';
+}
+
 /** 시험지 안의 문제 1개 (article.p-q — 마무리 평가와 같은 A4 2단 양식) */
-function buildQuestionBlock(entry, displayNo, state, onRedraw) {
+function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
   const { source, kind, item } = entry;
   const label = kind === 'essay' ? `서술형 ${displayNo}.` : `${displayNo}.`;
-  const stemNode = source === 'drill' ? renderDrillText(item.q, state.revealAll && kind === 'blank') : md(item.stem);
+  const reveal = graded || state.revealAll;
+  const stemNode = source === 'drill' ? renderDrillText(item.q, reveal && kind === 'blank') : md(item.stem);
   const levelNode = item.level && item.level !== '서술형' ? el('span.p-points', { text: `[${item.level}]` }) : null;
   const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
   const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
@@ -134,33 +152,57 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
   );
   const feedback = el('div.dq-exp');
 
+  const selfMarkRow = () => {
+    const v = state.selfMarks.get(entry.uid) || null;
+    const mk = (val, text) => el(`button.dq-btn${v === val ? '.on' : ''}`, {
+      type: 'button',
+      text,
+      onclick: () => {
+        state.selfMarks.set(entry.uid, v === val ? null : val);
+        onRedraw();
+      },
+    });
+    return el('div.dq-marks', {}, mk('o', '○ 맞혔어요'), mk('x', '／ 틀렸어요'));
+  };
+
   if (source === 'drill') {
     if (kind === 'ox') {
       const picked = state.picks.get(entry.uid);
-      const shown = state.revealAll || picked != null;
       const ans = String(item.a || '').toUpperCase();
-      const btns = ['O', 'X'].map((v) => el(`button.bk-ox-btn${picked === v ? '.on' : ''}${shown && ans === v ? '.ok' : ''}${shown && picked === v && picked !== ans ? '.ng' : ''}`, {
+      const btns = ['O', 'X'].map((v) => el(`button.bk-ox-btn${picked === v ? '.on' : ''}${reveal && ans === v ? '.ok' : ''}${reveal && picked === v && picked !== ans ? '.ng' : ''}`, {
         type: 'button',
         text: v,
+        disabled: graded,
         onclick: () => {
+          if (graded) return;
           state.picks.set(entry.uid, picked === v ? null : v);
           onRedraw();
         },
       }));
       block.append(el('div.bk-ox-row', {}, btns), feedback);
-      if (shown) {
+      if (reveal) {
         const right = picked === ans;
-        block.classList.toggle('is-right', picked != null && right);
-        block.classList.toggle('is-wrong', picked != null && !right);
+        if (graded) {
+          block.classList.toggle('is-right', right);
+          block.classList.toggle('is-wrong', !right);
+        }
         feedback.append(
-          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
+          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `안 풂 · 정답 ${ans}` }),
           item.why ? md(item.why) : ''
         );
       }
-    } else if (kind !== 'blank') {
-      const open = state.revealAll || state.open.has(entry.uid);
-      block.append(
-        el('div.bk-qa-bar', {}, el('button.dq-btn', {
+    } else if (kind === 'blank') {
+      block.append(feedback);
+      if (graded) {
+        const v = state.selfMarks.get(entry.uid);
+        block.classList.toggle('is-right', v === 'o');
+        block.classList.toggle('is-wrong', v === 'x');
+        feedback.append(el('b.dq-verdict', { text: '정답 확인 후 스스로 채점하세요' }), selfMarkRow());
+      }
+    } else {
+      const open = reveal || state.open.has(entry.uid);
+      if (!graded) {
+        block.append(el('div.bk-qa-bar', {}, el('button.dq-btn', {
           type: 'button',
           text: open ? '정답 숨기기' : '정답 보기',
           onclick: () => {
@@ -168,11 +210,20 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
             else state.open.add(entry.uid);
             onRedraw();
           },
-        })),
-        feedback
-      );
+        })));
+      }
+      block.append(feedback);
       if (open) {
-        feedback.append(el('b.dq-verdict', { text: '정답' }), md(item.a || ''));
+        const v = state.selfMarks.get(entry.uid);
+        if (graded) {
+          block.classList.toggle('is-right', v === 'o');
+          block.classList.toggle('is-wrong', v === 'x');
+        }
+        feedback.append(
+          el('b.dq-verdict', { text: '정답' }),
+          md(item.a || ''),
+          graded ? selfMarkRow() : null
+        );
       }
     }
     return block;
@@ -180,20 +231,21 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
 
   if (kind === 'choice') {
     const picked = state.picks.get(entry.uid);
-    const graded = state.revealAll || picked != null;
     const ans = entry.answer;
     const items = (item.choices || []).map((c, i) => {
       const n = i + 1;
       const cls = [
         n === picked ? 'on' : '',
-        graded && n === ans ? 'answer' : '',
-        graded && n === picked && picked !== ans ? 'miss' : '',
+        reveal && n === ans ? 'answer' : '',
+        reveal && n === picked && picked !== ans ? 'miss' : '',
       ].filter(Boolean).join('.');
       return el(`li${cls ? `.${cls}` : ''}`, {},
         el('button.p-pick', {
           type: 'button',
+          disabled: graded,
           'aria-label': `${n}번 고르기`,
           onclick: () => {
+            if (graded) return;
             state.picks.set(entry.uid, picked === n ? null : n);
             onRedraw();
           },
@@ -201,12 +253,14 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
       );
     });
     block.append(el('ol.p-choices.p-choose', {}, items), feedback);
-    if (graded) {
+    if (reveal) {
       const right = picked === ans;
-      block.classList.toggle('is-right', picked != null && right);
-      block.classList.toggle('is-wrong', picked != null && !right);
+      if (graded) {
+        block.classList.toggle('is-right', right);
+        block.classList.toggle('is-wrong', !right);
+      }
       const verdict = picked == null
-        ? `정답 ${CIRCLED[(ans || 1) - 1]}`
+        ? `안 풂 · 정답 ${CIRCLED[(ans || 1) - 1]}`
         : right ? '정답' : `오답 · 정답 ${CIRCLED[(ans || 1) - 1]}`;
       feedback.append(
         el('b.dq-verdict', { text: verdict }),
@@ -215,13 +269,14 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
       );
     }
   } else {
-    const open = state.revealAll || state.open.has(entry.uid);
+    const open = reveal || state.open.has(entry.uid);
     const input = el('textarea.p-write', { rows: 3, placeholder: '여기에 답을 써 보세요.' });
     input.value = state.texts.get(entry.uid) || '';
+    input.readOnly = graded;
     input.addEventListener('input', () => state.texts.set(entry.uid, input.value));
-    block.append(
-      input,
-      el('div.bk-qa-bar', {}, el('button.dq-btn', {
+    block.append(input);
+    if (!graded) {
+      block.append(el('div.bk-qa-bar', {}, el('button.dq-btn', {
         type: 'button',
         text: open ? '모범 답안 숨기기' : '모범 답안 보기',
         onclick: () => {
@@ -229,14 +284,20 @@ function buildQuestionBlock(entry, displayNo, state, onRedraw) {
           else state.open.add(entry.uid);
           onRedraw();
         },
-      })),
-      feedback
-    );
+      })));
+    }
+    block.append(feedback);
     if (open) {
+      const v = state.selfMarks.get(entry.uid);
+      if (graded) {
+        block.classList.toggle('is-right', v === 'o');
+        block.classList.toggle('is-wrong', v === 'x');
+      }
       feedback.append(
         el('b.dq-verdict', { text: '모범 답안' }),
         md(entry.model || ''),
-        entry.keywords?.length ? el('p.dq-keys', { text: `꼭 들어갈 말: ${entry.keywords.join(' · ')}` }) : null
+        entry.keywords?.length ? el('p.dq-keys', { text: `꼭 들어갈 말: ${entry.keywords.join(' · ')}` }) : null,
+        graded ? selfMarkRow() : null
       );
     }
   }
@@ -265,7 +326,14 @@ export async function renderBank(ctx, exam, rest, query) {
 
   let activeType = initialType;
   let page = 0;
-  const state = { picks: new Map(), texts: new Map(), open: new Set(), revealAll: false };
+  const state = {
+    picks: new Map(),
+    texts: new Map(),
+    selfMarks: new Map(),
+    open: new Set(),
+    submittedPages: new Set(), // `${activeType}:${page}`
+    revealAll: false,
+  };
   const learner = getCurrentLearner();
 
   const filterBar = el('div.bk-filters');
@@ -274,6 +342,7 @@ export async function renderBank(ctx, exam, rest, query) {
   const paperHost = el('div.dq-pages.exam-paper.bk-paper-host');
 
   const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
+  const pageKey = () => `${activeType}:${page}`;
 
   const buildPager = (host, items, totalPages) => {
     host.replaceChildren();
@@ -289,9 +358,10 @@ export async function renderBank(ctx, exam, rest, query) {
       const chunk = items.slice(s, s + PAGE_SIZE);
       const drillCnt = chunk.filter((x) => x.source === 'drill').length;
       const tone = drillCnt >= chunk.length / 2 ? 'green' : 'blue';
+      const done = state.submittedPages.has(`${activeType}:${i}`);
       btns.push(el(`button.bk-pg-btn.${tone}${i === page ? '.on' : ''}`, {
         type: 'button',
-        text: `${i + 1}부`,
+        text: `${i + 1}부${done ? ' ✓' : ''}`,
         title: `${i + 1}부 (${s + 1}~${s + chunk.length}번)`,
         onclick: () => { page = i; paint(true); },
       }));
@@ -301,12 +371,60 @@ export async function renderBank(ctx, exam, rest, query) {
 
   const field = (label, value) => el('div', {}, el('span', { text: label }), el('i', { text: value }));
 
+  const onSubmitPage = async (slice) => {
+    state.submittedPages.add(pageKey());
+    // 서버에 풀이 기록 저장 (나의 진도 진도율에 즉시 반영)
+    const records = [];
+    const examEntries = slice.filter((e) => e.source !== 'drill');
+    if (examEntries.length) {
+      const session = newId('bks');
+      records.push({ type: 'session', session, mode: 'assess', subject: code, round: BANK_ROUND, count: examEntries.length });
+      for (const e of examEntries) {
+        if (e.kind === 'choice') {
+          const pick = state.picks.get(e.uid);
+          const correct = pick === e.answer;
+          records.push({
+            type: 'attempt', id: newId('bka'), session, mode: 'assess',
+            q: e.item.id, qtype: 'choice', subject: code,
+            picked: pick ? [pick] : [], correct, points: 1, earned: correct ? 1 : 0,
+          });
+        } else {
+          records.push({
+            type: 'attempt', id: newId('bka'), session, mode: 'assess',
+            q: e.item.id, qtype: 'essay', subject: code,
+            picked: [], correct: null, points: 1, earned: 0,
+            text: (state.texts.get(e.uid) || '').slice(0, 4000),
+          });
+        }
+      }
+    }
+    for (const e of slice.filter((x) => x.source === 'drill')) {
+      const right = isRightEntry(e, state);
+      const mark = e.kind === 'ox' ? (right ? 'o' : 'x') : (state.selfMarks.get(e.uid) || 'o');
+      records.push({ type: 'read', concept: `d:${e.item.id}:${mark}`, subject: code });
+    }
+    if (records.length) void saveRecords(records);
+    paint(true);
+  };
+
+  const onRetryPage = (slice) => {
+    state.submittedPages.delete(pageKey());
+    for (const e of slice) {
+      state.picks.delete(e.uid);
+      state.texts.delete(e.uid);
+      state.selfMarks.delete(e.uid);
+      state.open.delete(e.uid);
+    }
+    paint(true);
+  };
+
   const paint = (scrollTop = false) => {
     const items = filtered();
     const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
     if (page >= totalPages) page = totalPages - 1;
     const start = page * PAGE_SIZE;
     const slice = items.slice(start, start + PAGE_SIZE);
+    const graded = state.submittedPages.has(pageKey());
 
     filterBar.replaceChildren(
       ...['all', 'drill', 'units', 'docquiz'].map((key) =>
@@ -337,18 +455,38 @@ export async function renderBank(ctx, exam, rest, query) {
       return;
     }
 
+    // 점수 계산
+    const rightCnt = slice.filter((e) => isRightEntry(e, state)).length;
+    const scorePct = Math.round((rightCnt / slice.length) * 100);
+    const autoCount = slice.filter((e) => e.kind === 'choice' || (e.source === 'drill' && e.kind === 'ox')).length;
+    const pickedCnt = slice.filter((e) => state.picks.get(e.uid) != null).length;
+    const hasNext = page + 1 < totalPages;
+
+    const makeTools = (extraClass = '') => {
+      const msg = graded
+        ? `${page + 1}부 채점 결과 · 맞힘 ${rightCnt} / ${slice.length} (${scorePct}점)`
+        : `${page + 1}부 · ${autoCount ? `${pickedCnt} / ${autoCount}문제 고름` : `${slice.length}문제`} · 다 푼 뒤 「제출하기」를 누르세요`;
+      return el(`div.dq-tools${extraClass}`, {},
+        el('p.sheet-note.dq-progress', { text: msg }),
+        !graded ? el('button.dq-submit', { type: 'button', text: '제출하기', onclick: () => onSubmitPage(slice) }) : null,
+        graded ? el('button.dq-submit.dq-retry', { type: 'button', text: '다시 풀기', onclick: () => onRetryPage(slice) }) : null,
+        graded && hasNext ? el('button.dq-submit.dq-next-part', { type: 'button', text: `${page + 2}부 풀기 →`, onclick: () => { page += 1; paint(true); } }) : null
+      );
+    };
+
     const head = el('header.sheet-head', {},
       el('div.sheet-title', {},
         el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${SOURCE_META[activeType].label}` }),
         el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부` }))
       ),
-      el('p.sheet-note', { text: `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 보기를 고르거나 빈칸을 누르면 바로 정답과 해설을 확인할 수 있습니다.` }),
+      el('p.sheet-note', { text: `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
       el('div.sheet-fields', {},
         field('과목', subject.subject),
         field('이름', learner),
         field('날짜', new Date().toLocaleDateString('ko-KR')),
-        field('유형', SOURCE_META[activeType].label)
-      )
+        field('점수', graded ? `${scorePct}점` : '제출 후')
+      ),
+      makeTools()
     );
 
     const blocks = [];
@@ -359,13 +497,13 @@ export async function renderBank(ctx, exam, rest, query) {
         lastGroup = entry.groupTitle;
         blocks.push(el('h3.p-group', { text: entry.groupTitle }));
       }
-      const b = buildQuestionBlock(entry, start + idx + 1, state, () => paint(false));
+      const b = buildQuestionBlock(entry, start + idx + 1, state, graded, () => paint(false));
       blocks.push(b);
       inkList.push([b, entry.uid]);
     });
 
     const pages = a4Pages(head, blocks, 'sheet.exam-paper.dq-paper');
-    paperHost.replaceChildren(pages.node);
+    paperHost.replaceChildren(pages.node, makeTools('.dq-foot-tools'));
     const pen = inkTools(paperHost, `bank.${subject.code}.${activeType}.${page}`);
     for (const [b, id] of inkList) pen.add(b, id);
 
