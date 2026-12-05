@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1438';
-import { renderMarkdown } from './markdown.js?v=20261205-1438';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1438';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1438';
-import { passageBlock } from './solve.js?v=20261205-1438';
-import { inkTools } from './ink.js?v=20261205-1438';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1442';
+import { renderMarkdown } from './markdown.js?v=20261205-1442';
+import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1442';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1442';
+import { passageBlock } from './solve.js?v=20261205-1442';
+import { inkTools } from './ink.js?v=20261205-1442';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -23,6 +23,8 @@ const SOURCE_META = {
 };
 
 const nfc = (s) => String(s || '').normalize('NFC');
+const normQ = (q) => String(q || '').replace(/^([a-z]+)-d(\d+)-(\d+)$/, '$1-q$2-$3');
+const fmtPct = (v) => (v > 0 && v < 0.05 ? v.toFixed(2) : v.toFixed(1));
 const md = (text, tag = 'div.md.p-text') => {
   const box = el(tag);
   renderMarkdown(String(text || ''), box, { breaks: true });
@@ -139,16 +141,26 @@ function isRightEntry(entry, state) {
 }
 
 /** 시험지 안의 문제 1개 (article.p-q — 마무리 평가와 같은 A4 2단 양식) */
-function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
+function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) {
   const { source, kind, item } = entry;
   const label = kind === 'essay' ? `서술형 ${displayNo}.` : `${displayNo}.`;
   const reveal = graded || state.revealAll;
   const stemNode = source === 'drill' ? renderDrillText(item.q, reveal && kind === 'blank') : md(item.stem);
   const levelNode = item.level && item.level !== '서술형' ? el('span.p-points', { text: `[${item.level}]` }) : null;
+  let pctBadge = null;
+  if (pctInfo) {
+    if (pctInfo.justEarned) {
+      pctBadge = el('span.bk-pct.earned', { text: `✓ +${pctInfo.perQStr}% 반영`, title: '이번 채점에서 새로 진도율에 반영됨' });
+    } else if (pctInfo.alreadyRight) {
+      pctBadge = el('span.bk-pct.done', { text: '반영됨', title: '이미 맞혀서 진도율에 반영된 문제' });
+    } else {
+      pctBadge = el('span.bk-pct', { text: `+${pctInfo.perQStr}%`, title: `맞히면 과목 진도율 +${pctInfo.perQStr}% 반영` });
+    }
+  }
   const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
   const grade = el('span.dq-grade', { 'aria-live': 'polite' });
   const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
-    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode),
+    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode, pctBadge),
     passage
   );
   const feedback = el('div.dq-exp');
@@ -349,7 +361,26 @@ export async function renderBank(ctx, exam, rest, query) {
   document.title = `문제은행 · ${subject.subject} — ${exam.title}`;
   ctx.setNav(null);
 
-  const allItems = await loadSubjectBank(ctx, subject);
+  const [allItems, recData] = await Promise.all([
+    loadSubjectBank(ctx, subject),
+    loadRecords({ fast: true }).catch(() => ({ attempts: [], reads: [] })),
+  ]);
+  const rightQIds = new Set();
+  for (const a of recData?.attempts || []) {
+    if (a.subject && a.subject !== code) continue;
+    if (a.correct === true) rightQIds.add(normQ(a.q));
+  }
+  const rightDrillIds = new Set();
+  for (const r of recData?.reads || []) {
+    if (r.subject && r.subject !== code) continue;
+    const m = /^d:(.+):([ox])$/.exec(String(r.concept || ''));
+    if (m && m[2] === 'o') rightDrillIds.add(m[1]);
+  }
+  const isAlreadyRight = (entry) =>
+    entry.source === 'drill' ? rightDrillIds.has(entry.item.id) : rightQIds.has(normQ(entry.item.id));
+  const perQ = allItems.length ? 100 / allItems.length : 0;
+  const perQStr = fmtPct(perQ);
+
   const counts = {
     all: allItems.length,
     drill: allItems.filter((x) => x.source === 'drill').length,
@@ -365,6 +396,7 @@ export async function renderBank(ctx, exam, rest, query) {
     selfMarks: new Map(),
     open: new Set(),
     submittedPages: new Set(), // `${activeType}:${page}`
+    justEarned: new Set(), // 이번 제출에서 새로 진도율에 반영된 uid
     revealAll: false,
   };
   const learner = getCurrentLearner();
@@ -451,6 +483,13 @@ export async function renderBank(ctx, exam, rest, query) {
       const mark = e.kind === 'ox' ? (right ? 'o' : 'x') : (state.selfMarks.get(e.uid) || 'o');
       records.push({ type: 'read', concept: `d:${e.item.id}:${mark}`, subject: code });
     }
+    for (const e of slice) {
+      if (isRightEntry(e, state) && !isAlreadyRight(e)) {
+        state.justEarned.add(e.uid);
+        if (e.source === 'drill') rightDrillIds.add(e.item.id);
+        else rightQIds.add(normQ(e.item.id));
+      }
+    }
     if (records.length) void saveRecords(records);
     paint(true);
   };
@@ -530,13 +569,23 @@ export async function renderBank(ctx, exam, rest, query) {
       );
     };
 
-    const boostPct = allItems.length ? ((slice.length / allItems.length) * 100).toFixed(1) : '0.0';
-    const earnedPct = allItems.length ? ((rightCnt / allItems.length) * 100).toFixed(1) : '0.0';
-    const boostBanner = el(`p.bk-boost${graded ? '.done' : ''}`, {
-      text: graded
-        ? `🎉 ${page + 1}부 완료! ${rightCnt}문제 맞혀서 ${subject.subject} 진도율 +${earnedPct}% 반영!`
-        : `🎯 이 ${slice.length}문제를 다 맞히면 ${subject.subject} 진도율이 최대 +${boostPct}% 올라가요! (맞힌 문제만 반영)`,
-    });
+    const newAvail = slice.filter((e) => !isAlreadyRight(e)).length;
+    const maxBoost = fmtPct(newAvail * perQ);
+    const newlyRight = slice.filter((e) => state.justEarned.has(e.uid)).length;
+    const newlyPct = fmtPct(newlyRight * perQ);
+    const remainCnt = slice.filter((e) => !isAlreadyRight(e)).length;
+    const remainPct = fmtPct(remainCnt * perQ);
+    let boostText;
+    if (graded) {
+      boostText = newlyRight > 0
+        ? `🎉 ${page + 1}부 완료! 새로 ${newlyRight}문제 맞혀서 ${subject.subject} 진도율 +${newlyPct}% 반영!${remainCnt > 0 ? ` (미반영 ${remainCnt}문제 더 맞히면 +${remainPct}%)` : ''}`
+        : `📝 ${page + 1}부 채점 완료! (맞힘 ${rightCnt}/${slice.length})${remainCnt > 0 ? ` · 미반영 ${remainCnt}문제를 맞히면 +${remainPct}% 올라가요!` : ' · 이미 모두 진도율에 반영된 문제입니다.'}`;
+    } else if (newAvail === 0) {
+      boostText = `✅ 이 부의 ${slice.length}문제는 이미 모두 진도율에 반영되었어요! (복습용으로 다시 풀 수 있어요)`;
+    } else {
+      boostText = `🎯 맞힌 문제만 진도율에 반영돼요 · 1문제당 +${perQStr}% (미반영 ${newAvail}문제 다 맞히면 최대 +${maxBoost}%)`;
+    }
+    const boostBanner = el(`p.bk-boost${graded || newAvail === 0 ? '.done' : ''}`, { text: boostText });
 
     const head = el('header.sheet-head', {},
       el('div.sheet-title', {},
@@ -574,7 +623,11 @@ export async function renderBank(ctx, exam, rest, query) {
         lastGroup = entry.groupTitle;
         blocks.push(el('h3.p-group', { text: entry.groupTitle }));
       }
-      const b = buildQuestionBlock(entry, idx + 1, state, graded, onRedraw);
+      const b = buildQuestionBlock(entry, idx + 1, state, graded, onRedraw, {
+        perQStr,
+        alreadyRight: isAlreadyRight(entry),
+        justEarned: state.justEarned.has(entry.uid),
+      });
       blocks.push(b);
       inkList.push([b, entry.uid]);
     });
