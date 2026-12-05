@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1311';
-import { renderMarkdown } from './markdown.js?v=20261205-1311';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1311';
-import { choiceNotes } from './docquiz.js?v=20261205-1311';
-import { passageBlock } from './solve.js?v=20261205-1311';
-import { inkTools } from './ink.js?v=20261205-1311';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1312';
+import { renderMarkdown } from './markdown.js?v=20261205-1312';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1312';
+import { choiceNotes } from './docquiz.js?v=20261205-1312';
+import { passageBlock } from './solve.js?v=20261205-1312';
+import { inkTools } from './ink.js?v=20261205-1312';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -351,28 +351,42 @@ export async function renderBank(ctx, exam, rest, query) {
   const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
   const pageKey = () => `${activeType}:${page}`;
 
-  const buildPager = (host, items, totalPages) => {
+  /** 빈칸보기(·단답) / OX / 객관식(·서술형)을 서로 섞이지 않게 15문제씩 부로 나눈다 */
+  const buildChunks = (items) => {
+    const groups = [
+      { bucket: 'blank', label: '빈칸보기', tone: 'green', list: items.filter((x) => x.source === 'drill' && x.kind !== 'ox') },
+      { bucket: 'ox', label: 'OX 문제', tone: 'green', list: items.filter((x) => x.source === 'drill' && x.kind === 'ox') },
+      { bucket: 'choice', label: '객관식', tone: 'blue', list: items.filter((x) => x.source !== 'drill') },
+    ];
+    const chunks = [];
+    let offset = 0;
+    for (const g of groups) {
+      for (let i = 0; i < g.list.length; i += PAGE_SIZE) {
+        const slice = g.list.slice(i, i + PAGE_SIZE);
+        chunks.push({ bucket: g.bucket, label: g.label, tone: g.tone, items: slice, startNo: offset + 1 });
+        offset += slice.length;
+      }
+    }
+    return chunks;
+  };
+
+  const buildPager = (host, chunks) => {
     host.replaceChildren();
-    if (totalPages <= 1) { host.hidden = true; return; }
+    if (chunks.length <= 1) { host.hidden = true; return; }
     host.hidden = false;
     const legend = el('div.bk-pg-legend', {},
-      el('span.bk-leg.green', { text: '● OX·빈칸(확인문제)' }),
+      el('span.bk-leg.green', { text: '● 빈칸보기 · OX 문제' }),
       el('span.bk-leg.blue', { text: '● 객관식 문제' })
     );
-    const btns = [];
-    for (let i = 0; i < totalPages; i++) {
-      const s = i * PAGE_SIZE;
-      const chunk = items.slice(s, s + PAGE_SIZE);
-      const drillCnt = chunk.filter((x) => x.source === 'drill').length;
-      const tone = drillCnt >= chunk.length / 2 ? 'green' : 'blue';
+    const btns = chunks.map((ch, i) => {
       const done = state.submittedPages.has(`${activeType}:${i}`);
-      btns.push(el(`button.bk-pg-btn.${tone}${i === page ? '.on' : ''}`, {
+      return el(`button.bk-pg-btn.${ch.tone}${i === page ? '.on' : ''}`, {
         type: 'button',
         text: `${i + 1}부${done ? ' ✓' : ''}`,
-        title: `${i + 1}부 (${s + 1}~${s + chunk.length}번)`,
+        title: `${i + 1}부 · ${ch.label} (${ch.items.length}문항)`,
         onclick: () => { page = i; paint(true); },
-      }));
-    }
+      });
+    });
     host.append(legend, el('div.bk-pg-grid', {}, btns));
   };
 
@@ -427,10 +441,12 @@ export async function renderBank(ctx, exam, rest, query) {
 
   const paint = (scrollTop = false) => {
     const items = filtered();
-    const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+    const chunks = buildChunks(items);
+    const totalPages = Math.max(1, chunks.length);
     if (page >= totalPages) page = totalPages - 1;
-    const start = page * PAGE_SIZE;
-    const slice = items.slice(start, start + PAGE_SIZE);
+    const chunk = chunks[page] || { bucket: 'choice', label: '객관식', tone: 'blue', items: [], startNo: 1 };
+    const slice = chunk.items;
+    const start = chunk.startNo - 1;
     const graded = state.submittedPages.has(pageKey());
 
     filterBar.replaceChildren(
@@ -454,16 +470,16 @@ export async function renderBank(ctx, exam, rest, query) {
       })
     );
 
-    buildPager(pagerTop, items, totalPages);
-    buildPager(pagerBot, items, totalPages);
+    buildPager(pagerTop, chunks);
+    buildPager(pagerBot, chunks);
 
     if (!slice.length) {
       paperHost.replaceChildren(el('p.db-muted', { text: '이 유형의 문제가 없습니다.' }));
       return;
     }
 
-    // 점수 계산 (확인문제만 있는 부는 제출하기 버튼 없이 바로 확인)
-    const isDrillOnly = slice.every((e) => e.source === 'drill');
+    // 점수 계산 (빈칸·OX 부는 제출하기 버튼 없이 바로 확인)
+    const isDrillOnly = chunk.bucket !== 'choice';
     const rightCnt = slice.filter((e) => isRightEntry(e, state)).length;
     const scorePct = Math.round((rightCnt / slice.length) * 100);
     const autoCount = slice.filter((e) => e.kind === 'choice' || (e.source === 'drill' && e.kind === 'ox')).length;
@@ -490,17 +506,17 @@ export async function renderBank(ctx, exam, rest, query) {
 
     const head = el('header.sheet-head', {},
       el('div.sheet-title', {},
-        el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${SOURCE_META[activeType].label}` }),
-        el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부` }))
+        el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${chunk.label}` }),
+        el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부 (${chunk.label})` }))
       ),
       el('p.sheet-note', { text: isDrillOnly
-        ? `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
-        : `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
+        ? `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${chunk.label} ${slice.length}문항) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
+        : `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${chunk.label} ${slice.length}문항) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
       el('div.sheet-fields', {},
         field('과목', subject.subject),
         field('이름', learner),
         field('날짜', new Date().toLocaleDateString('ko-KR')),
-        isDrillOnly ? field('유형', '확인문제') : field('점수', graded ? `${scorePct}점` : '제출 후')
+        isDrillOnly ? field('유형', chunk.label) : field('점수', graded ? `${scorePct}점` : '제출 후')
       ),
       makeTools()
     );
