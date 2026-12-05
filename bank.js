@@ -6,18 +6,18 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1556';
-import { renderMarkdown } from './markdown.js?v=20261205-1556';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1556';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1637';
+import { renderMarkdown } from './markdown.js?v=20261205-1637';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1637';
 import {
   buildItemHistories, evaluateItem, computeSubjectMetrics,
   normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
-} from './scoring.mjs?v=20261205-1556';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1556';
-import { passageBlock } from './solve.js?v=20261205-1556';
-import { inkTools } from './ink.js?v=20261205-1556';
-import { createCheer } from './cheer.js?v=20261205-1556';
-import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261205-1556';
+} from './scoring.mjs?v=20261205-1637';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1637';
+import { passageBlock } from './solve.js?v=20261205-1637';
+import { inkTools } from './ink.js?v=20261205-1637';
+import { createCheer } from './cheer.js?v=20261205-1637';
+import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261205-1637';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -25,10 +25,16 @@ const SOURCE_META = {
   all: { label: '전체' },
   important: { label: '★ 중요 문제' },
   wrong: { label: '🔥 틀린 문제' },
+  tip: { label: '⭐ 선생님 출제 예고' },
   drill: { label: '확인문제' },
   units: { label: '실전 연습' },
   docquiz: { label: '마무리 평가' },
 };
+const isTeacherTip = (entry) =>
+  Boolean(entry?.item) && (
+    String(entry.item.id || '').includes('-tip-') ||
+    String(entry.item.section || '').includes('출제 예고')
+  );
 
 const nfc = (s) => String(s || '').normalize('NFC');
 const fmtPct = (v) => (v > 0 && v < 0.05 ? v.toFixed(2) : v.toFixed(1));
@@ -449,6 +455,7 @@ export async function renderBank(ctx, exam, rest, query) {
     all: allItems.length,
     important: allItems.filter((x) => isImportant(x.item.id)).length,
     wrong: allItems.filter((x) => evalEntry(x).needsRetry).length,
+    tip: allItems.filter(isTeacherTip).length,
     drill: allItems.filter((x) => x.source === 'drill').length,
     units: allItems.filter((x) => x.source === 'units').length,
     docquiz: allItems.filter((x) => x.source === 'docquiz').length,
@@ -486,6 +493,7 @@ export async function renderBank(ctx, exam, rest, query) {
     if (activeType === 'all') return allItems;
     if (activeType === 'important') return allItems.filter((x) => isImportant(x.item.id));
     if (activeType === 'wrong') return state.frozenWrong || allItems.filter((x) => evalEntry(x).needsRetry);
+    if (activeType === 'tip') return allItems.filter(isTeacherTip);
     return allItems.filter((x) => x.source === activeType);
   };
   const pageKey = () => `${activeType}:${page}`;
@@ -627,9 +635,10 @@ export async function renderBank(ctx, exam, rest, query) {
     const slice = chunk.items;
     const graded = state.submittedPages.has(pageKey());
 
+    const filterKeys = ['all', 'important', 'wrong', ...(counts.tip > 0 || activeType === 'tip' ? ['tip'] : []), 'drill', 'units', 'docquiz'];
     filterBar.replaceChildren(
-      ...['all', 'important', 'wrong', 'drill', 'units', 'docquiz'].map((key) =>
-        el(`button.bk-filter${key === 'wrong' ? '.wrong' : ''}${key === 'important' ? '.imp' : ''}${activeType === key ? '.on' : ''}`, {
+      ...filterKeys.map((key) =>
+        el(`button.bk-filter${key === 'wrong' ? '.wrong' : ''}${key === 'important' ? '.imp' : ''}${key === 'tip' ? '.tip' : ''}${activeType === key ? '.on' : ''}`, {
           type: 'button',
           onclick: () => {
             activeType = key;
@@ -656,9 +665,11 @@ export async function renderBank(ctx, exam, rest, query) {
       resetCheer();
       const emptyMsg = activeType === 'important'
         ? '☆ 표시할 중요 문제가 없습니다. 각 문제의 「중요」 체크박스를 선택해 보세요.'
-        : activeType === 'wrong'
-          ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
-          : '이 유형의 문제가 없습니다.';
+        : activeType === 'tip'
+          ? '⭐ 이 과목에는 등록된 선생님 출제 예고 문제가 없습니다.'
+          : activeType === 'wrong'
+            ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
+            : '이 유형의 문제가 없습니다.';
       paperHost.replaceChildren(el('p.db-muted', { text: emptyMsg }));
       return;
     }

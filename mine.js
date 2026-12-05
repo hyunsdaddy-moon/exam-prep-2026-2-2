@@ -8,14 +8,14 @@
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1556';
-import { dday } from './progress.mjs?v=20261205-1556';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1556';
-import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1556';
-import { getCurrentLearner, loadRecords } from './store.js?v=20261205-1556';
-import { avatar } from './characters.js?v=20261205-1556';
-import { importantCount } from './important.js?v=20261205-1556';
-import { buildItemHistories, computeSubjectMetrics, computeOverallMetrics, normQ } from './scoring.mjs?v=20261205-1556';
+import { el } from './dom.js?v=20261205-1637';
+import { dday } from './progress.mjs?v=20261205-1637';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1637';
+import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1637';
+import { getCurrentLearner, loadRecords } from './store.js?v=20261205-1637';
+import { avatar } from './characters.js?v=20261205-1637';
+import { importantCount } from './important.js?v=20261205-1637';
+import { buildItemHistories, computeSubjectMetrics, computeOverallMetrics, normQ } from './scoring.mjs?v=20261205-1637';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];

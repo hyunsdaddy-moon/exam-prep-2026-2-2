@@ -13,10 +13,10 @@
  *       (Firestore 규칙을 바꾸지 않으려고 영상 시청 'v:' 과 같은 방식으로 끼워 넣었다.)
  */
 
-import { el } from './dom.js?v=20261205-1556';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1556';
-import { recordLearner } from './grade.mjs?v=20261205-1556';
-import { importantCheckbox } from './important.js?v=20261205-1556';
+import { el } from './dom.js?v=20261205-1637';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261205-1637';
+import { recordLearner } from './grade.mjs?v=20261205-1637';
+import { importantCheckbox } from './important.js?v=20261205-1637';
 
 const KEY = 'examprep.2026-2-2.drill';
 const files = new Map();
