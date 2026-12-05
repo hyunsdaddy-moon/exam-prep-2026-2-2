@@ -8,12 +8,12 @@
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1433';
-import { dday } from './progress.mjs?v=20261205-1433';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1433';
-import { drillMarksFor } from './drill.js?v=20261205-1433';
-import { getCurrentLearner } from './store.js?v=20261205-1433';
-import { avatar } from './characters.js?v=20261205-1433';
+import { el } from './dom.js?v=20261205-1438';
+import { dday } from './progress.mjs?v=20261205-1438';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1438';
+import { drillMarks, drillMarksFor, syncDrillMarks } from './drill.js?v=20261205-1438';
+import { getCurrentLearner } from './store.js?v=20261205-1438';
+import { avatar } from './characters.js?v=20261205-1438';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];
@@ -39,11 +39,13 @@ const normQ = (q) => String(q || '').replace(/^([a-z]+)-d(\d+)-(\d+)$/, '$1-q$2-
 async function subjectRow(ctx, h, study, s, marks) {
   const info = study.bySubject.get(s.code);
   const docs = h.docsOf(s);
-  const [steps, unitsData, docquizData] = await Promise.all([
+  const [steps, drillData, unitsData, docquizData] = await Promise.all([
     loadSubjectSteps(ctx, s, docs, study.merged, info, { marks }),
+    ctx.getJson(`data/drill/${s.code}.json`).catch(() => ({ docs: {} })),
     ctx.getJson(`data/units/${s.code}.json`).catch(() => ({ units: [] })),
     ctx.getJson(`data/docquiz/${s.code}.json`).catch(() => ({ docs: {} })),
   ]);
+  const usedMarks = marks || await syncDrillMarks().catch(() => drillMarks());
   const stateOf = new Map(info.states.map((st) => [st.id, st]));
   const concepts = h.conceptsOf(s);
   const isRead = (c) => (stateOf.get(c.id)?.state || 'unseen') !== 'unseen';
@@ -53,17 +55,25 @@ async function subjectRow(ctx, h, study, s, marks) {
     return { doc: d, index: docs.indexOf(d), concepts: { read: list.filter(isRead).length, total: list.length }, drill: st.drill, quiz: st.quiz };
   });
 
-  // 실제로 답안을 남긴 문항 id 집합 (선택형 고름 · 서술형 작성 · 채점 완료)
+  // 실제로 맞힌 문항 id 집합 (correct === true 만 진도율에 반영)
   const solvedIds = new Set();
   for (const a of study.merged?.attempts || []) {
     if (a.subject && a.subject !== s.code) continue;
-    const touched = (a.picked && a.picked.length > 0) || (a.text && String(a.text).trim().length > 0) || a.correct != null;
-    if (touched) solvedIds.add(normQ(a.q));
+    if (a.correct === true) solvedIds.add(normQ(a.q));
   }
 
-  /* 1) 확인문제 (drill) */
-  const sum = (f) => docRows.reduce((a, r) => a + f(r), 0);
-  const d1 = { done: sum((r) => r.drill.done), total: sum((r) => r.drill.total) };
+  /* 1) 확인문제 (drill — 'o'로 맞힌 문항만 반영) */
+  let drillDone = 0;
+  let drillTotal = 0;
+  for (const sets of Object.values(drillData.docs || {})) {
+    for (const set of sets || []) {
+      for (const it of set.items || []) {
+        drillTotal += 1;
+        if (usedMarks[it.id] === 'o') drillDone += 1;
+      }
+    }
+  }
+  const d1 = { done: drillDone, total: drillTotal };
 
   /* 2) 실전 연습 (units + 예상 문제) */
   const unitQIds = new Set();
@@ -185,7 +195,7 @@ export async function renderMine(ctx, exam, data, h) {
           meter(p.overall / 100, sideOf(i))
         )
       )),
-      el('p.sub', { text: '전 과목 문제 풀이 진도율 평균 · 확인문제 + 실전 연습 + 마무리 평가 (공부하기 제외)' }),
+      el('p.sub', { text: '전 과목 맞힌 문제 기준 진도율 평균 · 확인문제 + 실전 연습 + 마무리 평가 (공부하기 제외)' }),
       !mine.study.ok ? el('p.save-warn', { text: '서버에서 기록을 읽지 못했습니다. 이 브라우저에 보관된 것만 보입니다.' }) : null
     ),
     el('div.wrap', {},

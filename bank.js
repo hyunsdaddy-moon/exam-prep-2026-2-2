@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1433';
-import { renderMarkdown } from './markdown.js?v=20261205-1433';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1433';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1433';
-import { passageBlock } from './solve.js?v=20261205-1433';
-import { inkTools } from './ink.js?v=20261205-1433';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1438';
+import { renderMarkdown } from './markdown.js?v=20261205-1438';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1438';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1438';
+import { passageBlock } from './solve.js?v=20261205-1438';
+import { inkTools } from './ink.js?v=20261205-1438';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -531,10 +531,11 @@ export async function renderBank(ctx, exam, rest, query) {
     };
 
     const boostPct = allItems.length ? ((slice.length / allItems.length) * 100).toFixed(1) : '0.0';
+    const earnedPct = allItems.length ? ((rightCnt / allItems.length) * 100).toFixed(1) : '0.0';
     const boostBanner = el(`p.bk-boost${graded ? '.done' : ''}`, {
       text: graded
-        ? `🎉 ${page + 1}부 완료! ${subject.subject} 진도율 +${boostPct}% 달성!`
-        : `🎯 이 ${slice.length}문제를 풀면 ${subject.subject} 진도율이 +${boostPct}% 올라가요!`,
+        ? `🎉 ${page + 1}부 완료! ${rightCnt}문제 맞혀서 ${subject.subject} 진도율 +${earnedPct}% 반영!`
+        : `🎯 이 ${slice.length}문제를 다 맞히면 ${subject.subject} 진도율이 최대 +${boostPct}% 올라가요! (맞힌 문제만 반영)`,
     });
 
     const head = el('header.sheet-head', {},
