@@ -6,25 +6,28 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1521';
-import { renderMarkdown } from './markdown.js?v=20261205-1521';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1521';
-import { recordLearner } from './grade.mjs?v=20261205-1521';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1521';
-import { passageBlock } from './solve.js?v=20261205-1521';
-import { inkTools } from './ink.js?v=20261205-1521';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1531';
+import { renderMarkdown } from './markdown.js?v=20261205-1531';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1531';
+import {
+  buildItemHistories, evaluateItem, computeSubjectMetrics,
+  normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
+} from './scoring.mjs?v=20261205-1531';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1531';
+import { passageBlock } from './solve.js?v=20261205-1531';
+import { inkTools } from './ink.js?v=20261205-1531';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
 const SOURCE_META = {
   all: { label: '전체' },
+  wrong: { label: '🔥 틀린 문제' },
   drill: { label: '확인문제' },
   units: { label: '실전 연습' },
   docquiz: { label: '마무리 평가' },
 };
 
 const nfc = (s) => String(s || '').normalize('NFC');
-const normQ = (q) => String(q || '').replace(/^([a-z]+)-d(\d+)-(\d+)$/, '$1-q$2-$3');
 const fmtPct = (v) => (v > 0 && v < 0.05 ? v.toFixed(2) : v.toFixed(1));
 const md = (text, tag = 'div.md.p-text') => {
   const box = el(tag);
@@ -150,23 +153,50 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
   const levelNode = item.level && item.level !== '서술형' ? el('span.p-points', { text: `[${item.level}]` }) : null;
   let pctBadge = null;
   if (pctInfo) {
-    if (pctInfo.justEarned) {
-      pctBadge = el('span.bk-pct.earned', { text: `✓ +${pctInfo.perQStr}% 반영`, title: '이번 채점에서 새로 진도율에 반영됨' });
-    } else if (pctInfo.alreadyRight) {
-      pctBadge = el('span.bk-pct.done', { text: '반영됨', title: '이미 맞혀서 진도율에 반영된 문제' });
+    const st = pctInfo.status;
+    if (pctInfo.justRecovered) {
+      pctBadge = el('span.bk-pct.recovered', {
+        text: `🔥 극복 +${pctInfo.justXp}pt`,
+        title: `오답 극복 보너스 포함 +${pctInfo.justXp}pt 획득!`,
+      });
+    } else if (pctInfo.justEarned) {
+      pctBadge = el('span.bk-pct.earned', {
+        text: `✓ +${pctInfo.perQStr}% · +${pctInfo.justXp}pt`,
+        title: '이번 채점에서 새로 진도율과 포인트 반영됨',
+      });
+    } else if (st?.graduated) {
+      pctBadge = el('span.bk-pct.graduated', {
+        text: `★ 정복 +${st.bonusXp}pt`,
+        title: `다른 날 재복습까지 완전 정복! 총 ${st.xp}pt 획득`,
+      });
+    } else if (st?.recovered) {
+      pctBadge = el('span.bk-pct.recovered', {
+        text: `✓ 극복 +${st.bonusXp}pt`,
+        title: `오답 극복 완료(${st.xp}pt) · 다른 날 한 번 더 맞히면 +${XP_GRADUATE}pt 추가`,
+      });
+    } else if (st?.needsRetry) {
+      pctBadge = el('span.bk-pct.retry', {
+        text: `🔥 재도전 ${!st.solved ? `+${pctInfo.perQStr}% · ` : ''}+${st.nextXp}pt`,
+        title: `틀렸던 문제! 다시 맞히면 오답 극복 보너스(+${XP_RECOVERY}pt) 포함 +${st.nextXp}pt`,
+      });
+    } else if (st?.solved) {
+      pctBadge = el('span.bk-pct.done', { text: '반영됨', title: `이미 맞혀서 진도율에 반영됨 (${st.xp}pt)` });
     } else {
-      pctBadge = el('span.bk-pct', { text: `+${pctInfo.perQStr}%`, title: `맞히면 과목 진도율 +${pctInfo.perQStr}% 반영` });
+      pctBadge = el('span.bk-pct', {
+        text: `+${pctInfo.perQStr}% · +${XP_BASE}pt`,
+        title: `맞히면 과목 진도율 +${pctInfo.perQStr}% 및 +${XP_BASE}pt 반영`,
+      });
     }
   }
   let histNode = null;
   if (pctInfo?.history?.length) {
     const recent = pctInfo.history.slice(-10);
-    const xCnt = pctInfo.history.filter((v) => v === 'x').length;
-    const oCnt = pctInfo.history.filter((v) => v === 'o').length;
+    const xCnt = pctInfo.history.filter((v) => !v.ok).length;
+    const oCnt = pctInfo.history.filter((v) => v.ok).length;
     histNode = el('span.bk-hist', {
       title: `풀이 이력: 맞힘 ${oCnt}회 · 틀림 ${xCnt}회`,
       'aria-label': `맞힘 ${oCnt}회, 틀림 ${xCnt}회`,
-    }, recent.map((v) => el(`span.bk-dot.${v === 'o' ? 'ok' : 'ng'}`, { text: v === 'o' ? '✓' : '✕' })));
+    }, recent.map((v) => el(`span.bk-dot.${v.ok ? 'ok' : 'ng'}`, { text: v.ok ? '✓' : '✕' })));
   }
   const metaNodes = [levelNode, pctBadge, histNode].filter(Boolean);
   if (metaNodes.length) {
@@ -379,51 +409,34 @@ export async function renderBank(ctx, exam, rest, query) {
   ctx.setNav(null);
 
   const allItems = await loadSubjectBank(ctx, subject);
-  const rightQIds = new Set();
-  const qHistory = new Map(); // normQ(id) -> Array<'o'|'x'>
-  const pushHist = (map, key, val) => {
+  const metricItems = allItems.map((e) => ({ source: e.source, id: e.item.id }));
+  let historyMaps = { q: new Map(), drill: new Map() };
+  const pushHist = (map, key, ok) => {
     let arr = map.get(key);
     if (!arr) { arr = []; map.set(key, arr); }
-    arr.push(val);
+    const now = new Date().toISOString();
+    arr.push({ ok, at: now, day: dayKey(now) });
   };
-  const rightDrillIds = new Set();
-  const drillHistory = new Map(); // item.id -> Array<'o'|'x'>
   const applyRecords = (recs) => {
     const who = getCurrentLearner();
-    const mine = (recs || [])
-      .filter((r) => r && recordLearner(r) === who && (!r.subject || r.subject === code))
-      .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
-    for (const r of mine) {
-      if (r.type === 'attempt') {
-        const id = normQ(r.q);
-        if (r.correct === true) {
-          rightQIds.add(id);
-          pushHist(qHistory, id, 'o');
-        } else if (r.correct === false) {
-          pushHist(qHistory, id, 'x');
-        }
-      } else if (r.type === 'read') {
-        const m = /^d:(.+):([ox])$/.exec(String(r.concept || ''));
-        if (m) {
-          if (m[2] === 'o') rightDrillIds.add(m[1]);
-          pushHist(drillHistory, m[1], m[2]);
-        }
-      }
-    }
+    historyMaps = buildItemHistories(recs, who, code);
   };
-  const isAlreadyRight = (entry) =>
-    entry.source === 'drill' ? rightDrillIds.has(entry.item.id) : rightQIds.has(normQ(entry.item.id));
   const getHistory = (entry) =>
-    entry.source === 'drill' ? (drillHistory.get(entry.item.id) || []) : (qHistory.get(normQ(entry.item.id)) || []);
+    entry.source === 'drill'
+      ? (historyMaps.drill.get(entry.item.id) || [])
+      : (historyMaps.q.get(normQ(entry.item.id)) || []);
+  const evalEntry = (entry) => evaluateItem(getHistory(entry));
+  const isAlreadyRight = (entry) => evalEntry(entry).solved;
   const perQ = allItems.length ? 100 / allItems.length : 0;
   const perQStr = fmtPct(perQ);
 
-  const counts = {
+  const getCounts = () => ({
     all: allItems.length,
+    wrong: allItems.filter((x) => evalEntry(x).needsRetry).length,
     drill: allItems.filter((x) => x.source === 'drill').length,
     units: allItems.filter((x) => x.source === 'units').length,
     docquiz: allItems.filter((x) => x.source === 'docquiz').length,
-  };
+  });
 
   let activeType = initialType;
   let page = 0;
@@ -433,7 +446,10 @@ export async function renderBank(ctx, exam, rest, query) {
     selfMarks: new Map(),
     open: new Set(),
     submittedPages: new Set(), // `${activeType}:${page}`
-    justEarned: new Set(), // 이번 제출에서 새로 진도율에 반영된 uid
+    justEarned: new Map(),     // uid -> gainedXp
+    justRecovered: new Map(),  // uid -> gainedXp (오답 극복 / 완전 정복)
+    pageSummary: new Map(),    // pageKey -> { newlySolved, recoveredCnt, graduatedCnt, gainedXp, gainedBonus }
+    frozenWrong: null,         // 오답 필터 채점 직후 목록이 사라지지 않게 임시 보존
     revealAll: false,
   };
   const learner = getCurrentLearner();
@@ -443,7 +459,11 @@ export async function renderBank(ctx, exam, rest, query) {
   const pagerBot = el('div.bk-pager');
   const paperHost = el('div.dq-pages.exam-paper.bk-paper-host');
 
-  const filtered = () => (activeType === 'all' ? allItems : allItems.filter((x) => x.source === activeType));
+  const filtered = () => {
+    if (activeType === 'all') return allItems;
+    if (activeType === 'wrong') return state.frozenWrong || allItems.filter((x) => evalEntry(x).needsRetry);
+    return allItems.filter((x) => x.source === activeType);
+  };
   const pageKey = () => `${activeType}:${page}`;
 
   /** 빈칸보기(·단답) / OX / 객관식 / 서술형을 서로 섞이지 않게 부로 나눈다 */
@@ -480,7 +500,7 @@ export async function renderBank(ctx, exam, rest, query) {
         type: 'button',
         text: `${i + 1}부${done ? ' ✓' : ''}`,
         title: `${i + 1}부 · ${ch.label} (${ch.items.length}문항)`,
-        onclick: () => { page = i; paint(true); },
+        onclick: () => { state.frozenWrong = null; page = i; paint(true); },
       });
     });
     host.append(legend, el('div.bk-pg-grid', {}, btns));
@@ -520,40 +540,61 @@ export async function renderBank(ctx, exam, rest, query) {
       const mark = e.kind === 'ox' ? (right ? 'o' : 'x') : (state.selfMarks.get(e.uid) || 'o');
       records.push({ type: 'read', concept: `d:${e.item.id}:${mark}`, subject: code });
     }
+    if (activeType === 'wrong' && !state.frozenWrong) {
+      state.frozenWrong = allItems.filter((x) => evalEntry(x).needsRetry);
+    }
+    let newlySolved = 0;
+    let recoveredCnt = 0;
+    let graduatedCnt = 0;
+    let gainedXp = 0;
+    let gainedBonus = 0;
     for (const e of slice) {
       const right = isRightEntry(e, state);
+      const before = evalEntry(e);
       if (e.source === 'drill') {
         const mark = e.kind === 'ox' ? (right ? 'o' : 'x') : (state.selfMarks.get(e.uid) || 'o');
-        pushHist(drillHistory, e.item.id, mark);
-        if (mark === 'o') {
-          if (!isAlreadyRight(e)) state.justEarned.add(e.uid);
-          rightDrillIds.add(e.item.id);
-        }
+        pushHist(historyMaps.drill, e.item.id, mark === 'o');
       } else if (e.kind === 'choice') {
-        const qid = normQ(e.item.id);
-        pushHist(qHistory, qid, right ? 'o' : 'x');
-        if (right) {
-          if (!isAlreadyRight(e)) state.justEarned.add(e.uid);
-          rightQIds.add(qid);
-        }
+        pushHist(historyMaps.q, normQ(e.item.id), right);
+      } else {
+        continue;
+      }
+      const after = evalEntry(e);
+      const dXp = Math.max(0, after.xp - before.xp);
+      const dBonus = Math.max(0, after.bonusXp - before.bonusXp);
+      if (!before.solved && after.solved) newlySolved += 1;
+      if (!before.recovered && after.recovered) recoveredCnt += 1;
+      if (!before.graduated && after.graduated) graduatedCnt += 1;
+      gainedXp += dXp;
+      gainedBonus += dBonus;
+      if (dBonus > 0) {
+        state.justRecovered.set(e.uid, dXp || dBonus);
+      } else if (dXp > 0) {
+        state.justEarned.set(e.uid, dXp);
       }
     }
+    state.pageSummary.set(pageKey(), { newlySolved, recoveredCnt, graduatedCnt, gainedXp, gainedBonus });
     if (records.length) void saveRecords(records);
     paint(true);
   };
 
   const onRetryPage = (slice) => {
     state.submittedPages.delete(pageKey());
+    state.pageSummary.delete(pageKey());
+    state.frozenWrong = null;
     for (const e of slice) {
       state.picks.delete(e.uid);
       state.texts.delete(e.uid);
       state.selfMarks.delete(e.uid);
       state.open.delete(e.uid);
+      state.justEarned.delete(e.uid);
+      state.justRecovered.delete(e.uid);
     }
     paint(true);
   };
 
   const paint = (scrollTop = false) => {
+    const counts = getCounts();
     const items = filtered();
     const chunks = buildChunks(items);
     const totalPages = Math.max(1, chunks.length);
@@ -563,11 +604,12 @@ export async function renderBank(ctx, exam, rest, query) {
     const graded = state.submittedPages.has(pageKey());
 
     filterBar.replaceChildren(
-      ...['all', 'drill', 'units', 'docquiz'].map((key) =>
-        el(`button.bk-filter${activeType === key ? '.on' : ''}`, {
+      ...['all', 'wrong', 'drill', 'units', 'docquiz'].map((key) =>
+        el(`button.bk-filter${key === 'wrong' ? '.wrong' : ''}${activeType === key ? '.on' : ''}`, {
           type: 'button',
           onclick: () => {
             activeType = key;
+            state.frozenWrong = null;
             page = 0;
             paint();
           },
@@ -587,7 +629,10 @@ export async function renderBank(ctx, exam, rest, query) {
     buildPager(pagerBot, chunks);
 
     if (!slice.length) {
-      paperHost.replaceChildren(el('p.db-muted', { text: '이 유형의 문제가 없습니다.' }));
+      const emptyMsg = activeType === 'wrong'
+        ? '🎉 틀린 문제가 없습니다! 모든 오답을 극복했어요.'
+        : '이 유형의 문제가 없습니다.';
+      paperHost.replaceChildren(el('p.db-muted', { text: emptyMsg }));
       return;
     }
 
@@ -617,23 +662,34 @@ export async function renderBank(ctx, exam, rest, query) {
       );
     };
 
-    const newAvail = slice.filter((e) => !isAlreadyRight(e)).length;
+    const metrics = computeSubjectMetrics(metricItems, historyMaps);
+    const sliceStats = slice.map((e) => evalEntry(e));
+    const newAvail = sliceStats.filter((s) => !s.solved).length;
+    const retryAvail = sliceStats.filter((s) => s.needsRetry).length;
     const maxBoost = fmtPct(newAvail * perQ);
-    const newlyRight = slice.filter((e) => state.justEarned.has(e.uid)).length;
-    const newlyPct = fmtPct(newlyRight * perQ);
-    const remainCnt = slice.filter((e) => !isAlreadyRight(e)).length;
+    const potentialXp = sliceStats.reduce((a, s) => a + s.nextXp, 0);
+    const summary = state.pageSummary.get(pageKey());
+    const remainCnt = sliceStats.filter((s) => !s.solved).length;
     const remainPct = fmtPct(remainCnt * perQ);
+    const gradeTag = `${subject.subject} ${metrics.grade.grade}등급(${metrics.compositeScore}점 · ${metrics.xp.toLocaleString()}pt)`;
     let boostText;
-    if (graded) {
-      boostText = newlyRight > 0
-        ? `🎉 ${page + 1}부 완료! 새로 ${newlyRight}문제 맞혀서 ${subject.subject} 진도율 +${newlyPct}% 반영!${remainCnt > 0 ? ` (미반영 ${remainCnt}문제 더 맞히면 +${remainPct}%)` : ''}`
-        : `📝 ${page + 1}부 채점 완료! (맞힘 ${rightCnt}/${slice.length})${remainCnt > 0 ? ` · 미반영 ${remainCnt}문제를 맞히면 +${remainPct}% 올라가요!` : ' · 이미 모두 진도율에 반영된 문제입니다.'}`;
+    if (graded && summary) {
+      const parts = [];
+      if (summary.newlySolved > 0) parts.push(`새로 ${summary.newlySolved}문제(+${fmtPct(summary.newlySolved * perQ)}%)`);
+      if (summary.recoveredCnt > 0) parts.push(`🔥 오답 ${summary.recoveredCnt}문제 극복(+${summary.gainedBonus}pt 보너스)`);
+      if (summary.graduatedCnt > 0) parts.push(`★ ${summary.graduatedCnt}문제 완전 정복`);
+      if (summary.gainedXp > 0) parts.push(`총 +${summary.gainedXp}pt`);
+      boostText = parts.length
+        ? `🎉 ${page + 1}부 완료! ${parts.join(' · ')} → ${gradeTag}`
+        : `📝 ${page + 1}부 채점 완료! (맞힘 ${rightCnt}/${slice.length})${remainCnt > 0 ? ` · 미반영 ${remainCnt}문제 더 맞히면 +${remainPct}%` : ''} · ${gradeTag}`;
+    } else if (retryAvail > 0) {
+      boostText = `🔥 이 부에 틀린 문제 ${retryAvail}개! 다시 맞히면 오답 극복 보너스(+${XP_RECOVERY}pt) · 최대 +${potentialXp}pt · ${gradeTag}`;
     } else if (newAvail === 0) {
-      boostText = `✅ 이 부의 ${slice.length}문제는 이미 모두 진도율에 반영되었어요! (복습용으로 다시 풀 수 있어요)`;
+      boostText = `✅ 이 부의 ${slice.length}문제는 모두 진도율에 반영되었어요! (오답 극복 문제는 다른 날 재복습 시 +${XP_GRADUATE}pt) · ${gradeTag}`;
     } else {
-      boostText = `🎯 맞힌 문제만 진도율에 반영돼요 · 1문제당 +${perQStr}% (미반영 ${newAvail}문제 다 맞히면 최대 +${maxBoost}%)`;
+      boostText = `🎯 맞힌 문제만 진도율 반영 · 1문제당 +${perQStr}% (+${XP_BASE}pt) · 미반영 ${newAvail}문제 최대 +${maxBoost}% · ${gradeTag}`;
     }
-    const boostBanner = el(`p.bk-boost${graded || newAvail === 0 ? '.done' : ''}`, { text: boostText });
+    const boostBanner = el(`p.bk-boost${graded || newAvail === 0 ? '.done' : ''}${!graded && retryAvail > 0 ? '.retry' : ''}`, { text: boostText });
 
     const head = el('header.sheet-head', {},
       el('div.sheet-title', {},
@@ -671,11 +727,14 @@ export async function renderBank(ctx, exam, rest, query) {
         lastGroup = entry.groupTitle;
         blocks.push(el('h3.p-group', { text: entry.groupTitle }));
       }
+      const hist = getHistory(entry);
       const b = buildQuestionBlock(entry, idx + 1, state, graded, onRedraw, {
         perQStr,
-        alreadyRight: isAlreadyRight(entry),
+        status: evaluateItem(hist),
         justEarned: state.justEarned.has(entry.uid),
-        history: getHistory(entry),
+        justRecovered: state.justRecovered.has(entry.uid),
+        justXp: state.justRecovered.get(entry.uid) || state.justEarned.get(entry.uid) || 0,
+        history: hist,
       });
       blocks.push(b);
       inkList.push([b, entry.uid]);
@@ -711,10 +770,6 @@ export async function renderBank(ctx, exam, rest, query) {
     loadRecords({ fast: true }).then((recData) => {
       if (!paperHost.isConnected) return;
       if (recData?.records?.length) {
-        rightQIds.clear();
-        qHistory.clear();
-        rightDrillIds.clear();
-        drillHistory.clear();
         applyRecords(recData.records);
         paint(false);
       }

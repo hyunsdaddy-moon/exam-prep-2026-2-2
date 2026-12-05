@@ -1879,13 +1879,40 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .nav-menu-sep { border: 0; border-top: 1px solid var(--line-soft, #e5e7eb); margin: 4px 6px; }
 .bk-boost { margin: 6pt 0 4pt !important; padding: 5pt 9pt; border-radius: 6pt; background: #eef6ff; border: 0.7pt solid #9ec0eb; color: #0a4fa3; font-size: 9pt; font-weight: 700; }
 .bk-boost.done { background: #eef9f2; border-color: #8fd1a8; color: #146c43; }
+.bk-boost.retry { background: #fff5eb; border-color: #f3b57a; color: #b54708; }
+.bk-filter.wrong { border-color: #f3b57a; background: #fff7ed; color: #b54708; }
+.bk-filter.wrong:hover { border-color: #d97706; background: #ffedd5; }
+.bk-filter.wrong.on { background: #d9480f; border-color: #d9480f; color: #fff; }
 .bk-inline-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3pt; margin-left: 3pt; vertical-align: middle; }
 .bk-inline-meta .bk-pct, .bk-inline-meta .bk-hist { margin-left: 0; }
 .bk-pct { display: inline-block; margin-left: 4pt; padding: 1pt 4.5pt; border-radius: 999px; background: #eef6ff; border: 0.5pt solid #b8d4f5; color: #0a4fa3; font-size: 7.5pt; font-weight: 600; vertical-align: middle; white-space: nowrap; }
 .bk-pct.done { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; font-weight: 500; }
 .bk-pct.earned { background: #e8f7ee; border-color: #8fd1a8; color: #146c43; font-weight: 700; }
+.bk-pct.retry { background: #fff3e6; border-color: #f2a65a; color: #c44d00; font-weight: 700; }
+.bk-pct.recovered { background: #e6f7f0; border-color: #52b788; color: #0f6b46; font-weight: 700; }
+.bk-pct.graduated { background: #fef7db; border-color: #e2b93b; color: #8a5a00; font-weight: 700; }
 .bk-hist { display: inline-flex; align-items: center; gap: 2.5pt; margin-left: 4pt; vertical-align: middle; }
 .bk-dot { display: inline-flex; align-items: center; justify-content: center; width: 11.5pt; height: 11.5pt; border-radius: 50%; font-size: 7.5pt; font-weight: 800; line-height: 1; color: #fff; }
 .bk-dot.ok { background: #198754; }
 .bk-dot.ng { background: #dc3545; }
 @media print { .bk-pct, .bk-boost, .bk-hist { display: none !important; } }
+
+/* ── 나의 진도: 종합 점수 · 등급 배지 · 오답 극복 포인트 ── */
+.my-grade-row { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.my-grade { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 7px; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.my-grade.sm { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 11px; }
+.my-grade.g-s { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+.my-grade.g-a { background: linear-gradient(135deg, #0b82f8 0%, #0060c2 100%); }
+.my-grade.g-b { background: linear-gradient(135deg, #1ea352 0%, #147a3c 100%); }
+.my-grade.g-c { background: linear-gradient(135deg, #ea8600 0%, #c25e00 100%); }
+.my-grade.g-d { background: linear-gradient(135deg, #86868b 0%, #636366 100%); }
+.my-comp-score { font-size: 15px; font-weight: 700; color: var(--text); }
+.my-grade-lbl { font-size: 12px; color: var(--text-2); font-weight: 600; }
+.my-metrics-mini { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-top: 8px; font-size: 12px; color: var(--text-2); font-weight: 500; }
+.my-xp-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line-soft); font-size: 12px; color: var(--text); }
+.my-xp-pill b { font-weight: 700; }
+.my-xp-bonus { color: #c44d00; font-weight: 700; }
+.my-score-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 11.5px; color: var(--text-2); }
+.my-retry-link { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; background: #fff3e6; border: 1px solid #f2a65a; color: #c44d00 !important; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.my-retry-link:hover { background: #ffe5cc; text-decoration: none; }
+.my-all-clear { color: #146c43; font-weight: 600; }
