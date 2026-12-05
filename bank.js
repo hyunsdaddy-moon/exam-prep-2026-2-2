@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1416';
-import { renderMarkdown } from './markdown.js?v=20261205-1416';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1416';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1416';
-import { passageBlock } from './solve.js?v=20261205-1416';
-import { inkTools } from './ink.js?v=20261205-1416';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1424';
+import { renderMarkdown } from './markdown.js?v=20261205-1424';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1424';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1424';
+import { passageBlock } from './solve.js?v=20261205-1424';
+import { inkTools } from './ink.js?v=20261205-1424';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -530,11 +530,19 @@ export async function renderBank(ctx, exam, rest, query) {
       );
     };
 
+    const boostPct = allItems.length ? ((slice.length / allItems.length) * 100).toFixed(1) : '0.0';
+    const boostBanner = el(`p.bk-boost${graded ? '.done' : ''}`, {
+      text: graded
+        ? `🎉 ${page + 1}부 완료! ${subject.subject} 진도율 +${boostPct}% 달성!`
+        : `🎯 이 ${slice.length}문제를 풀면 ${subject.subject} 진도율이 +${boostPct}% 올라가요!`,
+    });
+
     const head = el('header.sheet-head', {},
       el('div.sheet-title', {},
         el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${chunk.label}` }),
         el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부 (${chunk.label})` }))
       ),
+      boostBanner,
       el('p.sheet-note', { text: isDrillOnly
         ? `${chunk.label} 1~${slice.length}번 (${slice.length}문항) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
         : `${chunk.label} 1~${slice.length}번 (${slice.length}문항) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
