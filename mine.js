@@ -8,12 +8,12 @@
  * 기록은 새로 만들지 않고 읽기만 한다.
  */
 
-import { el } from './dom.js?v=20261205-1402';
-import { dday } from './progress.mjs?v=20261205-1402';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1402';
-import { drillMarksFor } from './drill.js?v=20261205-1402';
-import { getCurrentLearner } from './store.js?v=20261205-1402';
-import { avatar } from './characters.js?v=20261205-1402';
+import { el } from './dom.js?v=20261205-1416';
+import { dday } from './progress.mjs?v=20261205-1416';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1416';
+import { drillMarksFor } from './drill.js?v=20261205-1416';
+import { getCurrentLearner } from './store.js?v=20261205-1416';
+import { avatar } from './characters.js?v=20261205-1416';
 
 export const WEIGHTS = { s1: 0.5, s2: 0.3, s3: 0.2 };
 export const PEOPLE = ['문현', '문종배'];

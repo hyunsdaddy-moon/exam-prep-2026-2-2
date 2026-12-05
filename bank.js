@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1402';
-import { renderMarkdown } from './markdown.js?v=20261205-1402';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1402';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1402';
-import { passageBlock } from './solve.js?v=20261205-1402';
-import { inkTools } from './ink.js?v=20261205-1402';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1416';
+import { renderMarkdown } from './markdown.js?v=20261205-1416';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1416';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1416';
+import { passageBlock } from './solve.js?v=20261205-1416';
+import { inkTools } from './ink.js?v=20261205-1416';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -177,8 +177,24 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         disabled: graded,
         onclick: () => {
           if (graded) return;
-          state.picks.set(entry.uid, picked === v ? null : v);
-          onRedraw();
+          const nextPick = state.picks.get(entry.uid) === v ? null : v;
+          state.picks.set(entry.uid, nextPick);
+          const nowShown = reveal || nextPick != null;
+          const right = nextPick === ans;
+          btns.forEach((b, i) => {
+            const val = i === 0 ? 'O' : 'X';
+            b.classList.toggle('on', nextPick === val);
+            b.classList.toggle('ok', nowShown && ans === val);
+            b.classList.toggle('ng', nowShown && nextPick === val && nextPick !== ans);
+          });
+          block.classList.toggle('is-right', nextPick != null && right);
+          block.classList.toggle('is-wrong', nextPick != null && !right);
+          setGrade(grade, nextPick != null ? (right ? 'o' : 'x') : null);
+          feedback.replaceChildren();
+          if (nowShown) {
+            feedback.append(el('b.dq-verdict', { text: nextPick != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }));
+            if (item.why) feedback.append(md(item.why));
+          }
         },
       }));
       block.append(el('div.bk-ox-row', {}, btns), feedback);
@@ -189,10 +205,8 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
           block.classList.toggle('is-wrong', !right);
           setGrade(grade, right ? 'o' : 'x');
         }
-        feedback.append(
-          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
-          item.why ? md(item.why) : ''
-        );
+        feedback.append(el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }));
+        if (item.why) feedback.append(md(item.why));
       }
     } else if (kind === 'blank') {
       block.append(feedback);
@@ -204,32 +218,35 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         feedback.append(el('b.dq-verdict', { text: '정답 확인 후 스스로 채점하세요' }), selfMarkRow());
       }
     } else {
-      const open = reveal || state.open.has(entry.uid);
-      if (!graded) {
-        block.append(el('div.bk-qa-bar', {}, el('button.dq-btn', {
-          type: 'button',
-          text: open ? '정답 숨기기' : '정답 보기',
-          onclick: () => {
-            if (state.open.has(entry.uid)) state.open.delete(entry.uid);
-            else state.open.add(entry.uid);
-            onRedraw();
-          },
-        })));
-      }
-      block.append(feedback);
-      if (open) {
+      const renderQaFeedback = (open) => {
+        feedback.replaceChildren();
+        if (!open) return;
         const v = state.selfMarks.get(entry.uid);
         if (graded) {
           block.classList.toggle('is-right', v === 'o');
           block.classList.toggle('is-wrong', v === 'x');
           setGrade(grade, v || null);
         }
-        feedback.append(
-          el('b.dq-verdict', { text: '정답' }),
-          md(item.a || ''),
-          graded ? selfMarkRow() : null
-        );
+        feedback.append(el('b.dq-verdict', { text: '정답' }), md(item.a || ''));
+        if (graded) feedback.append(selfMarkRow());
+      };
+      const open = reveal || state.open.has(entry.uid);
+      if (!graded) {
+        const btn = el('button.dq-btn', {
+          type: 'button',
+          text: open ? '정답 숨기기' : '정답 보기',
+          onclick: () => {
+            const nowOpen = !state.open.has(entry.uid);
+            if (nowOpen) state.open.add(entry.uid);
+            else state.open.delete(entry.uid);
+            btn.textContent = nowOpen ? '정답 숨기기' : '정답 보기';
+            renderQaFeedback(nowOpen);
+          },
+        });
+        block.append(el('div.bk-qa-bar', {}, btn));
       }
+      block.append(feedback);
+      renderQaFeedback(open);
     }
     return block;
   }
@@ -281,6 +298,19 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
       );
     }
   } else {
+    const renderEssayFeedback = (open) => {
+      feedback.replaceChildren();
+      if (!open) return;
+      const v = state.selfMarks.get(entry.uid);
+      if (graded) {
+        block.classList.toggle('is-right', v === 'o');
+        block.classList.toggle('is-wrong', v === 'x');
+        setGrade(grade, v || null);
+      }
+      feedback.append(el('b.dq-verdict', { text: '모범 답안' }), md(entry.model || ''));
+      if (entry.keywords?.length) feedback.append(el('p.dq-keys', { text: `꼭 들어갈 말: ${entry.keywords.join(' · ')}` }));
+      if (graded) feedback.append(selfMarkRow());
+    };
     const open = reveal || state.open.has(entry.uid);
     const input = el('textarea.p-write', { rows: 3, placeholder: '여기에 답을 써 보세요.' });
     input.value = state.texts.get(entry.uid) || '';
@@ -288,30 +318,21 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
     input.addEventListener('input', () => state.texts.set(entry.uid, input.value));
     block.append(input);
     if (!graded) {
-      block.append(el('div.bk-qa-bar', {}, el('button.dq-btn', {
+      const btn = el('button.dq-btn', {
         type: 'button',
         text: open ? '모범 답안 숨기기' : '모범 답안 보기',
         onclick: () => {
-          if (state.open.has(entry.uid)) state.open.delete(entry.uid);
-          else state.open.add(entry.uid);
-          onRedraw();
+          const nowOpen = !state.open.has(entry.uid);
+          if (nowOpen) state.open.add(entry.uid);
+          else state.open.delete(entry.uid);
+          btn.textContent = nowOpen ? '모범 답안 숨기기' : '모범 답안 보기';
+          renderEssayFeedback(nowOpen);
         },
-      })));
+      });
+      block.append(el('div.bk-qa-bar', {}, btn));
     }
     block.append(feedback);
-    if (open) {
-      const v = state.selfMarks.get(entry.uid);
-      if (graded) {
-        block.classList.toggle('is-right', v === 'o');
-        block.classList.toggle('is-wrong', v === 'x');
-      }
-      feedback.append(
-        el('b.dq-verdict', { text: '모범 답안' }),
-        md(entry.model || ''),
-        entry.keywords?.length ? el('p.dq-keys', { text: `꼭 들어갈 말: ${entry.keywords.join(' · ')}` }) : null,
-        graded ? selfMarkRow() : null
-      );
-    }
+    renderEssayFeedback(open);
   }
   return block;
 }

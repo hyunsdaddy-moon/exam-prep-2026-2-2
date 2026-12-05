@@ -7,9 +7,9 @@
  * 「해결됨」 표시는 누구나 바꿀 수 있다.
  */
 
-import { el } from './dom.js?v=20261205-1402';
-import { getCurrentLearner, subscribePosts, addPost, setPostSolved, deletePost } from './store.js?v=20261205-1402';
-import { avatar } from './characters.js?v=20261205-1402';
+import { el } from './dom.js?v=20261205-1416';
+import { getCurrentLearner, subscribePosts, addPost, setPostSolved, deletePost } from './store.js?v=20261205-1416';
+import { avatar } from './characters.js?v=20261205-1416';
 
 const VIEWS = [
   ['open', '답을 기다리는 질문'],
