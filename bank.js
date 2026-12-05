@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1302';
-import { renderMarkdown } from './markdown.js?v=20261205-1302';
-import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1302';
-import { choiceNotes } from './docquiz.js?v=20261205-1302';
-import { passageBlock } from './solve.js?v=20261205-1302';
-import { inkTools } from './ink.js?v=20261205-1302';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1307';
+import { renderMarkdown } from './markdown.js?v=20261205-1307';
+import { getCurrentLearner, saveRecords } from './store.js?v=20261205-1307';
+import { choiceNotes } from './docquiz.js?v=20261205-1307';
+import { passageBlock } from './solve.js?v=20261205-1307';
+import { inkTools } from './ink.js?v=20261205-1307';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -168,8 +168,9 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
   if (source === 'drill') {
     if (kind === 'ox') {
       const picked = state.picks.get(entry.uid);
+      const shown = reveal || picked != null;
       const ans = String(item.a || '').toUpperCase();
-      const btns = ['O', 'X'].map((v) => el(`button.bk-ox-btn${picked === v ? '.on' : ''}${reveal && ans === v ? '.ok' : ''}${reveal && picked === v && picked !== ans ? '.ng' : ''}`, {
+      const btns = ['O', 'X'].map((v) => el(`button.bk-ox-btn${picked === v ? '.on' : ''}${shown && ans === v ? '.ok' : ''}${shown && picked === v && picked !== ans ? '.ng' : ''}`, {
         type: 'button',
         text: v,
         disabled: graded,
@@ -180,14 +181,14 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw) {
         },
       }));
       block.append(el('div.bk-ox-row', {}, btns), feedback);
-      if (reveal) {
+      if (shown) {
         const right = picked === ans;
-        if (graded) {
+        if (picked != null || graded) {
           block.classList.toggle('is-right', right);
           block.classList.toggle('is-wrong', !right);
         }
         feedback.append(
-          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `안 풂 · 정답 ${ans}` }),
+          el('b.dq-verdict', { text: picked != null ? (right ? `정답 (${ans})` : `오답 · 정답 ${ans}`) : `정답 ${ans}` }),
           item.why ? md(item.why) : ''
         );
       }
@@ -455,7 +456,8 @@ export async function renderBank(ctx, exam, rest, query) {
       return;
     }
 
-    // 점수 계산
+    // 점수 계산 (확인문제만 있는 부는 제출하기 버튼 없이 바로 확인)
+    const isDrillOnly = slice.every((e) => e.source === 'drill');
     const rightCnt = slice.filter((e) => isRightEntry(e, state)).length;
     const scorePct = Math.round((rightCnt / slice.length) * 100);
     const autoCount = slice.filter((e) => e.kind === 'choice' || (e.source === 'drill' && e.kind === 'ox')).length;
@@ -463,6 +465,12 @@ export async function renderBank(ctx, exam, rest, query) {
     const hasNext = page + 1 < totalPages;
 
     const makeTools = (extraClass = '') => {
+      if (isDrillOnly) {
+        return el(`div.dq-tools${extraClass}`, {},
+          el('p.sheet-note.dq-progress', { text: `${page + 1}부 · 확인문제 ${slice.length}문항 · 빈칸·O/X를 눌러 바로 정답을 확인하세요` }),
+          hasNext ? el('button.dq-submit.dq-next-part', { type: 'button', text: `${page + 2}부 풀기 →`, onclick: () => { page += 1; paint(true); } }) : null
+        );
+      }
       const msg = graded
         ? `${page + 1}부 채점 결과 · 맞힘 ${rightCnt} / ${slice.length} (${scorePct}점)`
         : `${page + 1}부 · ${autoCount ? `${pickedCnt} / ${autoCount}문제 고름` : `${slice.length}문제`} · 다 푼 뒤 「제출하기」를 누르세요`;
@@ -479,12 +487,14 @@ export async function renderBank(ctx, exam, rest, query) {
         el('small', { text: `2026 2학기 2회고사 · 문제은행 · ${SOURCE_META[activeType].label}` }),
         el('h1', {}, subject.subject, el('span', { text: ` 문제은행 · ${page + 1}부` }))
       ),
-      el('p.sheet-note', { text: `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
+      el('p.sheet-note', { text: isDrillOnly
+        ? `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 빈칸이나 O/X를 누르면 바로 정답을 확인할 수 있습니다.`
+        : `전체 ${items.length}문항 중 ${start + 1}~${start + slice.length}번 (${PAGE_SIZE}문제씩) · 문제를 푼 뒤 「제출하기」를 누르면 채점되고 점수가 나옵니다.` }),
       el('div.sheet-fields', {},
         field('과목', subject.subject),
         field('이름', learner),
         field('날짜', new Date().toLocaleDateString('ko-KR')),
-        field('점수', graded ? `${scorePct}점` : '제출 후')
+        isDrillOnly ? field('유형', '확인문제') : field('점수', graded ? `${scorePct}점` : '제출 후')
       ),
       makeTools()
     );
