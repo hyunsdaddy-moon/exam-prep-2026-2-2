@@ -6,12 +6,12 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1442';
-import { renderMarkdown } from './markdown.js?v=20261205-1442';
-import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1442';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1442';
-import { passageBlock } from './solve.js?v=20261205-1442';
-import { inkTools } from './ink.js?v=20261205-1442';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1445';
+import { renderMarkdown } from './markdown.js?v=20261205-1445';
+import { getCurrentLearner, saveRecords, loadRecords } from './store.js?v=20261205-1445';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1445';
+import { passageBlock } from './solve.js?v=20261205-1445';
+import { inkTools } from './ink.js?v=20261205-1445';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -157,10 +157,20 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
       pctBadge = el('span.bk-pct', { text: `+${pctInfo.perQStr}%`, title: `맞히면 과목 진도율 +${pctInfo.perQStr}% 반영` });
     }
   }
+  let histNode = null;
+  if (pctInfo?.history?.length) {
+    const recent = pctInfo.history.slice(-10);
+    const xCnt = pctInfo.history.filter((v) => v === 'x').length;
+    const oCnt = pctInfo.history.filter((v) => v === 'o').length;
+    histNode = el('span.bk-hist', {
+      title: `풀이 이력: 맞힘 ${oCnt}회 · 틀림 ${xCnt}회`,
+      'aria-label': `맞힘 ${oCnt}회, 틀림 ${xCnt}회`,
+    }, recent.map((v) => el(`span.bk-dot.${v === 'o' ? 'ok' : 'ng'}`, { text: v === 'o' ? '✓' : '✕' })));
+  }
   const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
   const grade = el('span.dq-grade', { 'aria-live': 'polite' });
   const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
-    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode, pctBadge),
+    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode, pctBadge, histNode),
     passage
   );
   const feedback = el('div.dq-exp');
@@ -366,18 +376,36 @@ export async function renderBank(ctx, exam, rest, query) {
     loadRecords({ fast: true }).catch(() => ({ attempts: [], reads: [] })),
   ]);
   const rightQIds = new Set();
+  const qHistory = new Map(); // normQ(id) -> Array<'o'|'x'>
+  const pushHist = (map, key, val) => {
+    let arr = map.get(key);
+    if (!arr) { arr = []; map.set(key, arr); }
+    arr.push(val);
+  };
   for (const a of recData?.attempts || []) {
     if (a.subject && a.subject !== code) continue;
-    if (a.correct === true) rightQIds.add(normQ(a.q));
+    const id = normQ(a.q);
+    if (a.correct === true) {
+      rightQIds.add(id);
+      pushHist(qHistory, id, 'o');
+    } else if (a.correct === false) {
+      pushHist(qHistory, id, 'x');
+    }
   }
   const rightDrillIds = new Set();
+  const drillHistory = new Map(); // item.id -> Array<'o'|'x'>
   for (const r of recData?.reads || []) {
     if (r.subject && r.subject !== code) continue;
     const m = /^d:(.+):([ox])$/.exec(String(r.concept || ''));
-    if (m && m[2] === 'o') rightDrillIds.add(m[1]);
+    if (m) {
+      if (m[2] === 'o') rightDrillIds.add(m[1]);
+      pushHist(drillHistory, m[1], m[2]);
+    }
   }
   const isAlreadyRight = (entry) =>
     entry.source === 'drill' ? rightDrillIds.has(entry.item.id) : rightQIds.has(normQ(entry.item.id));
+  const getHistory = (entry) =>
+    entry.source === 'drill' ? (drillHistory.get(entry.item.id) || []) : (qHistory.get(normQ(entry.item.id)) || []);
   const perQ = allItems.length ? 100 / allItems.length : 0;
   const perQStr = fmtPct(perQ);
 
@@ -484,10 +512,21 @@ export async function renderBank(ctx, exam, rest, query) {
       records.push({ type: 'read', concept: `d:${e.item.id}:${mark}`, subject: code });
     }
     for (const e of slice) {
-      if (isRightEntry(e, state) && !isAlreadyRight(e)) {
-        state.justEarned.add(e.uid);
-        if (e.source === 'drill') rightDrillIds.add(e.item.id);
-        else rightQIds.add(normQ(e.item.id));
+      const right = isRightEntry(e, state);
+      if (e.source === 'drill') {
+        const mark = e.kind === 'ox' ? (right ? 'o' : 'x') : (state.selfMarks.get(e.uid) || 'o');
+        pushHist(drillHistory, e.item.id, mark);
+        if (mark === 'o') {
+          if (!isAlreadyRight(e)) state.justEarned.add(e.uid);
+          rightDrillIds.add(e.item.id);
+        }
+      } else if (e.kind === 'choice') {
+        const qid = normQ(e.item.id);
+        pushHist(qHistory, qid, right ? 'o' : 'x');
+        if (right) {
+          if (!isAlreadyRight(e)) state.justEarned.add(e.uid);
+          rightQIds.add(qid);
+        }
       }
     }
     if (records.length) void saveRecords(records);
@@ -627,6 +666,7 @@ export async function renderBank(ctx, exam, rest, query) {
         perQStr,
         alreadyRight: isAlreadyRight(entry),
         justEarned: state.justEarned.has(entry.uid),
+        history: getHistory(entry),
       });
       blocks.push(b);
       inkList.push([b, entry.uid]);

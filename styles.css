@@ -1833,4 +1833,8 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .bk-pct { display: inline-block; margin-left: 4pt; padding: 1pt 4.5pt; border-radius: 999px; background: #eef6ff; border: 0.5pt solid #b8d4f5; color: #0a4fa3; font-size: 7.5pt; font-weight: 600; vertical-align: middle; white-space: nowrap; }
 .bk-pct.done { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; font-weight: 500; }
 .bk-pct.earned { background: #e8f7ee; border-color: #8fd1a8; color: #146c43; font-weight: 700; }
-@media print { .bk-pct, .bk-boost { display: none !important; } }
+.bk-hist { display: inline-flex; align-items: center; gap: 2.5pt; margin-left: 4pt; vertical-align: middle; }
+.bk-dot { display: inline-flex; align-items: center; justify-content: center; width: 11.5pt; height: 11.5pt; border-radius: 50%; font-size: 7.5pt; font-weight: 800; line-height: 1; color: #fff; }
+.bk-dot.ok { background: #198754; }
+.bk-dot.ng { background: #dc3545; }
+@media print { .bk-pct, .bk-boost, .bk-hist { display: none !important; } }
