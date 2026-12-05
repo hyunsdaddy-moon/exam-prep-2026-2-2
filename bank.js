@@ -6,13 +6,13 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1507';
-import { renderMarkdown } from './markdown.js?v=20261205-1507';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1507';
-import { recordLearner } from './grade.mjs?v=20261205-1507';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1507';
-import { passageBlock } from './solve.js?v=20261205-1507';
-import { inkTools } from './ink.js?v=20261205-1507';
+import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261205-1511';
+import { renderMarkdown } from './markdown.js?v=20261205-1511';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261205-1511';
+import { recordLearner } from './grade.mjs?v=20261205-1511';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261205-1511';
+import { passageBlock } from './solve.js?v=20261205-1511';
+import { inkTools } from './ink.js?v=20261205-1511';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -168,10 +168,16 @@ function buildQuestionBlock(entry, displayNo, state, graded, onRedraw, pctInfo) 
       'aria-label': `맞힘 ${oCnt}회, 틀림 ${xCnt}회`,
     }, recent.map((v) => el(`span.bk-dot.${v === 'o' ? 'ok' : 'ng'}`, { text: v === 'o' ? '✓' : '✕' })));
   }
+  const metaNodes = [levelNode, pctBadge, histNode].filter(Boolean);
+  if (metaNodes.length) {
+    const firstP = stemNode.querySelector(':scope > p');
+    const host = firstP || stemNode;
+    host.append(document.createTextNode(' '), el('span.bk-inline-meta', {}, metaNodes));
+  }
   const passage = source !== 'drill' ? (passageBlock(item, true) || '') : '';
   const grade = el('span.dq-grade', { 'aria-live': 'polite' });
   const block = el(`article.p-q${kind === 'essay' ? '.essay' : ''}`, {},
-    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode, levelNode, pctBadge, histNode),
+    el('div.p-stem', {}, el('b.p-no', {}, grade, label), stemNode),
     passage
   );
   const feedback = el('div.dq-exp');

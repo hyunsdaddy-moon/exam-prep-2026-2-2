@@ -1830,6 +1830,8 @@ body.ink-on .ink-host { user-select: none; -webkit-user-select: none; }
 .nav-menu-sep { border: 0; border-top: 1px solid var(--line-soft, #e5e7eb); margin: 4px 6px; }
 .bk-boost { margin: 6pt 0 4pt !important; padding: 5pt 9pt; border-radius: 6pt; background: #eef6ff; border: 0.7pt solid #9ec0eb; color: #0a4fa3; font-size: 9pt; font-weight: 700; }
 .bk-boost.done { background: #eef9f2; border-color: #8fd1a8; color: #146c43; }
+.bk-inline-meta { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3pt; margin-left: 3pt; vertical-align: middle; }
+.bk-inline-meta .bk-pct, .bk-inline-meta .bk-hist { margin-left: 0; }
 .bk-pct { display: inline-block; margin-left: 4pt; padding: 1pt 4.5pt; border-radius: 999px; background: #eef6ff; border: 0.5pt solid #b8d4f5; color: #0a4fa3; font-size: 7.5pt; font-weight: 600; vertical-align: middle; white-space: nowrap; }
 .bk-pct.done { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; font-weight: 500; }
 .bk-pct.earned { background: #e8f7ee; border-color: #8fd1a8; color: #146c43; font-weight: 700; }
