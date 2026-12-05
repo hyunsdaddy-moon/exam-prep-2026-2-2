@@ -7,32 +7,32 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1359';
-import { el, versioned } from './dom.js?v=20261205-1359';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1359';
-import { renderUnitsRoute } from './units.js?v=20261205-1359';
-import { buildDocQuiz } from './docquiz.js?v=20261205-1359';
-import { attachDrills } from './drill.js?v=20261205-1359';
-import { attachWatchBoxes } from './watch.js?v=20261205-1359';
-import { renderDashboard } from './dashboard.js?v=20261205-1359';
-import { renderGrades } from './grades.js?v=20261205-1359';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1359';
-import { renderAssessRoute } from './assess.js?v=20261205-1359';
-import { renderPastRoute } from './past.js?v=20261205-1359';
-import { renderWrongbook } from './wrongbook.js?v=20261205-1359';
-import { renderBoard } from './board.js?v=20261205-1359';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1359';
-import { loadStudy } from './study.js?v=20261205-1359';
-import { renderPrint, printLinks } from './print.js?v=20261205-1359';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1359';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1359';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1359';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1359';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1359';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1359';
-import { renderMine, homeProgress } from './mine.js?v=20261205-1359';
-import { renderBank } from './bank.js?v=20261205-1359';
-import { initVoiceAsk } from './voice.js?v=20261205-1359';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261205-1402';
+import { el, versioned } from './dom.js?v=20261205-1402';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261205-1402';
+import { renderUnitsRoute } from './units.js?v=20261205-1402';
+import { buildDocQuiz } from './docquiz.js?v=20261205-1402';
+import { attachDrills } from './drill.js?v=20261205-1402';
+import { attachWatchBoxes } from './watch.js?v=20261205-1402';
+import { renderDashboard } from './dashboard.js?v=20261205-1402';
+import { renderGrades } from './grades.js?v=20261205-1402';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261205-1402';
+import { renderAssessRoute } from './assess.js?v=20261205-1402';
+import { renderPastRoute } from './past.js?v=20261205-1402';
+import { renderWrongbook } from './wrongbook.js?v=20261205-1402';
+import { renderBoard } from './board.js?v=20261205-1402';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261205-1402';
+import { loadStudy } from './study.js?v=20261205-1402';
+import { renderPrint, printLinks } from './print.js?v=20261205-1402';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261205-1402';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261205-1402';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261205-1402';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261205-1402';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261205-1402';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261205-1402';
+import { renderMine, homeProgress } from './mine.js?v=20261205-1402';
+import { renderBank } from './bank.js?v=20261205-1402';
+import { initVoiceAsk } from './voice.js?v=20261205-1402';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -140,10 +140,12 @@ const MENU = [
 
 const navMenu = document.getElementById('nav-menu');
 const navBank = document.getElementById('nav-bank');
+const navMine = document.getElementById('nav-mine');
 
 function markNavMenu() {
   const hash = location.hash || '#/';
   if (navBank) navBank.toggleAttribute('aria-current', hash === '#/bank' || hash.startsWith('#/bank/'));
+  if (navMine) navMine.toggleAttribute('aria-current', hash === '#/mine' || hash.startsWith('#/mine/'));
   if (!navMenu) return;
   for (const a of navMenu.querySelectorAll('a')) {
     const href = a.getAttribute('href');
