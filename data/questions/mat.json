@@ -92,7 +92,7 @@
       "points": 4,
       "negative": false,
       "hasBogi": false,
-      "stem": "$\\angle BAC = 28^\\circ$인 삼각형 $ABC$에서 $\\overline{AB} = \\overline{BC}$이다. 변 $AB$의 연장선 위에 점 $D$를 잡아 $\\overline{BC} = \\overline{CD}$가 되도록 하고, 변 $AC$의 연장선 위에 점 $E$를 잡을 때, $\\angle DCE$의 크기는? (단, 점 $D$는 선분 $AB$의 점 $B$ 쪽 연장선 위에, 점 $E$는 선분 $AC$의 점 $C$ 쪽 연장선 위에 있다.)",
+      "stem": "$\\angle BAC = 28^\\circ$인 삼각형 $ABC$에서 $\\overline{AB} = \\overline{BC}$이다. 변 $AB$의 연장선 위에 점 $D$를 잡아 $\\overline{BC} = \\overline{CD}$가 되도록 하고, 변 $AC$의 연장선 위에 점 $E$를 잡을 때, $\\angle DCE$의 크기는? (단, 점 $D$는 선분 $AB$의 점 $B$ 쪽 연장선 위에, 점 $E$는 선분 $AC$의 점 $C$ 쪽 연장선 위에 있다.)\n\n![](exam/수학_시험공부/images/mat_fig_09_iso_chain_28.webp)",
       "choices": [
         "$56^\\circ$",
         "$68^\\circ$",
@@ -314,7 +314,7 @@
       "points": 4,
       "negative": false,
       "hasBogi": false,
-      "stem": "원 $O$의 두 지름 $\\overline{AC}$와 $\\overline{BD}$가 만날 때, $\\angle AOB = (2x + 12)^\\circ$, $\\angle BOC = (3x + 18)^\\circ$이다. 호 $\\overparen{AB}$의 길이가 $10\\text{ cm}$일 때, 호 $\\overparen{BC}$의 길이는?",
+      "stem": "원 $O$의 두 지름 $\\overline{AC}$와 $\\overline{BD}$가 만날 때, $\\angle AOB = (2x + 12)^\\circ$, $\\angle BOC = (3x + 18)^\\circ$이다. 호 $\\overparen{AB}$의 길이가 $10\\text{ cm}$일 때, 호 $\\overparen{BC}$의 길이는?\n\n![](exam/수학_시험공부/images/mat_fig_17_two_diam_r2.webp)",
       "choices": [
         "$12\\text{ cm}$",
         "$14\\text{ cm}$",
@@ -425,7 +425,7 @@
       "points": 4.5,
       "negative": false,
       "hasBogi": false,
-      "stem": "지름이 $\\overline{AB}$인 반원 $O$에서 호 $\\overparen{AB}$ 위에 두 점 $C, D$가 있고, $\\overline{AD} \\parallel \\overline{OC}$이다. $\\angle BOC = 36^\\circ$이고 부채꼴 $BOC$의 넓이가 $12\\text{ cm}^2$일 때, 부채꼴 $AOD$의 넓이는? (단, 점 $C, D$는 지름 $\\overline{AB}$에 대하여 같은 쪽 반원 위에 있고, 점 $A$에서 반원을 따라 $D, C, B$의 순서로 놓여 있다.)",
+      "stem": "지름이 $\\overline{AB}$인 반원 $O$에서 호 $\\overparen{AB}$ 위에 두 점 $C, D$가 있고, $\\overline{AD} \\parallel \\overline{OC}$이다. $\\angle BOC = 36^\\circ$이고 부채꼴 $BOC$의 넓이가 $12\\text{ cm}^2$일 때, 부채꼴 $AOD$의 넓이는? (단, 점 $C, D$는 지름 $\\overline{AB}$에 대하여 같은 쪽 반원 위에 있고, 점 $A$에서 반원을 따라 $D, C, B$의 순서로 놓여 있다.)\n\n![](exam/수학_시험공부/images/mat_fig_06_semi_par_36.webp)",
       "choices": [
         "$24\\text{ cm}^2$",
         "$30\\text{ cm}^2$",
@@ -462,7 +462,7 @@
       "points": 4.5,
       "negative": false,
       "hasBogi": false,
-      "stem": "중심이 같고 중심각의 크기가 모두 $120^\\circ$인 두 부채꼴에서, 큰 부채꼴의 반지름의 길이가 $9\\text{ cm}$이고 작은 부채꼴의 반지름의 길이가 $3\\text{ cm}$이다. 큰 부채꼴에서 작은 부채꼴을 제외한 나머지 부분의 **둘레의 길이**는?",
+      "stem": "중심이 같고 중심각의 크기가 모두 $120^\\circ$인 두 부채꼴에서, 큰 부채꼴의 반지름의 길이가 $9\\text{ cm}$이고 작은 부채꼴의 반지름의 길이가 $3\\text{ cm}$이다. 큰 부채꼴에서 작은 부채꼴을 제외한 나머지 부분의 **둘레의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fig_15_concentric_120_93.webp)",
       "choices": [
         "$8\\pi\\text{ cm}$",
         "$(8\\pi + 6)\\text{ cm}$",
@@ -611,7 +611,7 @@
       "points": 4,
       "negative": false,
       "hasBogi": false,
-      "stem": "윗변의 길이가 $4\\text{ cm}$, 아랫변의 길이가 $7\\text{ cm}$, 높이가 $6\\text{ cm}$인 직각사다리꼴을 **높이에 해당하는 변을 회전축**으로 하여 $1$회전 시킬 때 생기는 회전체의 이름과, 이 회전체를 **회전축을 포함하는 평면으로 자른 단면의 넓이**를 옳게 짝 지은 것은?",
+      "stem": "윗변의 길이가 $4\\text{ cm}$, 아랫변의 길이가 $7\\text{ cm}$, 높이가 $6\\text{ cm}$인 직각사다리꼴을 **높이에 해당하는 변을 회전축**으로 하여 $1$회전 시킬 때 생기는 회전체의 이름과, 이 회전체를 **회전축을 포함하는 평면으로 자른 단면의 넓이**를 옳게 짝 지은 것은?\n\n![](exam/수학_시험공부/images/mat_fig_33_rev_trap_476.webp)",
       "choices": [
         "원뿔대, $33\\text{ cm}^2$",
         "원뿔대, $66\\text{ cm}^2$",
@@ -648,7 +648,7 @@
       "points": 4,
       "negative": false,
       "hasBogi": false,
-      "stem": "밑면이 세 변의 길이가 각각 $6\\text{ cm}$, $8\\text{ cm}$, $10\\text{ cm}$인 직각삼각형이고 높이가 $12\\text{ cm}$인 삼각기둥의 겉넓이는?",
+      "stem": "밑면이 세 변의 길이가 각각 $6\\text{ cm}$, $8\\text{ cm}$, $10\\text{ cm}$인 직각삼각형이고 높이가 $12\\text{ cm}$인 삼각기둥의 겉넓이는?\n\n![](exam/수학_시험공부/images/mat_fig_31_tri_prism_6810.webp)",
       "choices": [
         "$288\\text{ cm}^2$",
         "$312\\text{ cm}^2$",
@@ -686,7 +686,7 @@
       "points": 4.5,
       "negative": false,
       "hasBogi": false,
-      "stem": "가로의 길이가 $4\\text{ cm}$, 세로의 길이가 $7\\text{ cm}$인 직사각형을 **세로($7\\text{ cm}$)를 회전축**으로 하여 $1$회전 시킬 때 생기는 입체도형의 겉넓이는?",
+      "stem": "가로의 길이가 $4\\text{ cm}$, 세로의 길이가 $7\\text{ cm}$인 직사각형을 **세로($7\\text{ cm}$)를 회전축**으로 하여 $1$회전 시킬 때 생기는 입체도형의 겉넓이는?\n\n![](exam/수학_시험공부/images/mat_fig_32_rev_rect_47.webp)",
       "choices": [
         "$56\\pi\\text{ cm}^2$",
         "$72\\pi\\text{ cm}^2$",
@@ -760,7 +760,7 @@
       "points": 5,
       "negative": false,
       "hasBogi": false,
-      "stem": "밑면의 반지름의 길이가 $6\\text{ cm}$인 원뿔을 평평한 바닥 위에 눕혀 꼭짓점 $O$를 중심으로 미끄러지지 않게 굴렸더니 정확히 **$2.5$바퀴** 만에 처음 위치로 돌아왔다. 이 원뿔의 겉넓이는?",
+      "stem": "밑면의 반지름의 길이가 $6\\text{ cm}$인 원뿔을 평평한 바닥 위에 눕혀 꼭짓점 $O$를 중심으로 미끄러지지 않게 굴렸더니 정확히 **$2.5$바퀴** 만에 처음 위치로 돌아왔다. 이 원뿔의 겉넓이는?\n\n![](exam/수학_시험공부/images/mat_fig_27_cone_roll_6.webp)",
       "choices": [
         "$90\\pi\\text{ cm}^2$",
         "$108\\pi\\text{ cm}^2$",

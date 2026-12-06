@@ -16,10 +16,10 @@
  *   - 모달(dialog[open]) · 필기(body.ink-on) · 서술형 타이핑 중에는 노출을 보류해 집중 보호
  */
 
-import { el } from './dom.js?v=20261205-1645';
-import { characterOf, charPicture } from './characters.js?v=20261205-1645';
-import { getCurrentLearner } from './store.js?v=20261205-1645';
-import { createCheerEngine } from './cheer-engine.mjs?v=20261205-1645';
+import { el } from './dom.js?v=20261206-1513';
+import { characterOf, charPicture } from './characters.js?v=20261206-1513';
+import { getCurrentLearner } from './store.js?v=20261206-1513';
+import { createCheerEngine } from './cheer-engine.mjs?v=20261206-1513';
 
 const MUTE_KEY = 'examprep.2026-2-2.cheer.muted';
 const AUTO_HIDE_MS = 4800;
