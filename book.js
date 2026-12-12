@@ -11,11 +11,11 @@
  * 헤드리스 크롬으로 PDF 를 뽑을 때는 html[data-print-ready="1"] 이 붙은 뒤를 쓴다 (tools/make-books.sh).
  */
 
-import { el, CIRCLED, versioned } from './dom.js?v=20261206-1513';
-import { renderMarkdown } from './markdown.js?v=20261206-1513';
-import { loadPaper } from './study.js?v=20261206-1513';
-import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261206-1513';
-import { passageBlock } from './solve.js?v=20261206-1513';
+import { el, CIRCLED, versioned } from './dom.js?v=20261212-0858';
+import { renderMarkdown } from './markdown.js?v=20261212-0858';
+import { loadPaper } from './study.js?v=20261212-0858';
+import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261212-0858';
+import { passageBlock } from './solve.js?v=20261212-0858';
 
 const PAST_COUNT = 2;
 const encPath = (p) => p.normalize('NFC').split('/').map(encodeURIComponent).join('/');
@@ -336,6 +336,11 @@ export function bookDownloads(exam) {
         el('div.bk-dl-list', {}, exam.subjects.map((s) =>
           el('a.pill.ghost', { href: BOOK_URL(s.code), download: `${s.subject}_공부책.pdf`, target: '_blank', rel: 'noopener', text: `${s.subject} ⬇` })
         )),
+        el('div.bk-dl-all', {},
+          el('a.pill', { href: 'books/drills.pdf', download: '전과목_확인문제.pdf', target: '_blank', rel: 'noopener', text: '✏️ 전 과목 확인문제 한 권 ⬇' }),
+          el('a.pill.ghost', { href: 'books/drills.pdf', target: '_blank', rel: 'noopener', text: '👀 확인문제 웹에서 보기 · 🖨 인쇄' }),
+          el('span', { text: '7과목 확인문제 818문항(빈칸·O/X·짧은 답)만 모은 A4 39쪽 · 정답은 책 뒤쪽 · 약 2.5MB' })
+        ),
         el('div.bk-dl-all', {},
           el('a.pill', { href: BOOK_URL('all'), download: '전과목_공부책.pdf', target: '_blank', rel: 'noopener', text: '📚 전 과목 한 권으로 ⬇' }),
           el('a.pill.ghost', { href: 'books/all.pdf', target: '_blank', rel: 'noopener', text: '👀 웹에서 보기 · 🖨 인쇄' }),
