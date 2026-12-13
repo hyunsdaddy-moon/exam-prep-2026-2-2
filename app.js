@@ -7,35 +7,35 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261213-1325';
-import { el, versioned } from './dom.js?v=20261213-1325';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261213-1325';
-import { renderUnitsRoute } from './units.js?v=20261213-1325';
-import { buildDocQuiz } from './docquiz.js?v=20261213-1325';
-import { attachDrills } from './drill.js?v=20261213-1325';
-import { attachWatchBoxes } from './watch.js?v=20261213-1325';
-import { renderDashboard } from './dashboard.js?v=20261213-1325';
-import { renderGrades } from './grades.js?v=20261213-1325';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261213-1325';
-import { renderAssessRoute } from './assess.js?v=20261213-1325';
-import { renderPastRoute } from './past.js?v=20261213-1325';
-import { renderWrongbook } from './wrongbook.js?v=20261213-1325';
-import { renderBoard } from './board.js?v=20261213-1325';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261213-1325';
-import { loadStudy } from './study.js?v=20261213-1325';
-import { renderPrint, printLinks } from './print.js?v=20261213-1325';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261213-1325';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261213-1325';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261213-1325';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261213-1325';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261213-1325';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261213-1325';
-import { renderMine, homeDashboard } from './mine.js?v=20261213-1325';
-import { renderBank } from './bank.js?v=20261213-1325';
-import { renderFinalRoute } from './final.js?v=20261213-1325';
-import { syncImportantFromRecords, importantCount } from './important.js?v=20261213-1325';
-import { renderImportant } from './important-page.js?v=20261213-1325';
-import { initVoiceAsk } from './voice.js?v=20261213-1325';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261213-1623';
+import { el, versioned } from './dom.js?v=20261213-1623';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261213-1623';
+import { renderUnitsRoute } from './units.js?v=20261213-1623';
+import { buildDocQuiz } from './docquiz.js?v=20261213-1623';
+import { attachDrills } from './drill.js?v=20261213-1623';
+import { attachWatchBoxes } from './watch.js?v=20261213-1623';
+import { renderDashboard } from './dashboard.js?v=20261213-1623';
+import { renderGrades } from './grades.js?v=20261213-1623';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261213-1623';
+import { renderAssessRoute } from './assess.js?v=20261213-1623';
+import { renderPastRoute } from './past.js?v=20261213-1623';
+import { renderWrongbook } from './wrongbook.js?v=20261213-1623';
+import { renderBoard } from './board.js?v=20261213-1623';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261213-1623';
+import { loadStudy } from './study.js?v=20261213-1623';
+import { renderPrint, printLinks } from './print.js?v=20261213-1623';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261213-1623';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261213-1623';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261213-1623';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261213-1623';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261213-1623';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261213-1623';
+import { renderMine, homeDashboard } from './mine.js?v=20261213-1623';
+import { renderBank } from './bank.js?v=20261213-1623';
+import { renderFinalRoute } from './final.js?v=20261213-1623';
+import { syncImportantFromRecords, importantCount } from './important.js?v=20261213-1623';
+import { renderImportant } from './important-page.js?v=20261213-1623';
+import { initVoiceAsk } from './voice.js?v=20261213-1623';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -149,7 +149,7 @@ const navFinal = document.getElementById('nav-final');
 const navMine = document.getElementById('nav-mine');
 
 function markNavMenu() {
-  const hash = location.hash || '#/';
+  const hash = (location.hash || '#/').split('?')[0];
   if (navBank) navBank.toggleAttribute('aria-current', hash === '#/bank' || hash.startsWith('#/bank/'));
   if (navFinal) navFinal.toggleAttribute('aria-current', hash === '#/final' || hash.startsWith('#/final/'));
   if (navMine) navMine.toggleAttribute('aria-current', hash === '#/mine' || hash.startsWith('#/mine/'));

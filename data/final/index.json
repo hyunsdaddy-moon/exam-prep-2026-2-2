@@ -44,6 +44,52 @@
     { "unit": "Ⅲ.1 인권은 보편적 가치일까?", "range": "12~18번", "count": 7 },
     { "unit": "Ⅲ.2 다양한 문화·종교는 어떻게 공존할 수 있을까?", "range": "19~24번", "count": 6 }
    ]
+  },
+  {
+   "id": "eng-1",
+   "code": "eng",
+   "subject": "영어",
+   "round": 81,
+   "title": "영어 최종 모의고사 1회",
+   "short": "영어 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형",
+   "scope": "영어A 교과서 p.105~114, 131~156 (Unit 8A·8B·10A·10B·11A·11B)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/eng-1.json",
+   "paperPdf": "books/final-eng-1-paper.pdf",
+   "answersPdf": "books/final-eng-1-answers.pdf",
+   "breakdown": [
+    { "unit": "Unit 8A The Brothers Grimm", "range": "1~4번", "count": 4 },
+    { "unit": "Unit 10A The Army's True Colors", "range": "5~9번", "count": 5 },
+    { "unit": "Unit 11A The Problem with Plastic", "range": "10~14번", "count": 5 },
+    { "unit": "Unit 8B The Seven Ravens", "range": "15~19번", "count": 5 },
+    { "unit": "어휘 · 문법 · Unit 10B·11B", "range": "20~25번", "count": 6 }
+   ]
+  },
+  {
+   "id": "eng-2",
+   "code": "eng",
+   "subject": "영어",
+   "round": 82,
+   "title": "영어 최종 모의고사 2회",
+   "short": "영어 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (심화·실전 점검)",
+   "scope": "영어A 교과서 p.105~114, 131~156 (Unit 8A·8B·10A·10B·11A·11B)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/eng-2.json",
+   "paperPdf": "books/final-eng-2-paper.pdf",
+   "answersPdf": "books/final-eng-2-answers.pdf",
+   "breakdown": [
+    { "unit": "Unit 10B Wonders of Egypt", "range": "1~4번", "count": 4 },
+    { "unit": "Unit 11B Five Tips for Using Less Plastic", "range": "5~9번", "count": 5 },
+    { "unit": "Unit 8A·8B 심화 독해", "range": "10~14번", "count": 5 },
+    { "unit": "Unit 10A·11A 심화 독해 · 표", "range": "15~19번", "count": 5 },
+    { "unit": "어휘 · 문법 · 본문 종합", "range": "20~25번", "count": 6 }
+   ]
   }
  ]
 }

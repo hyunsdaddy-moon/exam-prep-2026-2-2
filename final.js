@@ -9,11 +9,11 @@
  * 기록: Firestore 규칙을 유지하려고 mode 'assess' 에 round = 81…(수준평가 1·2, 단원평가 11~, 마무리 40+, 문제은행 90과 겹치지 않음)으로 저장한다.
  */
 
-import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1325';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1325';
-import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1325';
-import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1325';
-import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1325';
+import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1623';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1623';
+import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1623';
+import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1623';
+import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1623';
 
 const ROUND_MIN = 80;
 const ROUND_MAX = 89;
@@ -89,7 +89,7 @@ const subjectOf = (exam, meta) =>
 
 /* ── 홈 (#/final) ─────────────────────────────────────────── */
 
-async function renderFinalHome(ctx, exam) {
+async function renderFinalHome(ctx, exam, query) {
   document.title = `최종 모의고사 — ${exam.title}`;
   ctx.setNav('final');
   const list = await loadFinalIndex(ctx);
@@ -98,7 +98,17 @@ async function renderFinalHome(ctx, exam) {
   const mine = data.scores.get(me) || new Map();
   const others = data.names.filter((n) => n !== me);
 
-  const cards = list.map((meta) => {
+  const subjectOrder = [];
+  for (const meta of list) {
+    if (!subjectOrder.some((x) => x.code === meta.code)) {
+      subjectOrder.push({ code: meta.code, subject: meta.subject });
+    }
+  }
+  const sel = subjectOrder.some((s) => s.code === query?.get('s')) ? query.get('s') : 'all';
+  const shown = list.filter((m) => sel === 'all' || m.code === sel);
+  const go = (code) => (location.hash = code === 'all' ? '#/final' : `#/final?s=${code}`);
+
+  const buildCard = (meta) => {
     const st = statsOf(mine.get(meta.id));
     const saved = readExamState(meta.code, finalKey(meta.id));
     const rivals = others
@@ -108,10 +118,10 @@ async function renderFinalHome(ctx, exam) {
     return el(`article.card.final-card${st ? '.done' : ''}`, {},
       el('div.assess-top', {},
         el('div.final-title-wrap', {},
-          el('span.final-sub-badge', { text: meta.subject }),
+          el(`span.final-sub-badge.sub-${meta.code}`, { text: meta.subject }),
           el('h2', { text: meta.title })
         ),
-        st ? el('span.badge.graduated', { text: `${st.tries}번 응시` }) : el('span.badge.assess', { text: '실전 24문항' })
+        st ? el('span.badge.graduated', { text: `${st.tries}번 응시` }) : el('span.badge.assess', { text: `실전 ${meta.questionCount}문항` })
       ),
       el('p.meta', { text: `${meta.questionCount}문항 · 5지선다 객관식 · ${meta.totalPoints}점 · ${meta.minutes}분` }),
       meta.scope ? el('p.final-scope', {}, el('strong', { text: '시험 범위 ' }), meta.scope) : null,
@@ -145,7 +155,31 @@ async function renderFinalHome(ctx, exam) {
         )
       )
     );
-  });
+  };
+
+  const filterBar = subjectOrder.length > 1
+    ? el('div.filter-bar', {},
+        el('div.chips', {},
+          el('button.chip.pick', { type: 'button', 'aria-pressed': String(sel === 'all'), text: `전체 (${list.length})`, onclick: () => go('all') }),
+          subjectOrder.map((s) => {
+            const cnt = list.filter((m) => m.code === s.code).length;
+            return el('button.chip.pick', { type: 'button', 'aria-pressed': String(sel === s.code), text: `${s.subject} (${cnt})`, onclick: () => go(s.code) });
+          })
+        )
+      )
+    : null;
+
+  const sections = subjectOrder
+    .filter((s) => sel === 'all' || sel === s.code)
+    .map((s) => {
+      const items = shown.filter((m) => m.code === s.code);
+      return el('section.section', {},
+        subjectOrder.length > 1
+          ? el('div.section-head', {}, el('h2', { text: s.subject }), el('p', { text: `최종 모의고사 ${items.length}회` }))
+          : null,
+        el('div.final-list', {}, items.map(buildCard))
+      );
+    });
 
   ctx.show(
     el('section.hero', {},
@@ -155,8 +189,9 @@ async function renderFinalHome(ctx, exam) {
       !data.ok ? el('p.save-warn', { text: '서버에서 기록을 읽지 못했습니다. 이 브라우저에 보관된 기록만 보입니다.' }) : null
     ),
     el('div.wrap', {},
+      filterBar,
       list.length
-        ? el('div.final-list', {}, cards)
+        ? sections
         : el('div.empty', {}, el('h2', { text: '준비된 최종 모의고사가 없습니다.' }))
     )
   );
@@ -201,7 +236,7 @@ async function renderFinalStart(ctx, exam, meta) {
       el('p.scope', {
         text: st
           ? `지금까지 ${st.tries}번 응시 · 최고 ${st.best}점. 다시 풀면 새 기록으로 저장됩니다.`
-          : '시작을 누르면 45분 타이머가 흐릅니다. 24문제를 모두 풀고 제출하면 바로 채점과 상세 해답지를 보여 줍니다.',
+          : `시작을 누르면 ${meta.minutes || 45}분 타이머가 흐릅니다. ${paper.questions.length}문제를 모두 풀고 제출하면 바로 채점과 상세 해답지를 보여 줍니다.`,
       }),
       el('div.hero-actions', {},
         saved ? el('button.pill', { type: 'button', text: '풀던 시험 이어서', onclick: () => begin(saved) }) : null,
@@ -285,8 +320,9 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
   } else if (kind === 'answers') {
     const blocks = answerBlocks(paper.questions);
     const quick = blocks[0];
-    if (quick && quick.classList.contains('quick') && paper.questions.length === 24) {
-      quick.classList.add('cols-12');
+    if (quick && quick.classList.contains('quick')) {
+      if (paper.questions.length === 24) quick.classList.add('cols-12');
+      else if (paper.questions.length === 25) quick.classList.add('cols-13');
     }
     sheet = el('div.sheet', {},
       finalSheetHead(exam, meta, '정답 및 해설', `선택형 ${paper.questions.length}문항 (5지선다) · 총 ${meta.totalPoints}점 · 범위: ${meta.scope}`),
@@ -294,7 +330,7 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
     );
   } else {
     sheet = el('div.sheet', {},
-      finalSheetHead(exam, meta, '답안 표시판', '고른 번호를 까맣게 칠하세요. (1~24번, 5지선다)'),
+      finalSheetHead(exam, meta, '답안 표시판', `고른 번호를 까맣게 칠하세요. (1~${paper.questions.length}번, 5지선다)`),
       el('div.omr-grid', {},
         paper.questions.map((q) =>
           el('div.omr-row', {}, el('b', { text: String(q.no) }), Array.from({ length: 5 }, (_, i) => el('i', { text: CIRCLED[i] })))
@@ -349,7 +385,7 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
 
 export function renderFinalRoute(ctx, exam, parts, query) {
   if (parts[0] !== 'final') return null;
-  if (parts.length === 1) return renderFinalHome(ctx, exam);
+  if (parts.length === 1) return renderFinalHome(ctx, exam, query);
   return (async () => {
     const list = await loadFinalIndex(ctx);
     const meta = list.find((x) => x.id === parts[1] || x.code === parts[1]);
