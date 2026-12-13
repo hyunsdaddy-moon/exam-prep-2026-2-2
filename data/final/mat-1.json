@@ -23,7 +23,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "쉬움",
-   "stem": "삼각형 $ABC$에서 $\\angle A = 38^\\circ$, $\\angle B = 67^\\circ$일 때, 꼭짓점 $C$에서의 **외각**의 크기는?",
+   "stem": "다음 그림의 삼각형 $ABC$에서 $\\angle A = 38^\\circ$, $\\angle B = 67^\\circ$일 때, 꼭짓점 $C$에서의 **외각**($x$)의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm1_q01_tri_ext.webp)",
    "choices": [
     "$75^\\circ$",
     "$95^\\circ$",
@@ -167,7 +167,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "한 원에서 중심각의 크기가 $50^\\circ$인 부채꼴의 호의 길이가 $10\\text{ cm}$일 때, 같은 원에서 중심각의 크기가 $125^\\circ$인 부채꼴의 호의 길이는?",
+   "stem": "다음 그림과 같이 한 원 $O$에서 중심각의 크기가 $50^\\circ$인 부채꼴의 호의 길이가 $10\\text{ cm}$일 때, 중심각의 크기가 $125^\\circ$인 부채꼴의 호의 길이($x\\text{ cm}$)는?\n\n![](exam/수학_시험공부/images/mat_fm1_q07_arc_prop.webp)",
    "choices": [
     "$20\\text{ cm}$",
     "$22.5\\text{ cm}$",
@@ -191,7 +191,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "반지름의 길이가 $8\\text{ cm}$이고 호의 길이가 $5\\pi\\text{ cm}$인 부채꼴의 **넓이**는?",
+   "stem": "다음 그림과 같이 반지름의 길이가 $8\\text{ cm}$이고 호의 길이가 $5\\pi\\text{ cm}$인 부채꼴의 **넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q08_sector_rl.webp)",
    "choices": [
     "$20\\pi\\text{ cm}^2$",
     "$24\\pi\\text{ cm}^2$",
@@ -239,7 +239,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "가로가 $4\\text{ cm}$, 세로가 $7\\text{ cm}$인 직사각형을 길이가 $7\\text{ cm}$인 변을 회전축으로 하여 $1$회전 시킬 때 생기는 회전체를 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?",
+   "stem": "다음 그림과 같이 가로가 $4\\text{ cm}$, 세로가 $7\\text{ cm}$인 직사각형을 직선 $l$을 회전축으로 하여 $1$회전 시킬 때 생기는 회전체를 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?\n\n![](exam/수학_시험공부/images/mat_fm1_q10_rev_rect.webp)",
    "choices": [
     "$28\\text{ cm}^2$",
     "$42\\text{ cm}^2$",
@@ -287,7 +287,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "**지름**의 길이가 $12\\text{ cm}$인 원에서 중심각의 크기가 $120^\\circ$인 부채꼴의 **둘레의 길이**는?",
+   "stem": "다음 그림과 같이 **지름**의 길이가 $12\\text{ cm}$인 원에서 중심각의 크기가 $120^\\circ$인 색칠한 부채꼴의 **둘레의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q12_sector_120.webp)",
    "choices": [
     "$4\\pi\\text{ cm}$",
     "$(4\\pi + 6)\\text{ cm}$",
@@ -335,7 +335,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "밑면이 세 변의 길이가 $6\\text{ cm}$, $8\\text{ cm}$, $10\\text{ cm}$인 직각삼각형이고 높이가 $9\\text{ cm}$인 삼각기둥의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면이 세 변의 길이가 $6\\text{ cm}$, $8\\text{ cm}$, $10\\text{ cm}$인 직각삼각형이고 높이가 $9\\text{ cm}$인 삼각기둥의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q14_tri_prism.webp)",
    "choices": [
     "$264\\text{ cm}^2$",
     "$240\\text{ cm}^2$",
@@ -359,7 +359,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "삼각형 $ABC$에서 $\\angle A = 76^\\circ$이고, $\\angle B$와 $\\angle C$의 이등분선의 교점을 $I$라 할 때, $\\angle BIC$의 크기는?",
+   "stem": "다음 그림의 삼각형 $ABC$에서 $\\angle A = 76^\\circ$이고, $\\angle B$와 $\\angle C$의 이등분선의 교점을 $I$라 할 때, $\\angle BIC$($x$)의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm1_q15_tri_bisect.webp)",
    "choices": [
     "$104^\\circ$",
     "$118^\\circ$",
@@ -383,7 +383,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "선분 $AB$를 지름으로 하고 중심이 $O$인 반원 위에 점 $C$가 있다. $\\angle CAB = 30^\\circ$이고 호 $BC$의 길이가 $4\\pi\\text{ cm}$일 때, **호 $AC$의 길이**는?",
+   "stem": "다음 그림과 같이 선분 $AB$를 지름으로 하고 중심이 $O$인 반원 위에 점 $C$가 있다. $\\angle CAB = 30^\\circ$이고 호 $BC$의 길이가 $4\\pi\\text{ cm}$일 때, **호 $AC$의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q16_semi_30.webp)",
    "choices": [
     "$6\\pi\\text{ cm}$",
     "$8\\pi\\text{ cm}$",
@@ -407,7 +407,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "윗변의 길이가 $3\\text{ cm}$, 아랫변의 길이가 $5\\text{ cm}$, 높이가 $6\\text{ cm}$인 직각사다리꼴을 높이에 해당하는 변을 회전축으로 하여 $1$회전 시킬 때 생기는 원뿔대를 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?",
+   "stem": "다음 그림과 같이 윗변의 길이가 $3\\text{ cm}$, 아랫변의 길이가 $5\\text{ cm}$, 높이가 $6\\text{ cm}$인 직각사다리꼴을 직선 $l$을 회전축으로 하여 $1$회전 시킬 때 생기는 원뿔대를 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?\n\n![](exam/수학_시험공부/images/mat_fm1_q17_rev_trap.webp)",
    "choices": [
     "$24\\text{ cm}^2$",
     "$36\\text{ cm}^2$",
@@ -431,7 +431,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "중심이 같고 중심각의 크기가 $90^\\circ$인 두 부채꼴의 반지름의 길이가 각각 $9\\text{ cm}$와 $5\\text{ cm}$일 때, 큰 부채꼴에서 작은 부채꼴을 제외한 도형의 **넓이**는?",
+   "stem": "다음 그림과 같이 중심이 $O$로 같고 중심각의 크기가 $90^\\circ$인 두 부채꼴의 반지름의 길이가 각각 $9\\text{ cm}$와 $5\\text{ cm}$일 때, 색칠한 부분의 **넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q18_concentric_90.webp)",
    "choices": [
     "$14\\pi\\text{ cm}^2$",
     "$16\\pi\\text{ cm}^2$",
@@ -455,7 +455,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "밑면의 반지름의 길이가 $4\\text{ cm}$, 모선의 길이가 $10\\text{ cm}$인 원뿔의 **겉넓이**와 전개도에서 옆면인 부채꼴의 **중심각의 크기**를 바르게 짝지은 것은?",
+   "stem": "다음 그림과 같이 밑면의 반지름의 길이가 $4\\text{ cm}$, 모선의 길이가 $10\\text{ cm}$인 원뿔의 **겉넓이**와 전개도에서 옆면인 부채꼴의 **중심각의 크기**($x^\\circ$)를 바르게 짝지은 것은?\n\n![](exam/수학_시험공부/images/mat_fm1_q19_cone_net.webp)",
    "choices": [
     "$40\\pi\\text{ cm}^2$, $144^\\circ$",
     "$56\\pi\\text{ cm}^2$, $120^\\circ$",
@@ -479,7 +479,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "밑면의 반지름이 $3\\text{ cm}$이고 높이가 $5\\text{ cm}$인 원기둥의 윗면 위에, 밑면의 반지름이 $3\\text{ cm}$이고 모선의 길이가 $5\\text{ cm}$인 원뿔을 빈틈없이 올려놓은 입체도형(게르 모양)의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면의 반지름이 $3\\text{ cm}$이고 높이가 $5\\text{ cm}$인 원기둥의 윗면 위에, 밑면의 반지름이 $3\\text{ cm}$이고 모선의 길이가 $5\\text{ cm}$인 원뿔을 빈틈없이 올려놓은 입체도형(게르 모양)의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm1_q20_ger_solid.webp)",
    "choices": [
     "$45\\pi\\text{ cm}^2$",
     "$48\\pi\\text{ cm}^2$",

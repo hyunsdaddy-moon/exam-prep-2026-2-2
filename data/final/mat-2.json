@@ -23,7 +23,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "쉬움",
-   "stem": "삼각형 $ABC$에서 꼭짓점 $C$의 외각의 크기가 $132^\\circ$이고 $\\angle A = 54^\\circ$일 때, $\\angle B$의 크기는?",
+   "stem": "다음 그림의 삼각형 $ABC$에서 꼭짓점 $C$의 외각의 크기가 $132^\\circ$이고 $\\angle A = 54^\\circ$일 때, $\\angle B$($x$)의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm2_q01_tri_ext.webp)",
    "choices": [
     "$48^\\circ$",
     "$78^\\circ$",
@@ -119,7 +119,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "한 반직선 위에 세 점 $A, C, E$가 차례로 놓여 있고, 다른 반직선 위에 점 $B, D$가 놓여 $\\overline{AB} = \\overline{BC} = \\overline{CD}$를 만족한다. $\\angle BAC = 25^\\circ$일 때, 삼각형 $ACD$의 외각인 $\\angle DCE$의 크기는?",
+   "stem": "다음 그림에서 $\\overline{AB} = \\overline{BC} = \\overline{CD}$이고 $\\angle BAC = 25^\\circ$일 때, 삼각형 $ACD$의 외각인 $\\angle DCE$($x$)의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm2_q05_iso_chain.webp)",
    "choices": [
     "$50^\\circ$",
     "$60^\\circ$",
@@ -167,7 +167,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "한 원에서 중심각의 크기가 $45^\\circ$인 부채꼴의 넓이가 $12\\pi\\text{ cm}^2$일 때, 같은 원에서 넓이가 $32\\pi\\text{ cm}^2$인 부채꼴의 **중심각의 크기**는?",
+   "stem": "다음 그림과 같이 한 원 $O$에서 중심각의 크기가 $45^\\circ$인 부채꼴의 넓이가 $12\\pi\\text{ cm}^2$일 때, 넓이가 $32\\pi\\text{ cm}^2$인 부채꼴의 **중심각의 크기**($x^\\circ$)는?\n\n![](exam/수학_시험공부/images/mat_fm2_q07_sector_area_prop.webp)",
    "choices": [
     "$90^\\circ$",
     "$105^\\circ$",
@@ -191,7 +191,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "반지름의 길이가 $6\\text{ cm}$이고 넓이가 $24\\pi\\text{ cm}^2$인 부채꼴의 **호의 길이**는?",
+   "stem": "다음 그림과 같이 반지름의 길이가 $6\\text{ cm}$이고 넓이가 $24\\pi\\text{ cm}^2$인 부채꼴의 **호의 길이**($l$)는?\n\n![](exam/수학_시험공부/images/mat_fm2_q08_sector_s24.webp)",
    "choices": [
     "$8\\pi\\text{ cm}$",
     "$4\\pi\\text{ cm}$",
@@ -239,7 +239,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "한 변의 길이가 $8\\text{ cm}$인 정사각형 $ABCD$ 안에서 꼭짓점 $A$와 $C$를 각각 중심으로 하고 반지름이 $8\\text{ cm}$인 두 사분원(중심각 $90^\\circ$인 부채꼴)이 겹치는 나뭇잎 모양 부분의 **넓이**는?",
+   "stem": "다음 그림과 같이 한 변의 길이가 $8\\text{ cm}$인 정사각형 $ABCD$ 안에서 꼭짓점 $A$와 $C$를 각각 중심으로 하고 반지름이 $8\\text{ cm}$인 두 사분원이 겹치는 색칠한 부분의 **넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q10_sq_leaf_8.webp)",
    "choices": [
     "$(16\\pi - 32)\\text{ cm}^2$",
     "$(32\\pi - 32)\\text{ cm}^2$",
@@ -311,7 +311,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "직각을 낀 두 변의 길이가 각각 $5\\text{ cm}$, $12\\text{ cm}$이고 빗변의 길이가 $13\\text{ cm}$인 직각삼각형을 길이가 $12\\text{ cm}$인 변을 회전축으로 하여 $1$회전 시킬 때 생기는 원뿔을 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?",
+   "stem": "다음 그림과 같이 직각을 낀 두 변의 길이가 각각 $5\\text{ cm}$, $12\\text{ cm}$이고 빗변의 길이가 $13\\text{ cm}$인 직각삼각형을 직선 $l$을 회전축으로 하여 $1$회전 시킬 때 생기는 원뿔을 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?\n\n![](exam/수학_시험공부/images/mat_fm2_q13_rev_tri_512.webp)",
    "choices": [
     "$30\\text{ cm}^2$",
     "$60\\text{ cm}^2$",
@@ -335,7 +335,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "밑면의 **지름**이 $10\\text{ cm}$이고 높이가 $8\\text{ cm}$인 원기둥의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면의 **지름**이 $10\\text{ cm}$이고 높이가 $8\\text{ cm}$인 원기둥의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q14_cylinder_d10.webp)",
    "choices": [
     "$80\\pi\\text{ cm}^2$",
     "$105\\pi\\text{ cm}^2$",
@@ -359,7 +359,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "사각형 $ABCD$에서 $\\angle A = 110^\\circ$, $\\angle B = 96^\\circ$이고, $\\angle C$와 $\\angle D$의 이등분선의 교점을 $P$라 할 때, $\\angle CPD$의 크기는?",
+   "stem": "다음 그림의 사각형 $ABCD$에서 $\\angle A = 110^\\circ$, $\\angle B = 96^\\circ$이고, $\\angle C$와 $\\angle D$의 이등분선의 교점을 $P$라 할 때, $\\angle CPD$($x$)의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm2_q15_quad_bisect.webp)",
    "choices": [
     "$97^\\circ$",
     "$100^\\circ$",
@@ -383,7 +383,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "보통",
-   "stem": "반지름의 길이가 $12\\text{ cm}$이고 중심각의 크기가 $150^\\circ$인 부채꼴의 **둘레의 길이**는?",
+   "stem": "다음 그림과 같이 반지름의 길이가 $12\\text{ cm}$이고 중심각의 크기가 $150^\\circ$인 부채꼴의 **둘레의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q16_sector_150.webp)",
    "choices": [
     "$10\\pi\\text{ cm}$",
     "$(10\\pi + 12)\\text{ cm}$",
@@ -431,7 +431,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "밑면이 윗변 $4\\text{ cm}$, 아랫변 $7\\text{ cm}$, 높이 $4\\text{ cm}$이고 네 변의 길이가 각각 $4\\text{ cm}, 7\\text{ cm}, 4\\text{ cm}, 5\\text{ cm}$인 직각사다리꼴이며, 기둥의 높이가 $10\\text{ cm}$인 사각기둥의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면이 윗변 $4\\text{ cm}$, 아랫변 $7\\text{ cm}$, 높이 $4\\text{ cm}$이고 네 변의 길이가 각각 $4\\text{ cm}, 7\\text{ cm}, 4\\text{ cm}, 5\\text{ cm}$인 직각사다리꼴이며, 기둥의 높이가 $10\\text{ cm}$인 사각기둥의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q18_trap_prism.webp)",
    "choices": [
     "$222\\text{ cm}^2$",
     "$244\\text{ cm}^2$",
@@ -455,7 +455,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "밑면이 한 변의 길이가 $6\\text{ cm}$인 정사각형이고, 옆면인 합동인 이등변삼각형 $4$개의 높이가 각각 $8\\text{ cm}$인 정사각뿔의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면이 한 변의 길이가 $6\\text{ cm}$인 정사각형이고, 옆면인 합동인 이등변삼각형 $4$개의 높이가 각각 $8\\text{ cm}$인 정사각뿔의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q19_sq_pyramid.webp)",
    "choices": [
     "$96\\text{ cm}^2$",
     "$116\\text{ cm}^2$",
@@ -479,7 +479,7 @@
    "negative": false,
    "hasBogi": false,
    "level": "어려움",
-   "stem": "밑면의 반지름이 $3\\text{ cm}$인 원뿔을 평평한 바닥 위에서 꼭짓점을 고정한 채 굴렸더니 정확히 **$4$바퀴**를 돌아 처음 위치로 되돌아왔다. 이 원뿔의 **겉넓이**는?",
+   "stem": "다음 그림과 같이 밑면의 반지름이 $3\\text{ cm}$인 원뿔을 평평한 바닥 위에서 꼭짓점을 고정한 채 굴렸더니 정확히 **$4$바퀴**를 돌아 처음 위치로 되돌아왔다. 이 원뿔의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm2_q20_cone_roll.webp)",
    "choices": [
     "$27\\pi\\text{ cm}^2$",
     "$36\\pi\\text{ cm}^2$",
