@@ -7,7 +7,7 @@
   <title>시험 준비</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261212-0858">
+  <link rel="stylesheet" href="styles.css?v=20261213-1205">
 </head>
 <body>
   <header class="nav" id="nav">
@@ -21,6 +21,13 @@
             <path d="M7 7h6M7 10.5h6M7 14h3.5"/>
           </svg>
           <span>문제은행</span>
+        </a>
+        <a class="nav-bank nav-final" id="nav-final" href="#/final">
+          <svg class="nav-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="2.5" width="13" height="15" rx="2.2"/>
+            <path d="m7 10.2 2.1 2.1 4-4.3"/>
+          </svg>
+          <span>최종모의고사</span>
         </a>
         <a class="nav-bank" id="nav-mine" href="#/mine">
           <svg class="nav-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -55,7 +62,7 @@
   <script>
     /* 새 버전이 올라왔는데 브라우저가 예전 index.html 을 쓰고 있으면 한 번 새로 불러온다 */
     (function () {
-      var mine = '?v=20261212-0858';
+      var mine = '?v=20261213-1205';
       fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j || '?v=' + j.v === mine) return;
         var key = 'reloaded-for-' + j.v;
@@ -67,6 +74,6 @@
   </script>
   <script src="vendor/markdown-it.min.js"></script>
   <script src="vendor/katex.min.js"></script>
-  <script type="module" src="app.js?v=20261212-0858"></script>
+  <script type="module" src="app.js?v=20261213-1205"></script>
 </body>
 </html>

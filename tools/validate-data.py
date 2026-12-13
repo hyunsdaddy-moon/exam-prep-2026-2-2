@@ -130,6 +130,22 @@ for code in codes:
         for q in d.get('questions', []):
             check_q(q, f'docquiz/{code}')
 
+# 6-2. 최종 모의고사 (data/final/)
+final_idx = DATA / 'final' / 'index.json'
+if final_idx.exists():
+    for meta in (load(final_idx) or {}).get('exams', []):
+        fp = ROOT / meta.get('file', '')
+        if not fp.exists():
+            errors.append(f"final 파일 없음: {meta.get('file')}")
+            continue
+        fd = load(fp) or {}
+        qs = fd.get('questions', [])
+        for q in qs:
+            check_q(q, f"final/{meta.get('id')}")
+        pts = round(sum(float(q.get('points', 0)) for q in qs), 2)
+        if qs and abs(pts - float(meta.get('totalPoints', 100))) > 0.01:
+            errors.append(f"final/{meta.get('id')} 배점 합계 오류: {pts}")
+
 # 7. drill
 for p in sorted((DATA / 'drill').glob('*.json')) if (DATA / 'drill').exists() else []:
     d = load(p) or {}

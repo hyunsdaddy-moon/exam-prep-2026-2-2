@@ -7,34 +7,35 @@
  * 화면 주소는 #/ , #/s/<과목 코드> , #/s/<과목 코드>/<문서 번호> 셋이다.
  */
 
-import { renderMarkdown, headingKey } from './markdown.js?v=20261212-0858';
-import { el, versioned } from './dom.js?v=20261212-0858';
-import { renderSolveRoute, renderHistory } from './solve.js?v=20261212-0858';
-import { renderUnitsRoute } from './units.js?v=20261212-0858';
-import { buildDocQuiz } from './docquiz.js?v=20261212-0858';
-import { attachDrills } from './drill.js?v=20261212-0858';
-import { attachWatchBoxes } from './watch.js?v=20261212-0858';
-import { renderDashboard } from './dashboard.js?v=20261212-0858';
-import { renderGrades } from './grades.js?v=20261212-0858';
-import { renderVersus, renderVersusBar } from './versus.js?v=20261212-0858';
-import { renderAssessRoute } from './assess.js?v=20261212-0858';
-import { renderPastRoute } from './past.js?v=20261212-0858';
-import { renderWrongbook } from './wrongbook.js?v=20261212-0858';
-import { renderBoard } from './board.js?v=20261212-0858';
-import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261212-0858';
-import { loadStudy } from './study.js?v=20261212-0858';
-import { renderPrint, printLinks } from './print.js?v=20261212-0858';
-import { ring, conceptLegend, renderNotes } from './notes.js?v=20261212-0858';
-import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261212-0858';
-import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261212-0858';
-import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261212-0858';
-import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261212-0858';
-import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261212-0858';
-import { renderMine, homeDashboard } from './mine.js?v=20261212-0858';
-import { renderBank } from './bank.js?v=20261212-0858';
-import { syncImportantFromRecords, importantCount } from './important.js?v=20261212-0858';
-import { renderImportant } from './important-page.js?v=20261212-0858';
-import { initVoiceAsk } from './voice.js?v=20261212-0858';
+import { renderMarkdown, headingKey } from './markdown.js?v=20261213-1205';
+import { el, versioned } from './dom.js?v=20261213-1205';
+import { renderSolveRoute, renderHistory } from './solve.js?v=20261213-1205';
+import { renderUnitsRoute } from './units.js?v=20261213-1205';
+import { buildDocQuiz } from './docquiz.js?v=20261213-1205';
+import { attachDrills } from './drill.js?v=20261213-1205';
+import { attachWatchBoxes } from './watch.js?v=20261213-1205';
+import { renderDashboard } from './dashboard.js?v=20261213-1205';
+import { renderGrades } from './grades.js?v=20261213-1205';
+import { renderVersus, renderVersusBar } from './versus.js?v=20261213-1205';
+import { renderAssessRoute } from './assess.js?v=20261213-1205';
+import { renderPastRoute } from './past.js?v=20261213-1205';
+import { renderWrongbook } from './wrongbook.js?v=20261213-1205';
+import { renderBoard } from './board.js?v=20261213-1205';
+import { renderCharacterSelect, refreshProfiles, avatar } from './characters.js?v=20261213-1205';
+import { loadStudy } from './study.js?v=20261213-1205';
+import { renderPrint, printLinks } from './print.js?v=20261213-1205';
+import { ring, conceptLegend, renderNotes } from './notes.js?v=20261213-1205';
+import { saveRecords, loadRecords, getCurrentLearner, setCurrentLearner, addLearner, setLearnerOrder, subscribeCloud, getSyncStatus } from './store.js?v=20261213-1205';
+import { enterLearner, changePin, isProtected, needsUnlock, renderLock } from './lock.js?v=20261213-1205';
+import { dday, CONCEPT_LABEL } from './progress.mjs?v=20261213-1205';
+import { loadSubjectSteps, pickNextStep } from './steps.js?v=20261213-1205';
+import { renderBook, bookDownloads, renderBooks } from './book.js?v=20261213-1205';
+import { renderMine, homeDashboard } from './mine.js?v=20261213-1205';
+import { renderBank } from './bank.js?v=20261213-1205';
+import { renderFinalRoute } from './final.js?v=20261213-1205';
+import { syncImportantFromRecords, importantCount } from './important.js?v=20261213-1205';
+import { renderImportant } from './important-page.js?v=20261213-1205';
+import { initVoiceAsk } from './voice.js?v=20261213-1205';
 
 const app = document.getElementById('app');
 const navLinks = document.getElementById('nav-links');
@@ -128,6 +129,7 @@ function renderNavLearner(names) {
 
 /** 홈의 큰 버튼들 — 상단 「메뉴」에서도 같은 목록을 고른다 */
 const MENU = [
+  ['#/final', '최종 모의고사'],
   ['#/units', '실전 연습'],
   ['#/assess', '수준 평가'],
   ['#/past', '기출문제'],
@@ -143,11 +145,13 @@ const MENU = [
 
 const navMenu = document.getElementById('nav-menu');
 const navBank = document.getElementById('nav-bank');
+const navFinal = document.getElementById('nav-final');
 const navMine = document.getElementById('nav-mine');
 
 function markNavMenu() {
   const hash = location.hash || '#/';
   if (navBank) navBank.toggleAttribute('aria-current', hash === '#/bank' || hash.startsWith('#/bank/'));
+  if (navFinal) navFinal.toggleAttribute('aria-current', hash === '#/final' || hash.startsWith('#/final/'));
   if (navMine) navMine.toggleAttribute('aria-current', hash === '#/mine' || hash.startsWith('#/mine/'));
   if (!navMenu) return;
   for (const a of navMenu.querySelectorAll('a')) {
@@ -1064,6 +1068,8 @@ async function route() {
   if (parts[0] === 'board' && parts.length === 1) return renderBoard(ctx, data.exam, query);
   if (parts[0] === 'books' && parts.length === 1) return renderBooks(ctx, data.exam);
   if (parts[0] === 'bank' && parts.length <= 2) return renderBank(ctx, data.exam, parts.slice(1), query);
+  const finalTesting = renderFinalRoute(ctx, data.exam, parts, query);
+  if (finalTesting) return finalTesting;
   if (parts[0] === 'mine' && parts.length === 1) return renderMine(ctx, data.exam, data, { docsOf, readingDocs, conceptsOf, loadStudy, renderNavLearner, setNav, show, subjectIcon });
   if (parts[0] === 'dashboard' && parts.length === 1) return renderDashboard(ctx, data.exam, data);
   if (parts[0] === 'grades' && parts.length === 1) return renderGrades(ctx, data.exam, query);
@@ -1122,7 +1128,7 @@ async function start() {
     if (ev?.source === 'ready' && ev.changed === false) return; // 먼저 그린 화면과 클라우드 기록이 같다
     refreshVersusBar(800);
     const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
-    const liveView = parts.length === 0 || (parts[0] === 'assess' && parts.length === 1) || (parts[0] === 'units' && parts.length === 1) || (parts[0] === 'notes' && parts.length === 1) || (parts[0] === 'important' && parts.length === 1) || (parts[0] === 'mine' && parts.length === 1) || (parts[0] === 's' && (parts.length === 2 || (parts.length === 3 && parts[2] === 'notes')));
+    const liveView = parts.length === 0 || (parts[0] === 'final' && parts.length === 1) || (parts[0] === 'assess' && parts.length === 1) || (parts[0] === 'units' && parts.length === 1) || (parts[0] === 'notes' && parts.length === 1) || (parts[0] === 'important' && parts.length === 1) || (parts[0] === 'mine' && parts.length === 1) || (parts[0] === 's' && (parts.length === 2 || (parts.length === 3 && parts[2] === 'notes')));
     const tag = document.activeElement?.tagName;
     if (!liveView || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('.learner-drag-ghost')) return;
     clearTimeout(refreshTimer);
