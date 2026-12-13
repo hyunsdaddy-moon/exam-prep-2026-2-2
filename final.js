@@ -9,11 +9,11 @@
  * 기록: Firestore 규칙을 유지하려고 mode 'assess' 에 round = 81…(수준평가 1·2, 단원평가 11~, 마무리 40+, 문제은행 90과 겹치지 않음)으로 저장한다.
  */
 
-import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1211';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1211';
-import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1211';
-import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1211';
-import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1211';
+import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1325';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1325';
+import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1325';
+import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1325';
+import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1325';
 
 const ROUND_MIN = 80;
 const ROUND_MAX = 89;
@@ -176,6 +176,7 @@ async function renderFinalStart(ctx, exam, meta) {
   const saved = readExamState(meta.code, key);
   const limit = (meta.minutes || 45) * 60;
 
+  const suffix = meta.title.replace(new RegExp(`^${meta.subject}\\s*`), '').trim() || '최종 모의고사';
   const begin = (state) => runExam(ctx, subject, paper.questions, paper.groupsMap, limit, state, {
     mode: 'assess',
     key,
@@ -184,7 +185,7 @@ async function renderFinalStart(ctx, exam, meta) {
     inkScope: `final.${meta.id}`,
     paper: {
       kicker: `${exam.title} · 최종 모의고사`,
-      kind: '최종 모의고사',
+      kind: suffix,
       note: `선택형 ${paper.questions.length}문항 (5지선다) · 총 ${meta.totalPoints}점 · ${meta.minutes}분 · 답 번호를 누르면 표시되고, 한 번 더 누르면 지워집니다.`,
     },
     resultHref: (sid) => `#/final/${meta.id}/result/${sid}`,
@@ -253,10 +254,11 @@ async function renderFinalResult(ctx, exam, meta, sessionId) {
 /* ── 인쇄 · PDF (#/final/<id>/print/<paper|answers|omr>) ─────────────────────────────────────────── */
 
 function finalSheetHead(exam, meta, kindLabel, note) {
+  const suffix = meta.title.replace(new RegExp(`^${meta.subject}\\s*`), '').trim() || '최종 모의고사';
   return el('header.sheet-head', {},
     el('div.sheet-title', {},
       el('small', { text: `${exam.title} · 최종 모의고사` }),
-      el('h1', {}, meta.subject, el('span', { text: ` 최종 모의고사 ${kindLabel}` }))
+      el('h1', {}, meta.subject, el('span', { text: ` ${suffix} ${kindLabel}` }))
     ),
     note ? el('p.sheet-note', { text: note }) : null,
     el('div.sheet-fields', {}, ['학년 · 반 · 번호', '이름', '날짜', '점수'].map((label) => el('div', {}, el('span', { text: label }), el('i'))))
