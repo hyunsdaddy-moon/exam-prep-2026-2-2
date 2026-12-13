@@ -90,6 +90,94 @@
     { "unit": "Unit 10A·11A 심화 독해 · 표", "range": "15~19번", "count": 5 },
     { "unit": "어휘 · 문법 · 본문 종합", "range": "20~25번", "count": 6 }
    ]
+  },
+  {
+   "id": "mat-1",
+   "code": "mat",
+   "subject": "수학",
+   "round": 81,
+   "title": "수학 최종 모의고사 1회",
+   "short": "수학 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형",
+   "scope": "교과서 183~223쪽 (6.2 삼각형의 내각과 외각 ~ 7.3 기둥과 뿔의 겉넓이)",
+   "minutes": 45,
+   "questionCount": 20,
+   "totalPoints": 100,
+   "file": "data/final/mat-1.json",
+   "paperPdf": "books/final-mat-1-paper.pdf",
+   "answersPdf": "books/final-mat-1-answers.pdf",
+   "breakdown": [
+    { "unit": "6.2~6.4 삼각형·다각형의 내각과 외각", "range": "1·2·5·6·11·15번", "count": 6 },
+    { "unit": "6.5~6.6 원과 부채꼴의 호·넓이", "range": "3·7·8·12·16·18번", "count": 6 },
+    { "unit": "7.1~7.2 다면체·정다면체·회전체", "range": "4·9·10·13·17번", "count": 5 },
+    { "unit": "7.3 기둥과 뿔의 겉넓이", "range": "14·19·20번", "count": 3 }
+   ]
+  },
+  {
+   "id": "mat-2",
+   "code": "mat",
+   "subject": "수학",
+   "round": 82,
+   "title": "수학 최종 모의고사 2회",
+   "short": "수학 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형 (심화·실전 점검)",
+   "scope": "교과서 183~223쪽 (6.2 삼각형의 내각과 외각 ~ 7.3 기둥과 뿔의 겉넓이)",
+   "minutes": 45,
+   "questionCount": 20,
+   "totalPoints": 100,
+   "file": "data/final/mat-2.json",
+   "paperPdf": "books/final-mat-2-paper.pdf",
+   "answersPdf": "books/final-mat-2-answers.pdf",
+   "breakdown": [
+    { "unit": "6.2~6.4 삼각형·다각형의 내각과 외각", "range": "1·2·5·6·11·15번", "count": 6 },
+    { "unit": "6.5~6.6 원과 부채꼴의 호·넓이", "range": "7·8·10·12·16번", "count": 5 },
+    { "unit": "7.1~7.2 다면체·정다면체·회전체", "range": "3·4·9·13·17번", "count": 5 },
+    { "unit": "7.3 기둥과 뿔의 겉넓이", "range": "14·18·19·20번", "count": 4 }
+   ]
+  },
+  {
+   "id": "vie-1",
+   "code": "vie",
+   "subject": "베트남어",
+   "round": 81,
+   "title": "베트남어 최종 모의고사 1회",
+   "short": "베트남어 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형",
+   "scope": "베어A 교재 p.90·91·94·97 (Bài 5) · p.101~113 (Bài 6) · p.114~126 (Bài 7)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/vie-1.json",
+   "paperPdf": "books/final-vie-1-paper.pdf",
+   "answersPdf": "books/final-vie-1-answers.pdf",
+   "breakdown": [
+    { "unit": "어휘 뜻 · 철자/성조", "range": "1~8번", "count": 8 },
+    { "unit": "핵심 문법 (đang·có~không·đâu/ở đâu·lắm·được)", "range": "9~15번", "count": 7 },
+    { "unit": "교재 본문 독해 (Bài 5 · Bài 7)", "range": "16~21번", "count": 6 },
+    { "unit": "〈보기〉 문법 · 어순 배열", "range": "22~25번", "count": 4 }
+   ]
+  },
+  {
+   "id": "vie-2",
+   "code": "vie",
+   "subject": "베트남어",
+   "round": 82,
+   "title": "베트남어 최종 모의고사 2회",
+   "short": "베트남어 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (심화·실전 점검)",
+   "scope": "베어A 교재 p.90·91·94·97 (Bài 5) · p.101~113 (Bài 6) · p.114~126 (Bài 7)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/vie-2.json",
+   "paperPdf": "books/final-vie-2-paper.pdf",
+   "answersPdf": "books/final-vie-2-answers.pdf",
+   "breakdown": [
+    { "unit": "어휘 뜻 · 철자/성조", "range": "1~8번", "count": 8 },
+    { "unit": "핵심 문법 (chúng ta·분류사·소유·về·thế nào·đi+V)", "range": "9~15번", "count": 7 },
+    { "unit": "교재 본문 독해 (Bài 6 · Bài 7 Phúc Long)", "range": "16~21번", "count": 6 },
+    { "unit": "〈보기〉 문법 · 어순 배열", "range": "22~25번", "count": 4 }
+   ]
   }
  ]
 }

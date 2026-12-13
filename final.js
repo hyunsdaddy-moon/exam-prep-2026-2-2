@@ -9,11 +9,11 @@
  * 기록: Firestore 규칙을 유지하려고 mode 'assess' 에 round = 81…(수준평가 1·2, 단원평가 11~, 마무리 40+, 문제은행 90과 겹치지 않음)으로 저장한다.
  */
 
-import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1623';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1623';
-import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1623';
-import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1623';
-import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1623';
+import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1720';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1720';
+import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1720';
+import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1720';
+import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1720';
 
 const ROUND_MIN = 80;
 const ROUND_MAX = 89;
@@ -321,7 +321,8 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
     const blocks = answerBlocks(paper.questions);
     const quick = blocks[0];
     if (quick && quick.classList.contains('quick')) {
-      if (paper.questions.length === 24) quick.classList.add('cols-12');
+      if (paper.questions.length === 20) quick.classList.add('cols-10');
+      else if (paper.questions.length === 24) quick.classList.add('cols-12');
       else if (paper.questions.length === 25) quick.classList.add('cols-13');
     }
     sheet = el('div.sheet', {},

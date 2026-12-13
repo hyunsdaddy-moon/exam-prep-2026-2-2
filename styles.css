@@ -684,6 +684,7 @@ button.link:hover { text-decoration: underline; }
 .p-memo { font-size: 8.5pt; color: var(--text-2); margin: 5pt 0 0 13pt; }
 
 .quick { display: grid; grid-template-columns: repeat(11, 1fr); border-top: 0.6pt solid #111; border-left: 0.6pt solid #111; margin-bottom: 12pt; }
+.quick.cols-10 { grid-template-columns: repeat(10, 1fr); }
 .quick.cols-12 { grid-template-columns: repeat(12, 1fr); }
 .quick.cols-13 { grid-template-columns: repeat(13, 1fr); }
 .quick div { display: flex; flex-direction: column; text-align: center; border-right: 0.6pt solid #111; border-bottom: 0.6pt solid #111; }
@@ -738,7 +739,7 @@ button.link:hover { text-decoration: underline; }
 @media (max-width: 860px) {
   .sheet { padding: 8mm; min-height: 0; }
   .cols { column-count: 1; }
-  .quick, .quick.cols-12, .quick.cols-13 { grid-template-columns: repeat(6, 1fr); }
+  .quick, .quick.cols-10, .quick.cols-12, .quick.cols-13 { grid-template-columns: repeat(5, 1fr); }
   .omr-grid { grid-template-columns: 1fr; }
   .sheet-fields { grid-template-columns: 1fr 1fr; }
   .print-kinds { display: none; }
@@ -757,6 +758,7 @@ button.link:hover { text-decoration: underline; }
   /* 좁은 화면에서 인쇄해도 종이에서는 2단 */
   .cols { column-count: 2; }
   .quick { grid-template-columns: repeat(11, 1fr); }
+  .quick.cols-10 { grid-template-columns: repeat(10, 1fr); }
   .quick.cols-12 { grid-template-columns: repeat(12, 1fr); }
   .quick.cols-13 { grid-template-columns: repeat(13, 1fr); }
   .omr-grid { grid-template-columns: repeat(3, 1fr); }
