@@ -9,15 +9,15 @@
  * 입력이 있는 화면(실전)은 통째로 다시 그리지 않고 바뀐 곳만 고친다 — 쓰던 답이 날아가지 않게.
  */
 
-import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261213-1205';
-import { renderMarkdown } from './markdown.js?v=20261213-1205';
-import { explainButton } from './explain.js?v=20261213-1205';
-import { inkTools } from './ink.js?v=20261213-1205';
-import { createCheer } from './cheer.js?v=20261213-1205';
-import { importantCheckbox } from './important.js?v=20261213-1205';
-import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261213-1205';
-import { loadPaper } from './study.js?v=20261213-1205';
-import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261213-1205';
+import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261213-1211';
+import { renderMarkdown } from './markdown.js?v=20261213-1211';
+import { explainButton } from './explain.js?v=20261213-1211';
+import { inkTools } from './ink.js?v=20261213-1211';
+import { createCheer } from './cheer.js?v=20261213-1211';
+import { importantCheckbox } from './important.js?v=20261213-1211';
+import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261213-1211';
+import { loadPaper } from './study.js?v=20261213-1211';
+import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261213-1211';
 import {
   CONFIDENCE_LABEL,
   ERROR_LABEL,
@@ -32,7 +32,7 @@ import {
   formatDuration,
   formatClock,
   round1,
-} from './grade.mjs?v=20261213-1205';
+} from './grade.mjs?v=20261213-1211';
 
 const MODE_LABEL = { practice: '연습', exam: '실전', review: '복습', assess: '평가' };
 const STATE_MARK = { correct: '○', wrong: '×', partial: '△', pending: '…', blank: '–' };
@@ -538,8 +538,15 @@ export function runExam(ctx, subject, questions, groups, limit, state, opts = {}
     }
     const a = answerOf(q);
     if (onPaper) {
+      const stemBox = md(q.stem, 'md p-text');
+      let stemBody = null;
+      if (stemBox.firstElementChild?.tagName === 'P' && stemBox.children.length > 1) {
+        stemBody = el('div.md.p-text.p-body');
+        while (stemBox.children.length > 1) stemBody.append(stemBox.children[1]);
+      }
       const block = el(`article.p-q.p-solve${q.type === 'essay' ? '.essay' : ''}`, { id: `q-${q.id}` },
-        el('div.p-stem', {}, el('b.p-no', { text: `${q.type === 'essay' ? `서술형 ${q.no}` : q.no}.` }), md(q.stem, 'md p-text'), el('span.p-points', { text: `[${pts(q.points)}]` }), importantCheckbox(q.id, { subject: subject.code, compact: true })),
+        el('div.p-stem', {}, el('b.p-no', { text: `${q.type === 'essay' ? `서술형 ${q.no}` : q.no}.` }), stemBox, el('span.p-points', { text: `[${pts(q.points)}]` }), importantCheckbox(q.id, { subject: subject.code, compact: true })),
+        stemBody || '',
         passageBlock(q, null) || ''
       );
       if (q.type === 'choice') {

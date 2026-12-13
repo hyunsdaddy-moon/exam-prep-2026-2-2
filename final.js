@@ -9,11 +9,11 @@
  * 기록: Firestore 규칙을 유지하려고 mode 'assess' 에 round = 81…(수준평가 1·2, 단원평가 11~, 마무리 40+, 문제은행 90과 겹치지 않음)으로 저장한다.
  */
 
-import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1205';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1205';
-import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1205';
-import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1205';
-import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1205';
+import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261213-1211';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261213-1211';
+import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261213-1211';
+import { runExam, renderResult, readExamState } from './solve.js?v=20261213-1211';
+import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261213-1211';
 
 const ROUND_MIN = 80;
 const ROUND_MAX = 89;

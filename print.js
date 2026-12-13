@@ -12,14 +12,14 @@
  * 인쇄할 때는 위쪽 막대와 단추가 사라지고 종이만 남는다 (styles.css 의 @media print).
  */
 
-import { el, CIRCLED, versioned, a4Pages } from './dom.js?v=20261213-1205';
-import { renderMarkdown } from './markdown.js?v=20261213-1205';
-import { loadPaper } from './study.js?v=20261213-1205';
-import { ERROR_LABEL } from './grade.mjs?v=20261213-1205';
-import { assessWrongs } from './assess.js?v=20261213-1205';
-import { unitWrongs } from './units.js?v=20261213-1205';
-import { docWrongs } from './docquiz.js?v=20261213-1205';
-import { dday } from './progress.mjs?v=20261213-1205';
+import { el, CIRCLED, versioned, a4Pages } from './dom.js?v=20261213-1211';
+import { renderMarkdown } from './markdown.js?v=20261213-1211';
+import { loadPaper } from './study.js?v=20261213-1211';
+import { ERROR_LABEL } from './grade.mjs?v=20261213-1211';
+import { assessWrongs } from './assess.js?v=20261213-1211';
+import { unitWrongs } from './units.js?v=20261213-1211';
+import { docWrongs } from './docquiz.js?v=20261213-1211';
+import { dday } from './progress.mjs?v=20261213-1211';
 
 const KINDS = { paper: '문제지', answers: '정답 및 해설', omr: '답안 표시판', notes: '오답 노트', summary: '요약본', subnote: '서브노트' };
 
@@ -48,8 +48,15 @@ function sheetHead(exam, subject, kind, note) {
 
 /** 문제 하나 (문제지·오답 노트 공용) */
 export function printQuestion(q, extra) {
+  const stemBox = md(q.stem, 'md p-text');
+  let stemBody = null;
+  if (stemBox.firstElementChild?.tagName === 'P' && stemBox.children.length > 1) {
+    stemBody = el('div.md.p-text.p-body');
+    while (stemBox.children.length > 1) stemBody.append(stemBox.children[1]);
+  }
   const node = el(`article.p-q${q.type === 'essay' ? '.essay' : ''}`, {},
-    el('div.p-stem', {}, el('b.p-no', { text: `${qLabel(q)}.` }), md(q.stem, 'md p-text'), q.points != null ? el('span.p-points', { text: `[${pts(q.points)}]` }) : null)
+    el('div.p-stem', {}, el('b.p-no', { text: `${qLabel(q)}.` }), stemBox, q.points != null ? el('span.p-points', { text: `[${pts(q.points)}]` }) : null),
+    stemBody || ''
   );
   if (q.type === 'choice') {
     // 표로 적힌 선지는 지문의 표에 이미 있다

@@ -654,6 +654,8 @@ button.link:hover { text-decoration: underline; }
 .p-no { flex: none; }
 .p-points { flex: none; font-size: 8.5pt; color: var(--text-2); white-space: nowrap; }
 .p-text { flex: 1; min-width: 0; }
+.p-body { margin: 2pt 0 0 13pt; }
+.p-body blockquote { width: 100%; box-sizing: border-box; }
 .p-text p, .p-text ul, .p-text ol { margin: 0 0 4pt; }
 .p-text ul, .p-text ol { padding-left: 14pt; }
 .p-text blockquote { margin: 5pt 0; padding: 5pt 8pt; background: none; border: 0.6pt solid #888; border-radius: 0; }
