@@ -92,6 +92,52 @@
    ]
   },
   {
+   "id": "eng-3",
+   "code": "eng",
+   "subject": "영어",
+   "round": 83,
+   "title": "영어 최종 모의고사 3회",
+   "short": "영어 최종 모의고사 3회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (지칭·흐름·어휘 집중)",
+   "scope": "영어A 교과서 p.105~114, 131~156 (Unit 8A·8B·10A·10B·11A·11B)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/eng-3.json",
+   "paperPdf": "books/final-eng-3-paper.pdf",
+   "answersPdf": "books/final-eng-3-answers.pdf",
+   "breakdown": [
+    { "unit": "Unit 8A The Brothers Grimm (지칭·요약)", "range": "1~4번", "count": 4 },
+    { "unit": "Unit 8B The Seven Ravens (기출 지칭·순서)", "range": "5~9번", "count": 5 },
+    { "unit": "Unit 10B Wonders of Egypt (개요·삽입)", "range": "10~14번", "count": 5 },
+    { "unit": "Unit 11A The Problem with Plastic (인용구·추론)", "range": "15~19번", "count": 5 },
+    { "unit": "어휘(-al·동음이의어) · 문법 · Unit 10A·11B", "range": "20~25번", "count": 6 }
+   ]
+  },
+  {
+   "id": "eng-4",
+   "code": "eng",
+   "subject": "영어",
+   "round": 84,
+   "title": "영어 최종 모의고사 4회",
+   "short": "영어 최종 모의고사 4회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (고난도 추론·통합 마무리)",
+   "scope": "영어A 교과서 p.105~114, 131~156 (Unit 8A·8B·10A·10B·11A·11B)",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/eng-4.json",
+   "paperPdf": "books/final-eng-4-paper.pdf",
+   "answersPdf": "books/final-eng-4-answers.pdf",
+   "breakdown": [
+    { "unit": "Unit 10A The Army's True Colors (함축·추론)", "range": "1~5번", "count": 5 },
+    { "unit": "Unit 11B Five Tips (연결어·수치·삽입)", "range": "6~10번", "count": 5 },
+    { "unit": "Unit 8A·8B 통합 독해 (관계사·가정법)", "range": "11~15번", "count": 5 },
+    { "unit": "Unit 10B·11A 통합 독해 (전문가·수치)", "range": "16~19번", "count": 4 },
+    { "unit": "어휘(불규칙·전치사·ex-) · 어법 · 영작 종합", "range": "20~25번", "count": 6 }
+   ]
+  },
+  {
    "id": "mat-1",
    "code": "mat",
    "subject": "수학",
