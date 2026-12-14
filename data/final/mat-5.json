@@ -1,0 +1,574 @@
+{
+ "schema": 1,
+ "id": "mat-5",
+ "code": "mat",
+ "subject": "수학",
+ "round": 85,
+ "title": "수학 최종 모의고사 5회",
+ "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출·교과서 유형 20문항 (파이널 점검)",
+ "scope": "교과서 183~223쪽 (6.2 삼각형의 내각과 외각 ~ 7.3 기둥과 뿔의 겉넓이)",
+ "minutes": 45,
+ "groups": [],
+ "questions": [
+  {
+   "id": "mat-fm5-01",
+   "subject": "수학",
+   "unit": "6.2 삼각형의 내각과 외각",
+   "type": "choice",
+   "no": 1,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-01"
+   ],
+   "points": 4.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "쉬움",
+   "stem": "다음 그림의 삼각형 $ABC$에서 $\\angle x$의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm5_q01_tri_two_ext.webp)",
+   "choices": [
+    "$104^\\circ$",
+    "$108^\\circ$",
+    "$112^\\circ$",
+    "$116^\\circ$",
+    "$120^\\circ$"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "**이유)** [교과서 p.185 2번 유형] 꼭짓점 $B$에서의 내각은 $180^\\circ - 126^\\circ = 54^\\circ$이다. 삼각형의 한 외각의 크기는 그와 이웃하지 않는 두 내각의 크기의 합과 같으므로 $\\angle x = 58^\\circ + 54^\\circ = 112^\\circ$이다."
+  },
+  {
+   "id": "mat-fm5-02",
+   "subject": "수학",
+   "unit": "7.2 회전체와 단면",
+   "type": "choice",
+   "no": 2,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-02"
+   ],
+   "points": 4.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "쉬움",
+   "stem": "다음 그림은 원뿔대와 그 전개도이다. 다음 중 색칠한 **윗면**의 둘레와 길이가 같은 것은?\n\n![](exam/수학_시험공부/images/mat_fm5_q02_frustum_top.webp)",
+   "choices": [
+    "선분 $AB$",
+    "호 $AB$",
+    "선분 $AC$",
+    "선분 $CD$",
+    "호 $CD$"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 2번 유형] 전개도를 접어 원뿔대를 만들 때 색칠한 작은 윗면의 둘레는 옆면의 위쪽 곡선인 **호 $AB$**와 정확히 맞닿는다. (호 $CD$는 아래쪽 큰 밑면의 둘레이다.)"
+  },
+  {
+   "id": "mat-fm5-03",
+   "subject": "수학",
+   "unit": "6.6 부채꼴의 호의 길이와 넓이",
+   "type": "choice",
+   "no": 3,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-04"
+   ],
+   "points": 4.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "쉬움",
+   "stem": "다음 그림과 같이 반지름의 길이가 $10\\text{ cm}$이고 호의 길이가 $14\\pi\\text{ cm}$인 부채꼴의 **넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q03_pacman_sector.webp)",
+   "choices": [
+    "$56\\pi\\text{ cm}^2$",
+    "$60\\pi\\text{ cm}^2$",
+    "$65\\pi\\text{ cm}^2$",
+    "$70\\pi\\text{ cm}^2$",
+    "$75\\pi\\text{ cm}^2$"
+   ],
+   "answer": [
+    4
+   ],
+   "explanation": "**이유)** [교과서 p.199 문제 3 유형] 중심각이 $180^\\circ$보다 큰 부채꼴도 넓이 공식 $S = \\dfrac{1}{2}rl$을 그대로 사용한다. 따라서 $S = \\dfrac{1}{2} \\times 10 \\times 14\\pi = 70\\pi\\text{ cm}^2$이다."
+  },
+  {
+   "id": "mat-fm5-04",
+   "subject": "수학",
+   "unit": "6.3~6.4 다각형의 내각·외각의 합",
+   "type": "choice",
+   "no": 4,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-02"
+   ],
+   "points": 4.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "쉬움",
+   "stem": "한 외각의 크기가 $40^\\circ$인 정다각형의 **내각의 크기의 합**은?",
+   "choices": [
+    "$1260^\\circ$",
+    "$1440^\\circ$",
+    "$1620^\\circ$",
+    "$1800^\\circ$",
+    "$1980^\\circ$"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "**이유)** [교과서 p.191 · 2025-2-1 기출 19번 유형] 정$n$각형의 한 외각이 $\\dfrac{360^\\circ}{n} = 40^\\circ$이므로 $n = 9$(정구각형)이다. 따라서 내각의 크기의 합은 $180^\\circ \\times (9 - 2) = 180^\\circ \\times 7 = 1260^\\circ$이다."
+  },
+  {
+   "id": "mat-fm5-05",
+   "subject": "수학",
+   "unit": "7.1 다면체·정다면체",
+   "type": "choice",
+   "no": 5,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-01"
+   ],
+   "points": 4.8,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 표는 정다면체에 대한 내용이다. **면의 모양, 모서리의 개수, 한 꼭짓점에 모인 면의 개수**를 **모두** 올바르게 나타낸 것은?\n\n| 번호 | 정다면체 | 면의 모양 | 모서리의 개수 | 한 꼭짓점에 모인 면의 개수 |\n| :---: | :---: | :---: | :---: | :---: |\n| ① | 정사면체 | 정삼각형 | $6$ | $4$ |\n| ② | 정육면체 | 정사각형 | $12$ | $3$ |\n| ③ | 정팔면체 | 정삼각형 | $8$ | $4$ |\n| ④ | 정십이면체 | 정오각형 | $20$ | $3$ |\n| ⑤ | 정이십면체 | 정삼각형 | $30$ | $4$ |",
+   "choices": [
+    "①",
+    "②",
+    "③",
+    "④",
+    "⑤"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 6번 유형] ② **정육면체**는 면이 정사각형, 모서리 $12$개, 한 꼭짓점에 모인 면이 $3$개로 모두 옳다. (① 정사면체 한 꼭짓점 면 $3$개, ③ 정팔면체 모서리 $12$개, ④ 정십이면체 모서리 $30$개, ⑤ 정이십면체 한 꼭짓점 면 $5$개)"
+  },
+  {
+   "id": "mat-fm5-06",
+   "subject": "수학",
+   "unit": "6.5 원과 부채꼴의 성질",
+   "type": "choice",
+   "no": 6,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-03"
+   ],
+   "points": 4.8,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림의 원 $O$에서 $x$의 값은?\n\n![](exam/수학_시험공부/images/mat_fm5_q06_sector_area_prop.webp)",
+   "choices": [
+    "$25$",
+    "$30$",
+    "$35$",
+    "$40$",
+    "$45$"
+   ],
+   "answer": [
+    5
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 11번 유형] 한 원에서 부채꼴의 넓이는 중심각의 크기에 정비례한다. $135 : x = 27 : 9 = 3 : 1$이므로 $3x = 135 \\implies x = 45$이다."
+  },
+  {
+   "id": "mat-fm5-07",
+   "subject": "수학",
+   "unit": "7.2 회전체와 단면",
+   "type": "choice",
+   "no": 7,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-02"
+   ],
+   "points": 4.8,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림과 같은 직각삼각형을 직선 $l$을 회전축으로 하여 $1$회전 시킬 때 생기는 회전체를 **회전축을 포함하는 평면**으로 자른 단면의 넓이는?\n\n![](exam/수학_시험공부/images/mat_fm5_q07_rev_tri.webp)",
+   "choices": [
+    "$27\\text{ cm}^2$",
+    "$45\\text{ cm}^2$",
+    "$54\\text{ cm}^2$",
+    "$60\\text{ cm}^2$",
+    "$108\\text{ cm}^2$"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 1번 유형] 회전축을 포함하는 평면으로 자른 단면의 넓이는 회전 전 직각삼각형 넓이의 $2$배이다. $\\left(\\dfrac{1}{2} \\times 6 \\times 9\\right) \\times 2 = 27 \\times 2 = 54\\text{ cm}^2$이다."
+  },
+  {
+   "id": "mat-fm5-08",
+   "subject": "수학",
+   "unit": "7.1 다면체·정다면체",
+   "type": "choice",
+   "no": 8,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-01"
+   ],
+   "points": 4.8,
+   "negative": false,
+   "hasBogi": true,
+   "level": "보통",
+   "stem": "다음 〈보기〉의 입체도형 중 **칠면체**인 것만을 있는 대로 고른 것은?\n\n> **〈보기〉**\n> ㄱ. 오각기둥\n> ㄴ. 육각뿔\n> ㄷ. 오각뿔대\n> ㄹ. 칠각뿔",
+   "choices": [
+    "ㄱ, ㄴ",
+    "ㄱ, ㄷ",
+    "ㄴ, ㄷ",
+    "ㄱ, ㄴ, ㄷ",
+    "ㄱ, ㄴ, ㄷ, ㄹ"
+   ],
+   "answer": [
+    4
+   ],
+   "explanation": "**이유)** [교과서 p.213 수학 집짓기 유형] $n$각기둥과 $n$각뿔대의 면의 개수는 $n + 2$, $n$각뿔의 면의 개수는 $n + 1$이다. ㄱ. 오각기둥($5 + 2 = 7$), ㄴ. 육각뿔($6 + 1 = 7$), ㄷ. 오각뿔대($5 + 2 = 7$)는 모두 **칠면체**이지만, ㄹ. 칠각뿔($7 + 1 = 8$)은 팔면체이다."
+  },
+  {
+   "id": "mat-fm5-09",
+   "subject": "수학",
+   "unit": "6.2 삼각형의 내각과 외각",
+   "type": "choice",
+   "no": 9,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-01"
+   ],
+   "points": 5.0,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림에서 $\\overline{AB} = \\overline{BC} = \\overline{CD}$이고 $\\angle A = 26^\\circ$일 때, $\\angle x(=\\angle DCE)$의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm5_q09_iso_chain.webp)",
+   "choices": [
+    "$74^\\circ$",
+    "$78^\\circ$",
+    "$80^\\circ$",
+    "$82^\\circ$",
+    "$84^\\circ$"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "**이유)** [교과서 p.185 5번 유형] $\\overline{AB} = \\overline{BC}$이므로 $\\angle BCA = 26^\\circ$이고, $\\triangle ABC$의 외각 $\\angle CBD = 26^\\circ + 26^\\circ = 52^\\circ$이다. $\\overline{BC} = \\overline{CD}$이므로 $\\angle CDB = 52^\\circ$이다. 큰 삼각형 $\\triangle ACD$의 외각 성질로 $\\angle x = \\angle A + \\angle D = 26^\\circ + 52^\\circ = 78^\\circ$이다."
+  },
+  {
+   "id": "mat-fm5-10",
+   "subject": "수학",
+   "unit": "7.3 기둥과 뿔의 겉넓이",
+   "type": "choice",
+   "no": 10,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-03"
+   ],
+   "points": 5.0,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림과 같이 밑면의 반지름의 길이가 $10\\text{ cm}$인 원기둥 모양의 전봇대에 높이가 $30\\text{ cm}$인 직사각형 모양의 안전 안내판을 겹치지 않게 한 바퀴 둘러 붙였다. 이 **안내판의 넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q10_pole_sign.webp)",
+   "choices": [
+    "$600\\pi\\text{ cm}^2$",
+    "$650\\pi\\text{ cm}^2$",
+    "$700\\pi\\text{ cm}^2$",
+    "$750\\pi\\text{ cm}^2$",
+    "$800\\pi\\text{ cm}^2$"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "**이유)** [교과서 p.220 문제 2 유형] 전봇대를 감싸는 안내판의 넓이는 **원기둥의 옆넓이**만 구하면 된다(밑면 2개는 포함하지 않음!). 따라서 $(\\text{밑면의 둘레}) \\times (\\text{안내판의 높이}) = (2\\pi \\times 10) \\times 30 = 600\\pi\\text{ cm}^2$이다."
+  },
+  {
+   "id": "mat-fm5-11",
+   "subject": "수학",
+   "unit": "6.6 부채꼴의 호의 길이와 넓이",
+   "type": "choice",
+   "no": 11,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-04"
+   ],
+   "points": 5.0,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림은 지름이 $\\overline{AC}$인 큰 반원 안에서 지름이 각각 $\\overline{AB} = 8\\text{ cm}$, $\\overline{BC} = 4\\text{ cm}$인 두 반원을 빼고 색칠한 것이다. 색칠한 부분의 **넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q11_three_semi.webp)",
+   "choices": [
+    "$8\\pi\\text{ cm}^2$",
+    "$9\\pi\\text{ cm}^2$",
+    "$10\\pi\\text{ cm}^2$",
+    "$12\\pi\\text{ cm}^2$",
+    "$14\\pi\\text{ cm}^2$"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "**이유)** [교과서 p.202 · 2025-2-2 기출 17번 연계 유형] 큰 반원의 지름은 $8 + 4 = 12\\text{ cm}$(반지름 $6\\text{ cm}$), 중간 반원의 반지름은 $4\\text{ cm}$, 작은 반원의 반지름은 $2\\text{ cm}$이다. 색칠한 넓이는 $\\dfrac{1}{2}\\pi(6^2) - \\dfrac{1}{2}\\pi(4^2) - \\dfrac{1}{2}\\pi(2^2) = 18\\pi - 8\\pi - 2\\pi = 8\\pi\\text{ cm}^2$이다."
+  },
+  {
+   "id": "mat-fm5-12",
+   "subject": "수학",
+   "unit": "6.3~6.4 다각형의 내각·외각의 합",
+   "type": "choice",
+   "no": 12,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-02"
+   ],
+   "points": 5.0,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 육각형 그림에서 $\\angle x$의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm5_q12_hex_ext.webp)",
+   "choices": [
+    "$48^\\circ$",
+    "$52^\\circ$",
+    "$54^\\circ$",
+    "$56^\\circ$",
+    "$60^\\circ$"
+   ],
+   "answer": [
+    5
+   ],
+   "explanation": "**이유)** [2025-2-1 기출 21번 유형] 다각형의 외각의 크기의 합은 항상 $360^\\circ$이다. 안쪽에 주어진 내각 $128^\\circ$의 외각은 $180^\\circ - 128^\\circ = 52^\\circ$이다. 따라서 $64^\\circ + 58^\\circ + 72^\\circ + 54^\\circ + 52^\\circ + \\angle x = 360^\\circ \\implies 300^\\circ + \\angle x = 360^\\circ \\implies \\angle x = 60^\\circ$이다."
+  },
+  {
+   "id": "mat-fm5-13",
+   "subject": "수학",
+   "unit": "6.5 원과 부채꼴의 성질",
+   "type": "choice",
+   "no": 13,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-03"
+   ],
+   "points": 5.2,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림의 반원 $O$에서 $\\angle BOC = 30^\\circ$이고 $\\overline{AD} \\parallel \\overline{OC}$이다. $\\overparen{BC} = 5\\text{ cm}$일 때, **$\\overparen{AD}$의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q13_semi_parallel_arc.webp)",
+   "choices": [
+    "$12\\text{ cm}$",
+    "$15\\text{ cm}$",
+    "$18\\text{ cm}$",
+    "$20\\text{ cm}$",
+    "$24\\text{ cm}$"
+   ],
+   "answer": [
+    4
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 16번 유형] $\\overline{AD} \\parallel \\overline{OC}$이므로 동위각 $\\angle DAO = \\angle COB = 30^\\circ$이다. $\\overline{OA} = \\overline{OD}$(반지름)이므로 $\\angle ODA = 30^\\circ$이고, $\\angle AOD = 180^\\circ - 60^\\circ = 120^\\circ$이다. 호의 길이는 중심각에 정비례하므로 $30 : 120 = 5 : \\overparen{AD} \\implies \\overparen{AD} = 5 \\times 4 = 20\\text{ cm}$이다."
+  },
+  {
+   "id": "mat-fm5-14",
+   "subject": "수학",
+   "unit": "7.3 기둥과 뿔의 겉넓이",
+   "type": "choice",
+   "no": 14,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-03"
+   ],
+   "points": 5.2,
+   "negative": false,
+   "hasBogi": false,
+   "level": "보통",
+   "stem": "다음 그림과 같이 밑면의 반지름의 길이가 $5\\text{ cm}$인 원기둥의 **겉넓이가 $130\\pi\\text{ cm}^2$**일 때, 이 원기둥의 **높이 $h$**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q14_cyl_height.webp)",
+   "choices": [
+    "$6\\text{ cm}$",
+    "$7\\text{ cm}$",
+    "$8\\text{ cm}$",
+    "$9\\text{ cm}$",
+    "$10\\text{ cm}$"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "**이유)** [교과서 p.223 4번 유형] 원기둥의 겉넓이는 $2\\pi r^2 + 2\\pi r h$이다. $r = 5$를 대입하면 $2\\pi(5^2) + 2\\pi(5)h = 130\\pi \\implies 50\\pi + 10\\pi h = 130\\pi \\implies 10\\pi h = 80\\pi \\implies h = 8\\text{ cm}$이다."
+  },
+  {
+   "id": "mat-fm5-15",
+   "subject": "수학",
+   "unit": "6.5 원과 부채꼴의 성질",
+   "type": "choice",
+   "no": 15,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-03"
+   ],
+   "points": 5.2,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림의 원 $O$에서 $\\overline{AC}$와 $\\overline{BD}$는 원의 지름이고, $\\overparen{FE} = 5\\text{ cm}$일 때, **$\\overparen{AB}$의 길이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q15_diam_eq.webp)",
+   "choices": [
+    "$14\\text{ cm}$",
+    "$16\\text{ cm}$",
+    "$18\\text{ cm}$",
+    "$20\\text{ cm}$",
+    "$22\\text{ cm}$"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 18번 유형] $\\angle AOB$와 $\\angle COD$는 맞꼭지각이므로 $4x - 20 = x + 55 \\implies 3x = 75 \\implies x = 25^\\circ$이다. 따라서 $\\angle FOE = 25^\\circ$, $\\angle AOB = 4(25^\\circ) - 20^\\circ = 80^\\circ$이다. $25 : 80 = 5 : \\overparen{AB} \\implies \\overparen{AB} = 5 \\times \\dfrac{80}{25} = 16\\text{ cm}$이다."
+  },
+  {
+   "id": "mat-fm5-16",
+   "subject": "수학",
+   "unit": "6.2 삼각형의 내각과 외각",
+   "type": "choice",
+   "no": 16,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-01"
+   ],
+   "points": 5.2,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림의 $\\triangle ABC$에서 $\\angle A = 68^\\circ$이고, $\\angle B$의 이등분선과 $\\angle C$의 외각의 이등분선의 교점을 $D$라 할 때, $\\angle x$의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm5_q16_in_ext_bisect.webp)",
+   "choices": [
+    "$34^\\circ$",
+    "$36^\\circ$",
+    "$38^\\circ$",
+    "$40^\\circ$",
+    "$42^\\circ$"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "**이유)** [교과서·기출 최빈출 유형] $\\angle B$의 반을 $a$, $\\angle C$ 외각의 반을 $b$라 하자. $\\triangle ABC$의 외각 성질로 $2b = 2a + 68^\\circ \\implies b - a = 34^\\circ$이다. 이제 $\\triangle DBC$의 외각 성질로 $b = a + \\angle x$이므로 $\\angle x = b - a = 34^\\circ$(항상 $\\dfrac{1}{2}\\angle A$)이다."
+  },
+  {
+   "id": "mat-fm5-17",
+   "subject": "수학",
+   "unit": "6.6 부채꼴의 호의 길이와 넓이",
+   "type": "choice",
+   "no": 17,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-04"
+   ],
+   "points": 5.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림과 같이 밑면의 반지름의 길이가 $3\\text{ cm}$인 원기둥 모양의 음료수 캔 $3$개를 끈으로 한 바퀴 팽팽하게 묶으려고 한다. 필요한 **끈의 최소 길이**는? (단, 매듭의 길이는 생각하지 않는다.)\n\n![](exam/수학_시험공부/images/mat_fm5_q17_three_cans.webp)",
+   "choices": [
+    "$(3\\pi + 18)\\text{ cm}$",
+    "$(6\\pi + 12)\\text{ cm}$",
+    "$(6\\pi + 18)\\text{ cm}$",
+    "$(9\\pi + 18)\\text{ cm}$",
+    "$(12\\pi + 18)\\text{ cm}$"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "**이유)** [교과서 p.203 13번 응용 유형] ① 직선 부분 $3$개: 각 길이가 지름($6\\text{ cm}$)과 같으므로 $6 \\times 3 = 18\\text{ cm}$. ② 곡선 부분 $3$개: 중심각이 $120^\\circ$인 호 $3$개를 모으면 반지름 $3\\text{ cm}$인 원 $1$개의 둘레와 같으므로 $2\\pi \\times 3 = 6\\pi\\text{ cm}$. 따라서 최소 길이는 $(6\\pi + 18)\\text{ cm}$이다."
+  },
+  {
+   "id": "mat-fm5-18",
+   "subject": "수학",
+   "unit": "6.3~6.4 다각형의 내각·외각의 합",
+   "type": "choice",
+   "no": 18,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-01-02"
+   ],
+   "points": 5.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림은 한 변의 길이가 같은 정육각형과 정팔각형의 한 변을 맞붙인 후, 아래쪽 두 변을 연장하여 사각형을 만든 것이다. $\\angle x$의 크기는?\n\n![](exam/수학_시험공부/images/mat_fm5_q18_hex_oct.webp)",
+   "choices": [
+    "$120^\\circ$",
+    "$130^\\circ$",
+    "$135^\\circ$",
+    "$145^\\circ$",
+    "$150^\\circ$"
+   ],
+   "answer": [
+    5
+   ],
+   "explanation": "**이유)** [교과서 p.203 10번 유형] 정육각형의 한 내각은 $120^\\circ$(한 외각 $60^\\circ$), 정팔각형의 한 내각은 $135^\\circ$(한 외각 $45^\\circ$)이다. 색칠한 사각형의 위쪽 꼭짓점 내각은 $360^\\circ - (120^\\circ + 135^\\circ) = 105^\\circ$, 좌우 연장선의 각은 각각 $60^\\circ$와 $45^\\circ$이다. 사각형 내각의 합은 $360^\\circ$이므로 $\\angle x = 360^\\circ - (105^\\circ + 60^\\circ + 45^\\circ) = 150^\\circ$이다."
+  },
+  {
+   "id": "mat-fm5-19",
+   "subject": "수학",
+   "unit": "7.3 기둥과 뿔의 겉넓이",
+   "type": "choice",
+   "no": 19,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-03"
+   ],
+   "points": 5.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림과 같이 큰 원뿔을 밑면에 평행한 평면으로 잘라 만든 원뿔대의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q19_frustum_sa.webp)",
+   "choices": [
+    "$63\\pi\\text{ cm}^2$",
+    "$72\\pi\\text{ cm}^2$",
+    "$78\\pi\\text{ cm}^2$",
+    "$81\\pi\\text{ cm}^2$",
+    "$90\\pi\\text{ cm}^2$"
+   ],
+   "answer": [
+    4
+   ],
+   "explanation": "**이유)** [교과서 p.222 생각 넓히기 유형] 두 밑넓이의 합은 $\\pi \\times 3^2 + \\pi \\times 6^2 = 9\\pi + 36\\pi = 45\\pi\\text{ cm}^2$이다. 옆넓이는 큰 원뿔(반지름 $6$, 모선 $8$)의 옆넓이에서 작은 원뿔(반지름 $3$, 모선 $4$)의 옆넓이를 뺀 $(\\pi \\times 6 \\times 8) - (\\pi \\times 3 \\times 4) = 48\\pi - 12\\pi = 36\\pi\\text{ cm}^2$이다. 따라서 전체 겉넓이는 $45\\pi + 36\\pi = 81\\pi\\text{ cm}^2$이다."
+  },
+  {
+   "id": "mat-fm5-20",
+   "subject": "수학",
+   "unit": "7.3 기둥과 뿔의 겉넓이",
+   "type": "choice",
+   "no": 20,
+   "group": null,
+   "groupTitle": null,
+   "concepts": [
+    "mat-02-03"
+   ],
+   "points": 5.5,
+   "negative": false,
+   "hasBogi": false,
+   "level": "어려움",
+   "stem": "다음 그림과 같이 밑면의 반지름의 길이가 $6\\text{ cm}$인 원뿔을 평평한 바닥 위에서 꼭짓점 $O$를 중심으로 **$\\dfrac{5}{3}$바퀴** 굴렸더니 제자리에 돌아왔다. 이 원뿔의 **겉넓이**는?\n\n![](exam/수학_시험공부/images/mat_fm5_q20_cone_roll.webp)",
+   "choices": [
+    "$72\\pi\\text{ cm}^2$",
+    "$80\\pi\\text{ cm}^2$",
+    "$84\\pi\\text{ cm}^2$",
+    "$90\\pi\\text{ cm}^2$",
+    "$96\\pi\\text{ cm}^2$"
+   ],
+   "answer": [
+    5
+   ],
+   "explanation": "**이유)** [2025-2-2 기출 20번 유형] 원뿔의 모선의 길이를 $l\\text{ cm}$라 하면, 큰 원의 둘레($2\\pi l$)는 밑면의 둘레($2\\pi \\times 6 = 12\\pi$)의 $\\dfrac{5}{3}$배이므로 $2\\pi l = 12\\pi \\times \\dfrac{5}{3} = 20\\pi \\implies l = 10\\text{ cm}$이다. 따라서 겉넓이는 $\\pi \\times 6^2 + \\pi \\times 6 \\times 10 = 36\\pi + 60\\pi = 96\\pi\\text{ cm}^2$이다."
+  }
+ ]
+}
