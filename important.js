@@ -7,9 +7,9 @@
  *     새로고침·재접속·다른 기기에서도 동일하게 유지된다.
  */
 
-import { el } from './dom.js?v=20261213-1913';
-import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261213-1913';
-import { extractImportantSet, importantConcept } from './important-store.mjs?v=20261213-1913';
+import { el } from './dom.js?v=20261214-2012';
+import { getCurrentLearner, loadRecords, saveRecords } from './store.js?v=20261214-2012';
+import { extractImportantSet, importantConcept } from './important-store.mjs?v=20261214-2012';
 
 const KEY = 'examprep.2026-2-2.important';
 

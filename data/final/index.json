@@ -17,10 +17,26 @@
    "paperPdf": "books/final-mor-1-paper.pdf",
    "answersPdf": "books/final-mor-1-answers.pdf",
    "breakdown": [
-    { "unit": "Ⅱ.2 우정이 소중한 이유는 무엇일까?", "range": "1~5번", "count": 5 },
-    { "unit": "Ⅱ.3 가상공간에서 타인을 어떻게 대해야 할까?", "range": "6~11번", "count": 6 },
-    { "unit": "Ⅲ.1 인권은 보편적 가치일까?", "range": "12~18번", "count": 7 },
-    { "unit": "Ⅲ.2 다양한 문화·종교는 어떻게 공존할 수 있을까?", "range": "19~24번", "count": 6 }
+    {
+     "unit": "Ⅱ.2 우정이 소중한 이유는 무엇일까?",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "Ⅱ.3 가상공간에서 타인을 어떻게 대해야 할까?",
+     "range": "6~11번",
+     "count": 6
+    },
+    {
+     "unit": "Ⅲ.1 인권은 보편적 가치일까?",
+     "range": "12~18번",
+     "count": 7
+    },
+    {
+     "unit": "Ⅲ.2 다양한 문화·종교는 어떻게 공존할 수 있을까?",
+     "range": "19~24번",
+     "count": 6
+    }
    ]
   },
   {
@@ -39,10 +55,26 @@
    "paperPdf": "books/final-mor-2-paper.pdf",
    "answersPdf": "books/final-mor-2-answers.pdf",
    "breakdown": [
-    { "unit": "Ⅱ.2 우정이 소중한 이유는 무엇일까?", "range": "1~5번", "count": 5 },
-    { "unit": "Ⅱ.3 가상공간에서 타인을 어떻게 대해야 할까?", "range": "6~11번", "count": 6 },
-    { "unit": "Ⅲ.1 인권은 보편적 가치일까?", "range": "12~18번", "count": 7 },
-    { "unit": "Ⅲ.2 다양한 문화·종교는 어떻게 공존할 수 있을까?", "range": "19~24번", "count": 6 }
+    {
+     "unit": "Ⅱ.2 우정이 소중한 이유는 무엇일까?",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "Ⅱ.3 가상공간에서 타인을 어떻게 대해야 할까?",
+     "range": "6~11번",
+     "count": 6
+    },
+    {
+     "unit": "Ⅲ.1 인권은 보편적 가치일까?",
+     "range": "12~18번",
+     "count": 7
+    },
+    {
+     "unit": "Ⅲ.2 다양한 문화·종교는 어떻게 공존할 수 있을까?",
+     "range": "19~24번",
+     "count": 6
+    }
    ]
   },
   {
@@ -61,11 +93,31 @@
    "paperPdf": "books/final-eng-1-paper.pdf",
    "answersPdf": "books/final-eng-1-answers.pdf",
    "breakdown": [
-    { "unit": "Unit 8A The Brothers Grimm", "range": "1~4번", "count": 4 },
-    { "unit": "Unit 10A The Army's True Colors", "range": "5~9번", "count": 5 },
-    { "unit": "Unit 11A The Problem with Plastic", "range": "10~14번", "count": 5 },
-    { "unit": "Unit 8B The Seven Ravens", "range": "15~19번", "count": 5 },
-    { "unit": "어휘 · 문법 · Unit 10B·11B", "range": "20~25번", "count": 6 }
+    {
+     "unit": "Unit 8A The Brothers Grimm",
+     "range": "1~4번",
+     "count": 4
+    },
+    {
+     "unit": "Unit 10A The Army's True Colors",
+     "range": "5~9번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 11A The Problem with Plastic",
+     "range": "10~14번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 8B The Seven Ravens",
+     "range": "15~19번",
+     "count": 5
+    },
+    {
+     "unit": "어휘 · 문법 · Unit 10B·11B",
+     "range": "20~25번",
+     "count": 6
+    }
    ]
   },
   {
@@ -84,11 +136,31 @@
    "paperPdf": "books/final-eng-2-paper.pdf",
    "answersPdf": "books/final-eng-2-answers.pdf",
    "breakdown": [
-    { "unit": "Unit 10B Wonders of Egypt", "range": "1~4번", "count": 4 },
-    { "unit": "Unit 11B Five Tips for Using Less Plastic", "range": "5~9번", "count": 5 },
-    { "unit": "Unit 8A·8B 심화 독해", "range": "10~14번", "count": 5 },
-    { "unit": "Unit 10A·11A 심화 독해 · 표", "range": "15~19번", "count": 5 },
-    { "unit": "어휘 · 문법 · 본문 종합", "range": "20~25번", "count": 6 }
+    {
+     "unit": "Unit 10B Wonders of Egypt",
+     "range": "1~4번",
+     "count": 4
+    },
+    {
+     "unit": "Unit 11B Five Tips for Using Less Plastic",
+     "range": "5~9번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 8A·8B 심화 독해",
+     "range": "10~14번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 10A·11A 심화 독해 · 표",
+     "range": "15~19번",
+     "count": 5
+    },
+    {
+     "unit": "어휘 · 문법 · 본문 종합",
+     "range": "20~25번",
+     "count": 6
+    }
    ]
   },
   {
@@ -107,11 +179,31 @@
    "paperPdf": "books/final-eng-3-paper.pdf",
    "answersPdf": "books/final-eng-3-answers.pdf",
    "breakdown": [
-    { "unit": "Unit 8A The Brothers Grimm (지칭·요약)", "range": "1~4번", "count": 4 },
-    { "unit": "Unit 8B The Seven Ravens (기출 지칭·순서)", "range": "5~9번", "count": 5 },
-    { "unit": "Unit 10B Wonders of Egypt (개요·삽입)", "range": "10~14번", "count": 5 },
-    { "unit": "Unit 11A The Problem with Plastic (인용구·추론)", "range": "15~19번", "count": 5 },
-    { "unit": "어휘(-al·동음이의어) · 문법 · Unit 10A·11B", "range": "20~25번", "count": 6 }
+    {
+     "unit": "Unit 8A The Brothers Grimm (지칭·요약)",
+     "range": "1~4번",
+     "count": 4
+    },
+    {
+     "unit": "Unit 8B The Seven Ravens (기출 지칭·순서)",
+     "range": "5~9번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 10B Wonders of Egypt (개요·삽입)",
+     "range": "10~14번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 11A The Problem with Plastic (인용구·추론)",
+     "range": "15~19번",
+     "count": 5
+    },
+    {
+     "unit": "어휘(-al·동음이의어) · 문법 · Unit 10A·11B",
+     "range": "20~25번",
+     "count": 6
+    }
    ]
   },
   {
@@ -130,11 +222,31 @@
    "paperPdf": "books/final-eng-4-paper.pdf",
    "answersPdf": "books/final-eng-4-answers.pdf",
    "breakdown": [
-    { "unit": "Unit 10A The Army's True Colors (함축·추론)", "range": "1~5번", "count": 5 },
-    { "unit": "Unit 11B Five Tips (연결어·수치·삽입)", "range": "6~10번", "count": 5 },
-    { "unit": "Unit 8A·8B 통합 독해 (관계사·가정법)", "range": "11~15번", "count": 5 },
-    { "unit": "Unit 10B·11A 통합 독해 (전문가·수치)", "range": "16~19번", "count": 4 },
-    { "unit": "어휘(불규칙·전치사·ex-) · 어법 · 영작 종합", "range": "20~25번", "count": 6 }
+    {
+     "unit": "Unit 10A The Army's True Colors (함축·추론)",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 11B Five Tips (연결어·수치·삽입)",
+     "range": "6~10번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 8A·8B 통합 독해 (관계사·가정법)",
+     "range": "11~15번",
+     "count": 5
+    },
+    {
+     "unit": "Unit 10B·11A 통합 독해 (전문가·수치)",
+     "range": "16~19번",
+     "count": 4
+    },
+    {
+     "unit": "어휘(불규칙·전치사·ex-) · 어법 · 영작 종합",
+     "range": "20~25번",
+     "count": 6
+    }
    ]
   },
   {
@@ -153,10 +265,26 @@
    "paperPdf": "books/final-mat-1-paper.pdf",
    "answersPdf": "books/final-mat-1-answers.pdf",
    "breakdown": [
-    { "unit": "6.2~6.4 삼각형·다각형의 내각과 외각", "range": "1·2·5·6·11·15번", "count": 6 },
-    { "unit": "6.5~6.6 원과 부채꼴의 호·넓이", "range": "3·7·8·12·16·18번", "count": 6 },
-    { "unit": "7.1~7.2 다면체·정다면체·회전체", "range": "4·9·10·13·17번", "count": 5 },
-    { "unit": "7.3 기둥과 뿔의 겉넓이", "range": "14·19·20번", "count": 3 }
+    {
+     "unit": "6.2~6.4 삼각형·다각형의 내각과 외각",
+     "range": "1·2·5·6·11·15번",
+     "count": 6
+    },
+    {
+     "unit": "6.5~6.6 원과 부채꼴의 호·넓이",
+     "range": "3·7·8·12·16·18번",
+     "count": 6
+    },
+    {
+     "unit": "7.1~7.2 다면체·정다면체·회전체",
+     "range": "4·9·10·13·17번",
+     "count": 5
+    },
+    {
+     "unit": "7.3 기둥과 뿔의 겉넓이",
+     "range": "14·19·20번",
+     "count": 3
+    }
    ]
   },
   {
@@ -175,10 +303,102 @@
    "paperPdf": "books/final-mat-2-paper.pdf",
    "answersPdf": "books/final-mat-2-answers.pdf",
    "breakdown": [
-    { "unit": "6.2~6.4 삼각형·다각형의 내각과 외각", "range": "1·2·5·6·11·15번", "count": 6 },
-    { "unit": "6.5~6.6 원과 부채꼴의 호·넓이", "range": "7·8·10·12·16번", "count": 5 },
-    { "unit": "7.1~7.2 다면체·정다면체·회전체", "range": "3·4·9·13·17번", "count": 5 },
-    { "unit": "7.3 기둥과 뿔의 겉넓이", "range": "14·18·19·20번", "count": 4 }
+    {
+     "unit": "6.2~6.4 삼각형·다각형의 내각과 외각",
+     "range": "1·2·5·6·11·15번",
+     "count": 6
+    },
+    {
+     "unit": "6.5~6.6 원과 부채꼴의 호·넓이",
+     "range": "7·8·10·12·16번",
+     "count": 5
+    },
+    {
+     "unit": "7.1~7.2 다면체·정다면체·회전체",
+     "range": "3·4·9·13·17번",
+     "count": 5
+    },
+    {
+     "unit": "7.3 기둥과 뿔의 겉넓이",
+     "range": "14·18·19·20번",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": "mat-3",
+   "code": "mat",
+   "subject": "수학",
+   "round": 83,
+   "title": "수학 최종 모의고사 3회",
+   "short": "수학 최종 모의고사 3회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출·교과서 유형 집중 (A세트)",
+   "scope": "교과서 183~223쪽 (6.2 삼각형의 내각과 외각 ~ 7.3 기둥과 뿔의 겉넓이)",
+   "minutes": 45,
+   "questionCount": 20,
+   "totalPoints": 100,
+   "file": "data/final/mat-3.json",
+   "paperPdf": "books/final-mat-3-paper.pdf",
+   "answersPdf": "books/final-mat-3-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "6.2~6.4 삼각형·다각형 (기출 05 + 교과서)",
+     "range": "3·8·9·12·14·18번",
+     "count": 6
+    },
+    {
+     "unit": "6.5~6.6 원과 부채꼴 (기출 07 집중)",
+     "range": "4·6·7·15·16·17번",
+     "count": 6
+    },
+    {
+     "unit": "7.1~7.2 다면체·회전체 (기출 07 + 교과서)",
+     "range": "1·2·5·13번",
+     "count": 4
+    },
+    {
+     "unit": "7.3 기둥과 뿔의 겉넓이 (기출 07 + 원뿔대)",
+     "range": "10·11·19·20번",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": "mat-4",
+   "code": "mat",
+   "subject": "수학",
+   "round": 84,
+   "title": "수학 최종 모의고사 4회",
+   "short": "수학 최종 모의고사 4회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출·교과서 유형 집중 (B세트)",
+   "scope": "교과서 183~223쪽 (6.2 삼각형의 내각과 외각 ~ 7.3 기둥과 뿔의 겉넓이)",
+   "minutes": 45,
+   "questionCount": 20,
+   "totalPoints": 100,
+   "file": "data/final/mat-4.json",
+   "paperPdf": "books/final-mat-4-paper.pdf",
+   "answersPdf": "books/final-mat-4-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "6.2~6.4 삼각형·다각형 (교과서 발전 + 기출 킬러)",
+     "range": "1·2·8·15·16·20번",
+     "count": 6
+    },
+    {
+     "unit": "6.5~6.6 원과 부채꼴 (교과서 서술·마무리)",
+     "range": "3·5·10·13·17번",
+     "count": 5
+    },
+    {
+     "unit": "7.1~7.2 다면체·회전체 (삼각쌍뿔·단면)",
+     "range": "4·6·7·9번",
+     "count": 4
+    },
+    {
+     "unit": "7.3 기둥과 뿔의 겉넓이 (전개도·게르·각뿔)",
+     "range": "11·12·14·18·19번",
+     "count": 5
+    }
    ]
   },
   {
@@ -197,10 +417,26 @@
    "paperPdf": "books/final-vie-1-paper.pdf",
    "answersPdf": "books/final-vie-1-answers.pdf",
    "breakdown": [
-    { "unit": "어휘 뜻 · 철자/성조", "range": "1~8번", "count": 8 },
-    { "unit": "핵심 문법 (đang·có~không·đâu/ở đâu·lắm·được)", "range": "9~15번", "count": 7 },
-    { "unit": "교재 본문 독해 (Bài 5 · Bài 7)", "range": "16~21번", "count": 6 },
-    { "unit": "〈보기〉 문법 · 어순 배열", "range": "22~25번", "count": 4 }
+    {
+     "unit": "어휘 뜻 · 철자/성조",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "핵심 문법 (đang·có~không·đâu/ở đâu·lắm·được)",
+     "range": "9~15번",
+     "count": 7
+    },
+    {
+     "unit": "교재 본문 독해 (Bài 5 · Bài 7)",
+     "range": "16~21번",
+     "count": 6
+    },
+    {
+     "unit": "〈보기〉 문법 · 어순 배열",
+     "range": "22~25번",
+     "count": 4
+    }
    ]
   },
   {
@@ -219,10 +455,26 @@
    "paperPdf": "books/final-vie-2-paper.pdf",
    "answersPdf": "books/final-vie-2-answers.pdf",
    "breakdown": [
-    { "unit": "어휘 뜻 · 철자/성조", "range": "1~8번", "count": 8 },
-    { "unit": "핵심 문법 (chúng ta·분류사·소유·về·thế nào·đi+V)", "range": "9~15번", "count": 7 },
-    { "unit": "교재 본문 독해 (Bài 6 · Bài 7 Phúc Long)", "range": "16~21번", "count": 6 },
-    { "unit": "〈보기〉 문법 · 어순 배열", "range": "22~25번", "count": 4 }
+    {
+     "unit": "어휘 뜻 · 철자/성조",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "핵심 문법 (chúng ta·분류사·소유·về·thế nào·đi+V)",
+     "range": "9~15번",
+     "count": 7
+    },
+    {
+     "unit": "교재 본문 독해 (Bài 6 · Bài 7 Phúc Long)",
+     "range": "16~21번",
+     "count": 6
+    },
+    {
+     "unit": "〈보기〉 문법 · 어순 배열",
+     "range": "22~25번",
+     "count": 4
+    }
    ]
   }
  ]
