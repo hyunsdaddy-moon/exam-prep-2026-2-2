@@ -4,9 +4,9 @@
  * 화면을 열 때마다 새로 읽는다 — 다른 기기에서 푼 것도 바로 보이게.
  */
 
-import { loadRecords, getCurrentLearner, getSavedLearners, sortLearners, DEFAULT_LEARNER } from './store.js?v=20261214-2350';
-import { mergeRecordsForLearner, listLearners } from './grade.mjs?v=20261214-2350';
-import { buildHistories, subjectStudy, localDay } from './progress.mjs?v=20261214-2350';
+import { loadRecords, getCurrentLearner, getSavedLearners, sortLearners, DEFAULT_LEARNER } from './store.js?v=20261215-1522';
+import { mergeRecordsForLearner, listLearners } from './grade.mjs?v=20261215-1522';
+import { buildHistories, subjectStudy, localDay } from './progress.mjs?v=20261215-1522';
 
 const paperCache = new Map();
 

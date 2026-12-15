@@ -514,6 +514,178 @@
      "count": 4
     }
    ]
+  },
+  {
+   "id": "soc-1",
+   "code": "soc",
+   "subject": "사회",
+   "round": 81,
+   "title": "사회 최종 모의고사 1회",
+   "short": "사회 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (핵심·출제 예고 직결)",
+   "scope": "교과서 52~75쪽(3. 유럽·4.1 아프리카) · 121~165쪽(7~9단원) · 185~213쪽(11~12단원) · PPT · 출제 예고",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/soc-1.json",
+   "paperPdf": "books/final-soc-1-paper.pdf",
+   "answersPdf": "books/final-soc-1-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "7·8단원 사회생활과 문화",
+     "range": "1~6번",
+     "count": 6
+    },
+    {
+     "unit": "9단원 민주주의와 시민",
+     "range": "7~11번",
+     "count": 5
+    },
+    {
+     "unit": "11·12단원 법과 인권",
+     "range": "12~17번",
+     "count": 6
+    },
+    {
+     "unit": "3단원 유럽 (⭐ 출제 예고)",
+     "range": "18~22번",
+     "count": 5
+    },
+    {
+     "unit": "4.1 아프리카 (⭐ 출제 예고)",
+     "range": "23~25번",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "soc-2",
+   "code": "soc",
+   "subject": "사회",
+   "round": 82,
+   "title": "사회 최종 모의고사 2회",
+   "short": "사회 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (교과서 사례·지도·그래프 응용)",
+   "scope": "교과서 52~75쪽(3. 유럽·4.1 아프리카) · 121~165쪽(7~9단원) · 185~213쪽(11~12단원) · PPT · 출제 예고",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/soc-2.json",
+   "paperPdf": "books/final-soc-2-paper.pdf",
+   "answersPdf": "books/final-soc-2-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "7·8단원 교과서 사례",
+     "range": "1~6번",
+     "count": 6
+    },
+    {
+     "unit": "9단원 민주주의 발전·원리",
+     "range": "7~11번",
+     "count": 5
+    },
+    {
+     "unit": "11·12단원 재판·판례·구제",
+     "range": "12~17번",
+     "count": 6
+    },
+    {
+     "unit": "3단원 유럽 지도·기후·도시·EU",
+     "range": "18~22번",
+     "count": 5
+    },
+    {
+     "unit": "4.1 아프리카 기후·플랜테이션·도시",
+     "range": "23~25번",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "soc-3",
+   "code": "soc",
+   "subject": "사회",
+   "round": 83,
+   "title": "사회 최종 모의고사 3회",
+   "short": "사회 최종 모의고사 3회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (함정 선지·〈보기〉 집중)",
+   "scope": "교과서 52~75쪽(3. 유럽·4.1 아프리카) · 121~165쪽(7~9단원) · 185~213쪽(11~12단원) · PPT · 출제 예고",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/soc-3.json",
+   "paperPdf": "books/final-soc-3-paper.pdf",
+   "answersPdf": "books/final-soc-3-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "7·8단원 함정·미디어·상대주의",
+     "range": "1~6번",
+     "count": 6
+    },
+    {
+     "unit": "9단원 공론장·보완 제도 〈보기〉",
+     "range": "7~11번",
+     "count": 5
+    },
+    {
+     "unit": "11·12단원 사회법·기본권·노동권",
+     "range": "12~17번",
+     "count": 6
+    },
+    {
+     "unit": "3단원 유럽 PPT·지도·브렉시트",
+     "range": "18~22번",
+     "count": 5
+    },
+    {
+     "unit": "4.1 아프리카 지형·열대·건조",
+     "range": "23~25번",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "soc-4",
+   "code": "soc",
+   "subject": "사회",
+   "round": 84,
+   "title": "사회 최종 모의고사 4회",
+   "short": "사회 최종 모의고사 4회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 25문항형 (고난도 통합·파이널 점검)",
+   "scope": "교과서 52~75쪽(3. 유럽·4.1 아프리카) · 121~165쪽(7~9단원) · 185~213쪽(11~12단원) · PPT · 출제 예고",
+   "minutes": 45,
+   "questionCount": 25,
+   "totalPoints": 100,
+   "file": "data/final/soc-4.json",
+   "paperPdf": "books/final-soc-4-paper.pdf",
+   "answersPdf": "books/final-soc-4-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "7·8단원 재사회화·태도 통합",
+     "range": "1~6번",
+     "count": 6
+    },
+    {
+     "unit": "9단원 시대·원리·공론화 통합",
+     "range": "7~11번",
+     "count": 5
+    },
+    {
+     "unit": "11·12단원 문학·구제 4기관·노동위",
+     "range": "12~17번",
+     "count": 6
+    },
+    {
+     "unit": "3단원 유럽 기후·환경·EU·지도 심화",
+     "range": "18~22번",
+     "count": 5
+    },
+    {
+     "unit": "4.1 아프리카 정의·4도시·자원 종합",
+     "range": "23~25번",
+     "count": 3
+    }
+   ]
   }
  ]
 }
