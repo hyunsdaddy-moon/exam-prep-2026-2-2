@@ -11,11 +11,11 @@
  * 헤드리스 크롬으로 PDF 를 뽑을 때는 html[data-print-ready="1"] 이 붙은 뒤를 쓴다 (tools/make-books.sh).
  */
 
-import { el, CIRCLED, versioned } from './dom.js?v=20261215-1522';
-import { renderMarkdown } from './markdown.js?v=20261215-1522';
-import { loadPaper } from './study.js?v=20261215-1522';
-import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261215-1522';
-import { passageBlock } from './solve.js?v=20261215-1522';
+import { el, CIRCLED, versioned } from './dom.js?v=20261215-1528';
+import { renderMarkdown } from './markdown.js?v=20261215-1528';
+import { loadPaper } from './study.js?v=20261215-1528';
+import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261215-1528';
+import { passageBlock } from './solve.js?v=20261215-1528';
 
 const PAST_COUNT = 2;
 const encPath = (p) => p.normalize('NFC').split('/').map(encodeURIComponent).join('/');
@@ -340,6 +340,11 @@ export function bookDownloads(exam) {
           el('a.pill', { href: 'books/drills.pdf', download: '전과목_확인문제.pdf', target: '_blank', rel: 'noopener', text: '✏️ 전 과목 확인문제 한 권 ⬇' }),
           el('a.pill.ghost', { href: 'books/drills.pdf', target: '_blank', rel: 'noopener', text: '👀 확인문제 웹에서 보기 · 🖨 인쇄' }),
           el('span', { text: '7과목 확인문제 818문항(빈칸·O/X·짧은 답)만 모은 A4 39쪽 · 정답은 책 뒤쪽 · 약 2.5MB' })
+        ),
+        el('div.bk-dl-all', {},
+          el('a.pill', { href: 'books/drills-filled.pdf', download: '전과목_확인문제_정답채움.pdf', target: '_blank', rel: 'noopener', text: '🖍️ 전 과목 확인문제 (정답 채움) ⬇' }),
+          el('a.pill.ghost', { href: 'books/drills-filled.pdf', target: '_blank', rel: 'noopener', text: '👀 정답 채움판 웹에서 보기 · 🖨 인쇄' }),
+          el('span', { text: '818문항 빈칸·O/X·짧은 답에 노란 상자·빨간 글씨로 정답을 채운 암기·복습용 · A4 27쪽 · 약 2.9MB' })
         ),
         el('div.bk-dl-all', {},
           el('a.pill', { href: BOOK_URL('all'), download: '전과목_공부책.pdf', target: '_blank', rel: 'noopener', text: '📚 전 과목 한 권으로 ⬇' }),

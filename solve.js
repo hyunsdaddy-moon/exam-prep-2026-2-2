@@ -9,15 +9,15 @@
  * 입력이 있는 화면(실전)은 통째로 다시 그리지 않고 바뀐 곳만 고친다 — 쓰던 답이 날아가지 않게.
  */
 
-import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261215-1522';
-import { renderMarkdown } from './markdown.js?v=20261215-1522';
-import { explainButton } from './explain.js?v=20261215-1522';
-import { inkTools } from './ink.js?v=20261215-1522';
-import { createCheer } from './cheer.js?v=20261215-1522';
-import { importantCheckbox } from './important.js?v=20261215-1522';
-import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261215-1522';
-import { loadPaper } from './study.js?v=20261215-1522';
-import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261215-1522';
+import { el, newId, CIRCLED, plainStem, versioned, showBlankAlert, a4Pages } from './dom.js?v=20261215-1528';
+import { renderMarkdown } from './markdown.js?v=20261215-1528';
+import { explainButton } from './explain.js?v=20261215-1528';
+import { inkTools } from './ink.js?v=20261215-1528';
+import { createCheer } from './cheer.js?v=20261215-1528';
+import { importantCheckbox } from './important.js?v=20261215-1528';
+import { saveRecords, loadRecords, getCurrentLearner } from './store.js?v=20261215-1528';
+import { loadPaper } from './study.js?v=20261215-1528';
+import { buildHistories, wrongNotes, localDay } from './progress.mjs?v=20261215-1528';
 import {
   CONFIDENCE_LABEL,
   ERROR_LABEL,
@@ -32,7 +32,7 @@ import {
   formatDuration,
   formatClock,
   round1,
-} from './grade.mjs?v=20261215-1522';
+} from './grade.mjs?v=20261215-1528';
 
 const MODE_LABEL = { practice: '연습', exam: '실전', review: '복습', assess: '평가' };
 const STATE_MARK = { correct: '○', wrong: '×', partial: '△', pending: '…', blank: '–' };
