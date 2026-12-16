@@ -9,11 +9,11 @@
  * 기록: Firestore 규칙을 유지하려고 mode 'assess' 에 round = 81…(수준평가 1·2, 단원평가 11~, 마무리 40+, 문제은행 90과 겹치지 않음)으로 저장한다.
  */
 
-import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261215-1528';
-import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261215-1528';
-import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261215-1528';
-import { runExam, renderResult, readExamState } from './solve.js?v=20261215-1528';
-import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261215-1528';
+import { el, newId, CIRCLED, a4Pages, versioned } from './dom.js?v=20261216-1622';
+import { loadRecords, getCurrentLearner, getSavedLearners } from './store.js?v=20261216-1622';
+import { mergeRecords, recordLearner, listLearners, summarize } from './grade.mjs?v=20261216-1622';
+import { runExam, renderResult, readExamState } from './solve.js?v=20261216-1622';
+import { questionFlow, answerBlocks, imagesSettled } from './print.js?v=20261216-1622';
 
 const ROUND_MIN = 80;
 const ROUND_MAX = 89;
@@ -123,7 +123,11 @@ async function renderFinalHome(ctx, exam, query) {
         ),
         st ? el('span.badge.graduated', { text: `${st.tries}번 응시` }) : el('span.badge.assess', { text: `실전 ${meta.questionCount}문항` })
       ),
-      el('p.meta', { text: `${meta.questionCount}문항 · 5지선다 객관식 · ${meta.totalPoints}점 · ${meta.minutes}분` }),
+      el('p.meta', {
+        text: meta.essayCount
+          ? `선택형 ${meta.choiceCount ?? (meta.questionCount - meta.essayCount)}문항 · 서술형 ${meta.essayCount}문항 · ${meta.totalPoints}점 · ${meta.minutes}분`
+          : `${meta.questionCount}문항 · 5지선다 객관식 · ${meta.totalPoints}점 · ${meta.minutes}분`,
+      }),
       meta.scope ? el('p.final-scope', {}, el('strong', { text: '시험 범위 ' }), meta.scope) : null,
       meta.breakdown?.length
         ? el('div.final-breakdown', {}, meta.breakdown.map((b) =>
@@ -211,6 +215,13 @@ async function renderFinalStart(ctx, exam, meta) {
   const saved = readExamState(meta.code, key);
   const limit = (meta.minutes || 45) * 60;
 
+  const choiceQs = paper.questions.filter((q) => q.type !== 'essay');
+  const essayQs = paper.questions.filter((q) => q.type === 'essay');
+  const sumPts = (arr) => Math.round(arr.reduce((s, q) => s + (q.points || 0), 0) * 10) / 10;
+  const compNote = essayQs.length
+    ? `선택형 ${choiceQs.length}문항(${sumPts(choiceQs)}점) · 서술형 ${essayQs.length}문항(${sumPts(essayQs)}점)`
+    : `선택형 ${paper.questions.length}문항 (5지선다)`;
+
   const suffix = meta.title.replace(new RegExp(`^${meta.subject}\\s*`), '').trim() || '최종 모의고사';
   const begin = (state) => runExam(ctx, subject, paper.questions, paper.groupsMap, limit, state, {
     mode: 'assess',
@@ -221,7 +232,7 @@ async function renderFinalStart(ctx, exam, meta) {
     paper: {
       kicker: `${exam.title} · 최종 모의고사`,
       kind: suffix,
-      note: `선택형 ${paper.questions.length}문항 (5지선다) · 총 ${meta.totalPoints}점 · ${meta.minutes}분 · 답 번호를 누르면 표시되고, 한 번 더 누르면 지워집니다.`,
+      note: `${compNote} · 총 ${meta.totalPoints}점 · ${meta.minutes}분 · 답 번호를 누르면 표시되고, 한 번 더 누르면 지워집니다.`,
     },
     resultHref: (sid) => `#/final/${meta.id}/result/${sid}`,
   });
@@ -231,7 +242,7 @@ async function renderFinalStart(ctx, exam, meta) {
       el('a.back', { href: '#/final', text: '최종 모의고사' }),
       el('p.eyebrow', { text: `${getCurrentLearner()} · ${meta.subject}` }),
       el('h1', { text: meta.title }),
-      el('p.sub', { text: `선택형 ${paper.questions.length}문항 (5지선다 객관식) · 총 ${meta.totalPoints}점 · ${meta.minutes}분` }),
+      el('p.sub', { text: `${essayQs.length ? compNote : `선택형 ${paper.questions.length}문항 (5지선다 객관식)`} · 총 ${meta.totalPoints}점 · ${meta.minutes}분` }),
       meta.scope ? el('p.scope', { text: `출제 범위: ${meta.scope}` }) : null,
       el('p.scope', {
         text: st
@@ -307,9 +318,17 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
   ctx.setNav('final');
 
   const mono = query.get('mono') === '1';
+  const choiceQs = paper.questions.filter((q) => q.type !== 'essay');
+  const essayQs = paper.questions.filter((q) => q.type === 'essay');
+  const sumPts = (arr) => Math.round(arr.reduce((s, q) => s + (q.points || 0), 0) * 10) / 10;
+  const compNote = essayQs.length
+    ? `선택형 ${choiceQs.length}문항(${sumPts(choiceQs)}점) · 서술형 ${essayQs.length}문항(${sumPts(essayQs)}점)`
+    : `선택형 ${paper.questions.length}문항 (5지선다)`;
+  const pts = (n) => `${Math.round(n * 10) / 10}점`;
+
   let sheet;
   if (kind === 'paper') {
-    const note = `선택형 ${paper.questions.length}문항 (5지선다) · 총 ${meta.totalPoints}점 · ${meta.minutes}분 · 범위: ${meta.scope}`;
+    const note = `${compNote} · 총 ${meta.totalPoints}점 · ${meta.minutes}분 · 범위: ${meta.scope}`;
     const pages = a4Pages(
       finalSheetHead(exam, meta, '문제지', note),
       questionFlow(paper.questions, paper.groupsMap),
@@ -321,21 +340,27 @@ async function renderFinalPrint(ctx, exam, meta, kind, query) {
     const blocks = answerBlocks(paper.questions);
     const quick = blocks[0];
     if (quick && quick.classList.contains('quick')) {
-      if (paper.questions.length === 20) quick.classList.add('cols-10');
-      else if (paper.questions.length === 24) quick.classList.add('cols-12');
-      else if (paper.questions.length === 25) quick.classList.add('cols-13');
+      if (choiceQs.length === 20) quick.classList.add('cols-10');
+      else if (choiceQs.length === 24) quick.classList.add('cols-12');
+      else if (choiceQs.length === 25) quick.classList.add('cols-13');
     }
     sheet = el('div.sheet', {},
-      finalSheetHead(exam, meta, '정답 및 해설', `선택형 ${paper.questions.length}문항 (5지선다) · 총 ${meta.totalPoints}점 · 범위: ${meta.scope}`),
+      finalSheetHead(exam, meta, '정답 및 해설', `${compNote} · 총 ${meta.totalPoints}점 · 범위: ${meta.scope}`),
       blocks
     );
   } else {
+    const omrNote = essayQs.length
+      ? `선택형(1~${choiceQs.length}번)은 고른 번호를 까맣게 칠하고, 서술형(${essayQs.length}문항)은 아래 칸에 적으세요.`
+      : `고른 번호를 까맣게 칠하세요. (1~${choiceQs.length}번, 5지선다)`;
     sheet = el('div.sheet', {},
-      finalSheetHead(exam, meta, '답안 표시판', `고른 번호를 까맣게 칠하세요. (1~${paper.questions.length}번, 5지선다)`),
+      finalSheetHead(exam, meta, '답안 표시판', omrNote),
       el('div.omr-grid', {},
-        paper.questions.map((q) =>
+        choiceQs.map((q) =>
           el('div.omr-row', {}, el('b', { text: String(q.no) }), Array.from({ length: 5 }, (_, i) => el('i', { text: CIRCLED[i] })))
         )
+      ),
+      essayQs.map((q) =>
+        el('div.omr-essay', {}, el('b', { text: `서술형 ${q.no}  [${pts(q.points)}]` }), el('div.p-lines', {}, Array.from({ length: 6 }, () => el('i'))))
       )
     );
   }

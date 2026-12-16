@@ -686,6 +686,166 @@
      "count": 3
     }
    ]
+  },
+  {
+   "id": "sci-1",
+   "code": "sci",
+   "subject": "과학",
+   "round": 81,
+   "title": "과학 최종 모의고사 1회",
+   "short": "과학 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 교과서 본문·탐구 핵심 24문항형 (선택 21 + 서술 3)",
+   "scope": "교과서 172~189쪽(5.2 힘과 우리 생활) · 206~222쪽(6.2 기체의 온도와 부피) · 248~266쪽(7.2~7.4 지구와 달의 운동)",
+   "minutes": 45,
+   "questionCount": 24,
+   "choiceCount": 21,
+   "essayCount": 3,
+   "totalPoints": 100,
+   "file": "data/final/sci-1.json",
+   "paperPdf": "books/final-sci-1-paper.pdf",
+   "answersPdf": "books/final-sci-1-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "5.2 힘과 우리 생활 (알짜힘·운동·힘의 이용)",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "6.2 기체의 온도와 부피 (탐구·그래프·입자·사례)",
+     "range": "9~14번",
+     "count": 6
+    },
+    {
+     "unit": "7.2~7.4 지구·달의 운동 (공전·위상·일식·월식)",
+     "range": "15~21번",
+     "count": 7
+    },
+    {
+     "unit": "교과서 서술형 (잠수함·비누막·개기 월식)",
+     "range": "서술형 1~3",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "sci-2",
+   "code": "sci",
+   "subject": "과학",
+   "round": 82,
+   "title": "과학 최종 모의고사 2회",
+   "short": "과학 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 교과서 확인·중단원 점검 24문항형 (선택 21 + 서술 3)",
+   "scope": "교과서 172~189쪽(5.2 힘과 우리 생활) · 206~222쪽(6.2 기체의 온도와 부피) · 248~266쪽(7.2~7.4 지구와 달의 운동)",
+   "minutes": 45,
+   "questionCount": 24,
+   "choiceCount": 21,
+   "essayCount": 3,
+   "totalPoints": 100,
+   "file": "data/final/sci-2.json",
+   "paperPdf": "books/final-sci-2-paper.pdf",
+   "answersPdf": "books/final-sci-2-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "5.2 힘과 우리 생활 (확인·중단원·탄성력·부력)",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "6.2 기체의 온도와 부피 (과자 입자·보일/샤를·사례)",
+     "range": "9~14번",
+     "count": 6
+    },
+    {
+     "unit": "7.2~7.4 지구·달의 운동 (8·10월·모형·위상순서·월식)",
+     "range": "15~21번",
+     "count": 7
+    },
+    {
+     "unit": "교과서 서술형 (골프공·트랙터·동전/음식통·10월 서쪽 하늘)",
+     "range": "서술형 1~3",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "sci-3",
+   "code": "sci",
+   "subject": "과학",
+   "round": 83,
+   "title": "과학 최종 모의고사 3회",
+   "short": "과학 최종 모의고사 3회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 교과서 대단원 마무리·자료 해석 24문항형 (선택 21 + 서술 3)",
+   "scope": "교과서 172~189쪽(5.2 힘과 우리 생활) · 206~222쪽(6.2 기체의 온도와 부피) · 248~266쪽(7.2~7.4 지구와 달의 운동)",
+   "minutes": 45,
+   "questionCount": 24,
+   "choiceCount": 21,
+   "essayCount": 3,
+   "totalPoints": 100,
+   "file": "data/final/sci-3.json",
+   "paperPdf": "books/final-sci-3-paper.pdf",
+   "answersPdf": "books/final-sci-3-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "5.2 힘과 우리 생활 (스카이다이버·탁구공·순서도·부력)",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "6.2 기체의 온도와 부피 (A·B·C 그래프·피스톤·개구리)",
+     "range": "9~14번",
+     "count": 6
+    },
+    {
+     "unit": "7.2~7.4 지구·달의 운동 (㉠㉡·햇빛반전·대화오류·퀴즈)",
+     "range": "15~21번",
+     "count": 7
+    },
+    {
+     "unit": "교과서 서술형 (전신수영복·스포이트·위상 vs 부분월식)",
+     "range": "서술형 1~3",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": "sci-4",
+   "code": "sci",
+   "subject": "과학",
+   "round": 84,
+   "title": "과학 최종 모의고사 4회",
+   "short": "과학 최종 모의고사 4회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 교과서 전 범위 통합·실수 방어 24문항형 (선택 21 + 서술 3)",
+   "scope": "교과서 172~189쪽(5.2 힘과 우리 생활) · 206~222쪽(6.2 기체의 온도와 부피) · 248~266쪽(7.2~7.4 지구와 달의 운동)",
+   "minutes": 45,
+   "questionCount": 24,
+   "choiceCount": 21,
+   "essayCount": 3,
+   "totalPoints": 100,
+   "file": "data/final/sci-4.json",
+   "paperPdf": "books/final-sci-4-paper.pdf",
+   "answersPdf": "books/final-sci-4-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "5.2 힘과 우리 생활 (질량/무게·용수철·잠수함·함정)",
+     "range": "1~8번",
+     "count": 8
+    },
+    {
+     "unit": "6.2 기체의 온도와 부피 (불변항목·과자·기상관측기구)",
+     "range": "9~14번",
+     "count": 6
+    },
+    {
+     "unit": "7.2~7.4 지구·달의 운동 (방향표·햇빛반전·일오월왼)",
+     "range": "15~21번",
+     "count": 7
+    },
+    {
+     "unit": "교과서 서술형 (해녀·부력계산·컵풍선·12월/일식)",
+     "range": "서술형 1~3",
+     "count": 3
+    }
+   ]
   }
  ]
 }

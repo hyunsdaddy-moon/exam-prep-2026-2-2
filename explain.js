@@ -13,8 +13,8 @@
  *   opts.label: 팝업 제목에 붙일 문항 번호 (예: '3번')
  */
 
-import { el, CIRCLED } from './dom.js?v=20261215-1528';
-import { renderMarkdown } from './markdown.js?v=20261215-1528';
+import { el, CIRCLED } from './dom.js?v=20261216-1622';
+import { renderMarkdown } from './markdown.js?v=20261216-1622';
 
 const md = (text, tag = 'div.md.ex-text') => {
   const box = el(tag);
