@@ -6,18 +6,18 @@
  * 제출 기록은 서버(saveRecords)에도 남아 「나의 진도」(#/mine)에 바로 반영된다.
  */
 
-import { el, CIRCLED, newId, a4Pages } from './dom.js?v=20261217-1505';
-import { renderMarkdown } from './markdown.js?v=20261217-1505';
-import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261217-1505';
+import { el, CIRCLED, newId, a4Pages, versioned } from './dom.js?v=20261217-1545';
+import { renderMarkdown } from './markdown.js?v=20261217-1545';
+import { getCurrentLearner, saveRecords, loadRecords, subscribeCloud } from './store.js?v=20261217-1545';
 import {
   buildItemHistories, evaluateItem, computeSubjectMetrics,
   normQ, dayKey, XP_BASE, XP_RECOVERY, XP_GRADUATE,
-} from './scoring.mjs?v=20261217-1505';
-import { choiceNotes, setGrade } from './docquiz.js?v=20261217-1505';
-import { passageBlock } from './solve.js?v=20261217-1505';
-import { inkTools } from './ink.js?v=20261217-1505';
-import { createCheer } from './cheer.js?v=20261217-1505';
-import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261217-1505';
+} from './scoring.mjs?v=20261217-1545';
+import { choiceNotes, setGrade } from './docquiz.js?v=20261217-1545';
+import { passageBlock } from './solve.js?v=20261217-1545';
+import { inkTools } from './ink.js?v=20261217-1545';
+import { createCheer } from './cheer.js?v=20261217-1545';
+import { importantCheckbox, isImportant, syncImportantFromRecords } from './important.js?v=20261217-1545';
 
 const PAGE_SIZE = 15;
 const BANK_ROUND = 90; // 수준 평가(1·2)·단원 평가(11~16)·마무리 평가(40+)와 겹치지 않는 번호
@@ -485,6 +485,7 @@ export async function renderBank(ctx, exam, rest, query) {
   };
 
   const filterBar = el('div.bk-filters');
+  const wrongPdfBar = el('div.bk-wrong-pdf', { hidden: true });
   const pagerTop = el('div.bk-pager');
   const pagerBot = el('div.bk-pager');
   const paperHost = el('div.dq-pages.exam-paper.bk-paper-host');
@@ -657,6 +658,24 @@ export async function renderBank(ctx, exam, rest, query) {
         },
       })
     );
+
+    if (code === 'kor' && activeType === 'wrong') {
+      wrongPdfBar.hidden = false;
+      wrongPdfBar.replaceChildren(
+        el('div.bk-wrong-pdf-info', {},
+          el('b', { text: '🔥 국어 틀린 문제 모음 PDF (26문항 · A4 각 4쪽)' }),
+          el('span', { text: '국어A 10문항 · 국어B 16문항 · 지문·빠른 정답표·선지별 상세 해설 포함' })
+        ),
+        el('div.bk-wrong-pdf-btns', {},
+          el('a.pill.small', { href: versioned('books/kor-wrong-paper.pdf'), download: '국어_틀린문제_모음_문제지.pdf', target: '_blank', rel: 'noopener', text: '⬇ 문제지 PDF' }),
+          el('a.pill.small.ghost', { href: versioned('books/kor-wrong-paper.pdf'), target: '_blank', rel: 'noopener', text: '👀 문제지 보기·인쇄' }),
+          el('a.pill.small', { href: versioned('books/kor-wrong-answers.pdf'), download: '국어_틀린문제_모음_해답지.pdf', target: '_blank', rel: 'noopener', text: '⬇ 해답지 PDF' }),
+          el('a.pill.small.ghost', { href: versioned('books/kor-wrong-answers.pdf'), target: '_blank', rel: 'noopener', text: '👀 해답지 보기·인쇄' })
+        )
+      );
+    } else {
+      wrongPdfBar.hidden = true;
+    }
 
     buildPager(pagerTop, chunks);
     buildPager(pagerBot, chunks);
@@ -857,6 +876,7 @@ export async function renderBank(ctx, exam, rest, query) {
     el('div.wrap.bk-wrap.doc', {},
       subjectTabs,
       filterBar,
+      wrongPdfBar,
       pagerTop,
       paperHost,
       pagerBot

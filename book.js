@@ -11,11 +11,11 @@
  * 헤드리스 크롬으로 PDF 를 뽑을 때는 html[data-print-ready="1"] 이 붙은 뒤를 쓴다 (tools/make-books.sh).
  */
 
-import { el, CIRCLED, versioned } from './dom.js?v=20261217-1505';
-import { renderMarkdown } from './markdown.js?v=20261217-1505';
-import { loadPaper } from './study.js?v=20261217-1505';
-import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261217-1505';
-import { passageBlock } from './solve.js?v=20261217-1505';
+import { el, CIRCLED, versioned } from './dom.js?v=20261217-1545';
+import { renderMarkdown } from './markdown.js?v=20261217-1545';
+import { loadPaper } from './study.js?v=20261217-1545';
+import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261217-1545';
+import { passageBlock } from './solve.js?v=20261217-1545';
 
 const PAST_COUNT = 2;
 const encPath = (p) => p.normalize('NFC').split('/').map(encodeURIComponent).join('/');
@@ -336,6 +336,13 @@ export function bookDownloads(exam) {
         el('div.bk-dl-list', {}, exam.subjects.map((s) =>
           el('a.pill.ghost', { href: BOOK_URL(s.code), download: `${s.subject}_공부책.pdf`, target: '_blank', rel: 'noopener', text: `${s.subject} ⬇` })
         )),
+        el('div.bk-dl-all', {},
+          el('a.pill', { href: versioned('books/kor-wrong-paper.pdf'), download: '국어_틀린문제_모음_문제지.pdf', target: '_blank', rel: 'noopener', text: '🔥 국어 틀린 문제 모음 문제지 ⬇' }),
+          el('a.pill.ghost', { href: versioned('books/kor-wrong-paper.pdf'), target: '_blank', rel: 'noopener', text: '👀 문제지 보기·인쇄' }),
+          el('a.pill', { href: versioned('books/kor-wrong-answers.pdf'), download: '국어_틀린문제_모음_해답지.pdf', target: '_blank', rel: 'noopener', text: '📄 국어 틀린 문제 해답지 ⬇' }),
+          el('a.pill.ghost', { href: versioned('books/kor-wrong-answers.pdf'), target: '_blank', rel: 'noopener', text: '👀 해답지 보기·인쇄' }),
+          el('span', { text: '문제은행 국어 틀린 문제 26문항(국어A 10 · 국어B 16)만 모은 A4 문제지(4쪽) · 선지별 상세 해답지(4쪽)' })
+        ),
         el('div.bk-dl-all', {},
           el('a.pill', { href: 'books/drills.pdf', download: '전과목_확인문제.pdf', target: '_blank', rel: 'noopener', text: '✏️ 전 과목 확인문제 한 권 ⬇' }),
           el('a.pill.ghost', { href: 'books/drills.pdf', target: '_blank', rel: 'noopener', text: '👀 확인문제 웹에서 보기 · 🖨 인쇄' }),
