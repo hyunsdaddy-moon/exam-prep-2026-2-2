@@ -6,7 +6,7 @@
  * 같은 문항은 시간순(at)으로 가장 나중 기록이 최종 상태가 된다.
  */
 
-import { recordLearner } from './grade.mjs?v=20261216-1622';
+import { recordLearner } from './grade.mjs?v=20261217-1505';
 
 export const IMP_PREFIX = 'imp:';
 const IMP_RE = /^imp:([^:]+):([01])$/;

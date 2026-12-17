@@ -846,6 +846,186 @@
      "count": 3
     }
    ]
+  },
+  {
+   "id": "kor-1",
+   "code": "kor",
+   "subject": "국어",
+   "round": 81,
+   "title": "국어 최종 모의고사 1회",
+   "short": "국어 최종 모의고사 1회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형 (선택 13 + 서답 7 · 교과서 원문 핵심)",
+   "scope": "국어A: 2-(1) 추론하며 이해하기(p.66~75) · 3-(2) 단어의 짜임(p.126~141) · 4-(2) 주장하는 글 쓰기(p.168~181) / 국어B: 시의 주요 개념 · 어휘 · 고사성어(7·8·9강)",
+   "minutes": 45,
+   "questionCount": 20,
+   "choiceCount": 13,
+   "essayCount": 7,
+   "totalPoints": 100,
+   "file": "data/final/kor-1.json",
+   "paperPdf": "books/final-kor-1-paper.pdf",
+   "answersPdf": "books/final-kor-1-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "국어A 3-(2) 단어의 짜임",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "국어B 7~9강 어휘·사자성어",
+     "range": "6번",
+     "count": 1
+    },
+    {
+     "unit": "국어A 2-(1) 추론 〈모든 치킨은 옳을까?〉",
+     "range": "7~9번",
+     "count": 3
+    },
+    {
+     "unit": "국어A 4-(2) 주장 〈청소년 문화의 집〉",
+     "range": "10~13번",
+     "count": 4
+    },
+    {
+     "unit": "서답형 (국어B 1~5 · 국어A 6~7)",
+     "range": "서술형 1~7",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": "kor-2",
+   "code": "kor",
+   "subject": "국어",
+   "round": 82,
+   "title": "국어 최종 모의고사 2회",
+   "short": "국어 최종 모의고사 2회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형 (선택 13 + 서답 7 · 교과서 활동·응용 집중)",
+   "scope": "국어A: 2-(1) 추론하며 이해하기(p.66~75) · 3-(2) 단어의 짜임(p.126~141) · 4-(2) 주장하는 글 쓰기(p.168~181) / 국어B: 시의 주요 개념 · 어휘 · 고사성어(7·8·9강)",
+   "minutes": 45,
+   "questionCount": 20,
+   "choiceCount": 13,
+   "essayCount": 7,
+   "totalPoints": 100,
+   "file": "data/final/kor-2.json",
+   "paperPdf": "books/final-kor-2-paper.pdf",
+   "answersPdf": "books/final-kor-2-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "국어A 3-(2) 일기 7단어·접두사·새말",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "국어B 8강 화자의 태도·어조 4종",
+     "range": "6번",
+     "count": 1
+    },
+    {
+     "unit": "국어A 2-(1) 치킨 + 동물 복지 기사 추론",
+     "range": "7~9번",
+     "count": 3
+    },
+    {
+     "unit": "국어A 4-(2) 설득력·회귀적 과정·출처",
+     "range": "10~13번",
+     "count": 4
+    },
+    {
+     "unit": "서답형 (국어B 1~5 · 국어A 6~7)",
+     "range": "서술형 1~7",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": "kor-3",
+   "code": "kor",
+   "subject": "국어",
+   "round": 83,
+   "title": "국어 최종 모의고사 3회",
+   "short": "국어 최종 모의고사 3회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형 (선택 13 + 서답 7 · 9강 공감각·함정 단어·실전 기출형)",
+   "scope": "국어A: 2-(1) 추론하며 이해하기(p.66~75) · 3-(2) 단어의 짜임(p.126~141) · 4-(2) 주장하는 글 쓰기(p.168~181) / 국어B: 시의 주요 개념 · 어휘 · 고사성어(7·8·9강)",
+   "minutes": 45,
+   "questionCount": 20,
+   "choiceCount": 13,
+   "essayCount": 7,
+   "totalPoints": 100,
+   "file": "data/final/kor-3.json",
+   "paperPdf": "books/final-kor-3-paper.pdf",
+   "answersPdf": "books/final-kor-3-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "국어A 3-(2) 헷갈리는 12단어·품사 변경",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "국어B 9강 복합·공감각 심상",
+     "range": "6번",
+     "count": 1
+    },
+    {
+     "unit": "국어A 2-(1) 추론 표·배경지식 〈일회용 컵〉",
+     "range": "7~9번",
+     "count": 3
+    },
+    {
+     "unit": "국어A 4-(2) 개요-초고·통일성·종결 표현",
+     "range": "10~13번",
+     "count": 4
+    },
+    {
+     "unit": "서답형 (국어B 1~5 · 국어A 6~7)",
+     "range": "서술형 1~7",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": "kor-4",
+   "code": "kor",
+   "subject": "국어",
+   "round": 84,
+   "title": "국어 최종 모의고사 4회",
+   "short": "국어 최종 모의고사 4회",
+   "subtitle": "2026학년도 7학년 2학기 2회고사 대비 · 기출 20문항형 (선택 13 + 서답 7 · 전 범위 통합 파이널)",
+   "scope": "국어A: 2-(1) 추론하며 이해하기(p.66~75) · 3-(2) 단어의 짜임(p.126~141) · 4-(2) 주장하는 글 쓰기(p.168~181) / 국어B: 시의 주요 개념 · 어휘 · 고사성어(7·8·9강)",
+   "minutes": 45,
+   "questionCount": 20,
+   "choiceCount": 13,
+   "essayCount": 7,
+   "totalPoints": 100,
+   "file": "data/final/kor-4.json",
+   "paperPdf": "books/final-kor-4-paper.pdf",
+   "answersPdf": "books/final-kor-4-answers.pdf",
+   "breakdown": [
+    {
+     "unit": "국어A 3-(2) 형태소·함정·외국어 새말",
+     "range": "1~5번",
+     "count": 5
+    },
+    {
+     "unit": "국어B 7·9강 은혜·속담 사자성어",
+     "range": "6번",
+     "count": 1
+    },
+    {
+     "unit": "국어A 2-(1) 〈치킨〉 전략·통합 추론",
+     "range": "7~9번",
+     "count": 3
+    },
+    {
+     "unit": "국어A 4-(2) 서론·고쳐쓰기·5단계 총정리",
+     "range": "10~13번",
+     "count": 4
+    },
+    {
+     "unit": "서답형 (국어B 1~5 · 국어A 6~7)",
+     "range": "서술형 1~7",
+     "count": 7
+    }
+   ]
   }
  ]
 }

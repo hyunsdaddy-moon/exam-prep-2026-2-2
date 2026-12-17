@@ -11,11 +11,11 @@
  * 헤드리스 크롬으로 PDF 를 뽑을 때는 html[data-print-ready="1"] 이 붙은 뒤를 쓴다 (tools/make-books.sh).
  */
 
-import { el, CIRCLED, versioned } from './dom.js?v=20261216-1622';
-import { renderMarkdown } from './markdown.js?v=20261216-1622';
-import { loadPaper } from './study.js?v=20261216-1622';
-import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261216-1622';
-import { passageBlock } from './solve.js?v=20261216-1622';
+import { el, CIRCLED, versioned } from './dom.js?v=20261217-1505';
+import { renderMarkdown } from './markdown.js?v=20261217-1505';
+import { loadPaper } from './study.js?v=20261217-1505';
+import { md, printQuestion, answerBlocks, subnoteSummary, imagesSettled } from './print.js?v=20261217-1505';
+import { passageBlock } from './solve.js?v=20261217-1505';
 
 const PAST_COUNT = 2;
 const encPath = (p) => p.normalize('NFC').split('/').map(encodeURIComponent).join('/');
